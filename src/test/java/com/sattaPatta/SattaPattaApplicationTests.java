@@ -1,4 +1,4 @@
-package com.sattaPatta.sattaPatta;
+package com.sattaPatta;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

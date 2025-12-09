@@ -18,32 +18,36 @@ import java.io.IOException;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final CustomUserDetailsService userDetailsService;
+    private final CustomUserDetailsService customUserDetailsService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+    protected void doFilterInternal(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    FilterChain filterChain)
             throws ServletException, IOException {
 
-        final String header = req.getHeader("Authorization");
+        String authHeader = request.getHeader("Authorization");
 
-        if (header == null || !header.startsWith("Bearer ")) {
-            chain.doFilter(req, res);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
             return;
         }
 
-        String token = header.substring(7);
-        String email = jwtService.extractEmail(token);
+        String token = authHeader.substring(7);
+        String phone = jwtService.extractPhone(token);
 
-        var userDetails = userDetailsService.loadUserByUsername(email);
+        var userDetails = customUserDetailsService.loadUserByUsername(phone);
 
-        var authentication = new UsernamePasswordAuthenticationToken(
+        var authToken = new UsernamePasswordAuthenticationToken(
                 userDetails, null, userDetails.getAuthorities()
         );
 
-        authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(req));
+        authToken.setDetails(
+                new WebAuthenticationDetailsSource().buildDetails(request)
+        );
 
-        SecurityContextHolder.getContext().setAuthentication(authentication);
+        SecurityContextHolder.getContext().setAuthentication(authToken);
 
-        chain.doFilter(req, res);
+        filterChain.doFilter(request, response);
     }
 }

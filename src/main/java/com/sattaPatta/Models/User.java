@@ -25,7 +25,11 @@ public class User {
 
     private String password;
 
-    private String fullName;
+    @Column(nullable = false, unique = true)
+    private String username;
+
+    @Column(nullable = false, unique = true)
+    private String phone;
 
     @Enumerated(EnumType.STRING)
     private Role role;

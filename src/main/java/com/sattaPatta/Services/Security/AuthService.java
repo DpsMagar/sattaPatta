@@ -21,38 +21,50 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
-    public void register(RegisterRequest req) {
+    public void register(RegisterRequest request) {
 
-        if (userRepository.existsByEmail(req.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
+        // Validate password match
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new IllegalArgumentException("Passwords do not match");
         }
 
+        // Validate unique username
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new IllegalArgumentException("Username already taken");
+        }
+
+        // Validate unique phone
+        if (userRepository.existsByPhone(request.getPhone())) {
+            throw new IllegalArgumentException("Phone number already registered");
+        }
+
+        // Create user
         User user = User.builder()
-                .email(req.getEmail())
-                .password(passwordEncoder.encode(req.getPassword()))
-                .role(Role.valueOf(req.getRole()))
+                .username(request.getUsername())
+                .phone(request.getPhone())
+                .password(passwordEncoder.encode(request.getPassword()))
+                .role(Role.USER)
+                .enabled(true)
                 .build();
 
         userRepository.save(user);
     }
 
-    public AuthResponse login(AuthRequest req) {
+    public AuthResponse login(AuthRequest request) {
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        req.getEmail(), req.getPassword()
+                        request.getPhone(),
+                        request.getPassword()
                 )
         );
 
+        User user = userRepository.findByPhone(request.getPhone())
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        User user =  userRepository.findByEmail(req.getEmail());
+        String accessToken = jwtService.generateAccessToken(user.getPhone(), user.getRole().name());
+        String refreshToken = jwtService.generateRefreshToken(user.getPhone());
 
-        String access = jwtService.generateAccessToken(
-                user.getEmail(), user.getRole().name()
-        );
-
-        String refresh = jwtService.generateRefreshToken(user.getEmail());
-
-        return new AuthResponse(access, refresh);
+        return new AuthResponse(accessToken, refreshToken);
     }
 }

@@ -31,7 +31,7 @@ public class JwtService {
         return generateToken(email, Collections.emptyMap(), 1000L * 60 * 60 * 24 * 7);
     }
 
-    public String extractEmail(String token) {
+    public String extractPhone(String token) {
         return parseToken(token).getSubject();
     }
 

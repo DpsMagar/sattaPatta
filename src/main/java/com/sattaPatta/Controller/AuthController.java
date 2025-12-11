@@ -5,8 +5,10 @@ import com.sattaPatta.DTO.Security.AuthResponse;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.Security.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,11 +19,12 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<?> register(@Validated @RequestBody RegisterRequest registerRequest) {
         try{
             authService.register(registerRequest);
             return ResponseHelper.getResponse(200,"User registered successfully");
         }catch (Exception e){
+            e.printStackTrace();
             return ResponseHelper.getResponseWithError(e);
         }
     }

@@ -21,29 +21,28 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
-    public void register(RegisterRequest request) {
+    public void register(RegisterRequest registerRequest) {
 
-        // Validate password match
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
+        if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
         }
-
-        // Validate unique username
-        if (userRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("Username already taken");
+        if (registerRequest.getRole() == null ) {
+            registerRequest.setRole(Role.USER);
         }
+//
+//        if (userRepository.existsByUsername(request.getUsername())) {
+//            throw new IllegalArgumentException("Username already taken");
+//        }
 
-        // Validate unique phone
-        if (userRepository.existsByPhone(request.getPhone())) {
+        if (userRepository.existsByPhone(registerRequest.getPhone())) {
             throw new IllegalArgumentException("Phone number already registered");
         }
 
-        // Create user
         User user = User.builder()
-                .username(request.getUsername())
-                .phone(request.getPhone())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .role(Role.USER)
+                .username(registerRequest.getUsername())
+                .phone(registerRequest.getPhone())
+                .password(passwordEncoder.encode(registerRequest.getPassword()))
+                .role(registerRequest.getRole())
                 .enabled(true)
                 .build();
 

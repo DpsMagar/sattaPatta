@@ -1,0 +1,12 @@
+# IDE
+.idea/
+
+# Backend build output
+Backend/target/
+
+# Frontend dependencies & build
+FrontEnd/node_modules/
+FrontEnd/dist/
+
+# OS
+.DS_Store

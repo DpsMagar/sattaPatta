@@ -26,72 +26,88 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Validated @RequestBody RegisterRequest registerRequest) {
-        authService.register(registerRequest);
-        return ResponseHelper.getResponse(200, "User registered successfully");
+        try{
+            authService.register(registerRequest);
+            return ResponseHelper.getResponse(200, "User registered successfully");
+        } catch (Exception e) {
+            return ResponseHelper.getResponseWithError(e);
+        }
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
 
-        AuthResponse authResponse = authService.login(authRequest);
+       try{
+           AuthResponse authResponse = authService.login(authRequest);
 
-        ResponseCookie accessCookie = ResponseCookie.from("access_token", authResponse.getAccessToken())
-                .httpOnly(true)
-                .secure(false) // true in prod
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(15 * 60)
-                .build();
+           ResponseCookie accessCookie = ResponseCookie.from("access_token", authResponse.getAccessToken())
+                   .httpOnly(true)
+                   .secure(false) // true in prod
+                   .sameSite("Lax")
+                   .path("/")
+                   .maxAge(15 * 60)
+                   .build();
 
-        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", authResponse.getRefreshToken())
-                .httpOnly(true)
-                .secure(false) // true in prod
-                .sameSite("Lax")
-                .path("/api/auth/refresh")
-                .maxAge(7 * 24 * 60 * 60)
-                .build();
+           ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", authResponse.getRefreshToken())
+                   .httpOnly(true)
+                   .secure(false) // true in prod
+                   .sameSite("Lax")
+                   .path("/api/auth/refresh")
+                   .maxAge(7 * 24 * 60 * 60)
+                   .build();
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
-                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-                .body("Login successful");
+           return ResponseEntity.ok()
+                   .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                   .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                   .body("Login successful");
+       } catch (Exception e) {
+           return ResponseHelper.getResponseWithError(e);
+       }
     }
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request) {
 
-        String refreshToken = jwtService.extractRefreshToken(request);
-        String newAccessToken = authService.refresh(refreshToken);
+        try{
+            String refreshToken = jwtService.extractRefreshToken(request);
+            String newAccessToken = authService.refresh(refreshToken);
 
-        ResponseCookie newAccessCookie = ResponseCookie.from("access_token", newAccessToken)
-                .httpOnly(true)
-                .secure(false) // true in prod
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(15 * 60)
-                .build();
+            ResponseCookie newAccessCookie = ResponseCookie.from("access_token", newAccessToken)
+                    .httpOnly(true)
+                    .secure(false) // true in prod
+                    .sameSite("Lax")
+                    .path("/")
+                    .maxAge(15 * 60)
+                    .build();
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, newAccessCookie.toString())
-                .build();
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, newAccessCookie.toString())
+                    .build();
+        } catch (Exception e) {
+            return ResponseHelper.getResponseWithError(e);
+        }
     }
 
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
 
-        ResponseCookie clearAccess = ResponseCookie.from("access_token", "")
-                .path("/")
-                .maxAge(0)
-                .build();
+        try{
+            ResponseCookie clearAccess = ResponseCookie.from("access_token", "")
+                    .path("/")
+                    .maxAge(0)
+                    .build();
 
-        ResponseCookie clearRefresh = ResponseCookie.from("refresh_token", "")
-                .path("/api/auth/refresh")
-                .maxAge(0)
-                .build();
+            ResponseCookie clearRefresh = ResponseCookie.from("refresh_token", "")
+                    .path("/api/auth/refresh")
+                    .maxAge(0)
+                    .build();
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, clearAccess.toString())
-                .header(HttpHeaders.SET_COOKIE, clearRefresh.toString())
-                .body("Logged out");
-    }
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.SET_COOKIE, clearAccess.toString())
+                    .header(HttpHeaders.SET_COOKIE, clearRefresh.toString())
+                    .body("Logged out");
+        } catch (Exception e) {
+            return ResponseHelper.getResponseWithError(e);
+        }
+        }
 }

@@ -5,8 +5,13 @@ import com.sattaPatta.DTO.Security.AuthResponse;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.Security.AuthService;
+import com.sattaPatta.Services.Security.JwtService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -16,26 +21,77 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
+    private final JwtService jwtService;
     private final AuthService authService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Validated @RequestBody RegisterRequest registerRequest) {
-        try{
-            authService.register(registerRequest);
-            return ResponseHelper.getResponse(200,"User registered successfully");
-        }catch (Exception e){
-            e.printStackTrace();
-            return ResponseHelper.getResponseWithError(e);
-        }
+        authService.register(registerRequest);
+        return ResponseHelper.getResponse(200, "User registered successfully");
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-        try{
-            AuthResponse authResponse=authService.login(authRequest);
-            return ResponseHelper.getResponse(200, "User LoggedIn Successfully",authResponse);
-        }catch (Exception e){
-            return ResponseHelper.getResponseWithError(e);
-        }
+
+        AuthResponse authResponse = authService.login(authRequest);
+
+        ResponseCookie accessCookie = ResponseCookie.from("access_token", authResponse.getAccessToken())
+                .httpOnly(true)
+                .secure(false) // true in prod
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(15 * 60)
+                .build();
+
+        ResponseCookie refreshCookie = ResponseCookie.from("refresh_token", authResponse.getRefreshToken())
+                .httpOnly(true)
+                .secure(false) // true in prod
+                .sameSite("Lax")
+                .path("/api/auth/refresh")
+                .maxAge(7 * 24 * 60 * 60)
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body("Login successful");
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(HttpServletRequest request) {
+
+        String refreshToken = jwtService.extractRefreshToken(request);
+        String newAccessToken = authService.refresh(refreshToken);
+
+        ResponseCookie newAccessCookie = ResponseCookie.from("access_token", newAccessToken)
+                .httpOnly(true)
+                .secure(false) // true in prod
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(15 * 60)
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, newAccessCookie.toString())
+                .build();
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout() {
+
+        ResponseCookie clearAccess = ResponseCookie.from("access_token", "")
+                .path("/")
+                .maxAge(0)
+                .build();
+
+        ResponseCookie clearRefresh = ResponseCookie.from("refresh_token", "")
+                .path("/api/auth/refresh")
+                .maxAge(0)
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, clearAccess.toString())
+                .header(HttpHeaders.SET_COOKIE, clearRefresh.toString())
+                .body("Logged out");
     }
 }

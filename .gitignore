@@ -10,3 +10,6 @@ FrontEnd/dist/
 
 # OS
 .DS_Store
+
+application.properties
+

@@ -66,4 +66,25 @@ public class AuthService {
 
         return new AuthResponse(accessToken, refreshToken);
     }
+
+    public String refresh(String refreshToken) {
+
+        if (refreshToken == null) {
+            throw new RuntimeException("Refresh token missing");
+        }
+
+        if (!jwtService.isTokenValid(refreshToken)) {
+            throw new RuntimeException("Invalid refresh token");
+        }
+
+        String phone = jwtService.extractPhone(refreshToken);
+
+        User user = userRepository.findByPhone(phone)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return jwtService.generateAccessToken(
+                user.getPhone(),
+                user.getRole().name()
+        );
+    }
 }

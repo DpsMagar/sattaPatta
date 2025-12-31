@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar(collections)"
+     class="hidden sm:flex gap-6">
+
+    <a th:href="@{/}" class="text-sm font-medium">Home</a>
+
+    <a th:each="c : ${collections}"
+       th:href="@{'/collection/' + ${c.slug}}"
+       th:text="${c.name}"
+       class="text-sm font-medium">
+    </a>
+
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<button th:fragment="cartButton(itemCount)"
+        onclick="toggleCart()"
+        class="relative p-2 rounded-full hover:bg-secondary">
+
+    🛒
+
+    <span th:if="${itemCount > 0}"
+          th:text="${itemCount}"
+          class="absolute -top-1 -right-1 w-5 h-5 text-xs rounded-full
+                 bg-foreground text-primary-foreground flex items-center justify-center">
+    </span>
+
+</button>
+
+</body>
+</html>

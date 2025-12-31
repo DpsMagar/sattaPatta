@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<span>Hi</span>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout :: layout(~{::content})">
+
+<div th:fragment="content">
+
+    <section th:replace="fragments/hero :: hero"></section>
+
+    <section th:replace="fragments/product-grid :: productGrid(
+        ${title},
+        ${description},
+        ${products},
+        true,
+        '/products'
+    )"></section>
+
+</div>
+</html>

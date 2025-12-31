@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<section th:fragment="productGrid(title, description, products, showViewAll, viewAllHref)"
+         id="products"
+         class="max-w-7xl mx-auto px-4 py-24">
+
+  <div class="flex justify-between mb-12">
+    <div>
+      <h2 class="text-3xl font-medium" th:text="${title}"></h2>
+      <p class="mt-2 text-muted-foreground" th:text="${description}"></p>
+    </div>
+
+    <a th:if="${showViewAll}"
+       th:href="@{${viewAllHref}}"
+       class="hidden sm:inline-flex text-sm font-medium">
+      View all →
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+    <a th:each="product : ${products}"
+       th:href="@{'/product/' + ${product.slug}}"
+       class="group">
+
+      <div class="aspect-square bg-secondary rounded-xl mb-4 overflow-hidden">
+        <img th:src="${product.primaryImage}"
+             class="w-full h-full object-cover"/>
+      </div>
+
+      <h3 class="font-medium" th:text="${product.name}"></h3>
+      <p class="font-semibold" th:text="${product.priceDisplay}"></p>
+    </a>
+  </div>
+
+</section>
+
+</body>
+</html>

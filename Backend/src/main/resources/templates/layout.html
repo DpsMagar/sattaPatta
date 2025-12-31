@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(content)">
+<head>
+  <meta charset="UTF-8">
+  <title th:text="${pageTitle} ?: 'Your Next Store'">Your Next Store</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/cart.js}" defer></script>
+</head>
+
+<body class="antialiased">
+
+<div class="flex min-h-screen flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+
+        <div class="flex items-center gap-8">
+          <a th:href="@{/}" class="text-xl font-bold">
+            Your Next Store
+          </a>
+
+          <nav th:replace="fragments/navbar :: navbar(${collections})"></nav>
+        </div>
+
+        <div th:replace="fragments/cart-button :: cartButton(${itemCount})"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="flex-1">
+    <div th:replace="${content}"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer th:replace="fragments/footer :: footer(${collections})"></footer>
+
+</div>
+
+</body>
+</html>

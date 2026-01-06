@@ -20,9 +20,9 @@ public class HomeController {
         model.addAttribute("description", "Handpicked favorites");
 
         model.addAttribute("products", List.of(
-                new ProductView(1L, "Minimal Chair", "minimal-chair", "$120", "/images/chair.jpg"),
-                new ProductView(2L, "Modern Lamp", "modern-lamp", "$80", "/images/lamp.jpg"),
-                new ProductView(3L, "Wooden Table", "wooden-table", "$250", "/images/table.jpg")
+                new ProductView(1L, "Sweater", "minimal-chair", "$120", "/images/sweater.png"),
+                new ProductView(2L, "Jeans", "modern-lamp", "$80", "/images/jeans.png"),
+                new ProductView(3L, "Jacket", "wooden-table", "$250", "/images/jacket.png")
         ));
 
         return "home";
@@ -31,8 +31,8 @@ public class HomeController {
     @ModelAttribute("collections")
     public List<CollectionView> collections() {
         return List.of(
-                new CollectionView(1L, "Furniture", "furniture"),
-                new CollectionView(2L, "Lighting", "lighting")
+                new CollectionView(1L, "Men", "men"),
+                new CollectionView(2L, "Women", "women")
         );
     }
 

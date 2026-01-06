@@ -19,13 +19,13 @@
 
         <div class="flex items-center gap-8">
           <a th:href="@{/}" class="text-xl font-bold">
-            Your Next Store
+            SattaPatta
           </a>
 
-          <nav th:replace="fragments/navbar :: navbar(${collections})"></nav>
+          <nav th:replace="~{fragments/navbar :: navbar(${collections})}"></nav>
         </div>
 
-        <div th:replace="fragments/cart-button :: cartButton(${itemCount})"></div>
+        <div th:replace="~{fragments/cart-button :: cartButton(${itemCount})}"></div>
       </div>
     </div>
   </header>
@@ -36,7 +36,7 @@
   </main>
 
   <!-- Footer -->
-  <footer th:replace="fragments/footer :: footer(${collections})"></footer>
+  <footer th:replace="~{fragments/footer :: footer(${collections})}"></footer>
 
 </div>
 

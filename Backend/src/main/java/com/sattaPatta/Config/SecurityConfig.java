@@ -38,7 +38,7 @@ public class SecurityConfig {
                         // ✅ PUBLIC SSR + STATIC
                         .requestMatchers(
                                 "/",
-                                "/products",
+                                "/products/**",
                                 "/collection/**",
                                 "/css/**",
                                 "/js/**",

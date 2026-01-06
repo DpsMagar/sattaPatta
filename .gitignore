@@ -3,6 +3,7 @@
 
 # Backend build output
 Backend/target/
+Backend/node_modules/
 
 # Frontend dependencies & build
 FrontEnd/node_modules/

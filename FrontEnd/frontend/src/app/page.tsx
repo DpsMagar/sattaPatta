@@ -1,4 +1,4 @@
 
 export default function HomePage() {
-  return <LandingClient />;
+  // return <LandingClient />;
 }

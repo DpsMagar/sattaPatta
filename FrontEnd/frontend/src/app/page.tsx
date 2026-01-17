@@ -1,6 +1,6 @@
 "use client";
 import {useState} from "react";
-import AddProductModal from "@/src/app/components/addProductModal";
+import AddProductModal from "@/src/components/admin/addProductModal";
 
 export default function AdminDashboardPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -120,7 +120,7 @@ export default function AdminDashboardPage() {
         /* Tables */
         .tables {
           display: grid;
-          grid-template-columns: 1fr 1fr;
+          grid-template-columns: 1fr; 
           gap: 24px;
         }
 
@@ -303,10 +303,6 @@ export default function AdminDashboardPage() {
                                 </tbody>
                             </table>
                         </div>
-                        <div className="text-2xl text-gree">
-                            My Name is Dipesh Paharai
-                        </div>
-                        git config --global user.name "DpsMagar"
 
                     </div>
                 </main>

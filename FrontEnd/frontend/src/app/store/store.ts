@@ -1,5 +1,5 @@
 import {configureStore} from "@reduxjs/toolkit";
-import {authApi} from "@/src/store/authApi";
+import {authApi} from "@/src/app/store/authApi";
 import authReducer from "./authSlice";
 
 

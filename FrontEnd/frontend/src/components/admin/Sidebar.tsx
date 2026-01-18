@@ -1,12 +1,14 @@
+"use client";
+
+import Link from "next/link";
+
 const navItems = [
-    "Dashboard",
-    "Products",
-    "Categories",
-    "Orders",
-    "Users",
-    "Inventory",
-    "Payments",
-    "Settings",
+    { label: "Dashboard", href: "/admin" },
+    { label: "Products", href: "/admin/products" },
+    // { label: "Product Approval", href: "/admin/product-approval" },
+    { label: "Orders", href: "/admin/orders" },
+    { label: "Users", href: "/admin/users" },
+    { label: "Settings", href: "/admin/settings" },
 ];
 
 export default function Sidebar() {
@@ -14,15 +16,15 @@ export default function Sidebar() {
         <aside className="sidebar">
             <div className="logo">Thrift Admin</div>
 
-            <nav className="nav">
-                {navItems.map((item) => (
-                    <div key={item} className="nav-item">
-                        {item}
-                    </div>
+            <nav className="nav flex flex-col">
+                {navItems.map(({ label, href }) => (
+                    <Link key={label} href={href} className="nav-item">
+                        {label}
+                    </Link>
                 ))}
             </nav>
 
-            <div className="logout">Logout</div>
+            <button className="logout">Logout</button>
         </aside>
     );
 }

@@ -14,8 +14,9 @@ const navItems = [
 export default function Sidebar() {
     return (
         <aside className="sidebar">
-            <div className="logo">Thrift Admin</div>
-
+            <Link href="/admin" className="logo">
+                Thrift Admin
+            </Link>
             <nav className="nav flex flex-col">
                 {navItems.map(({ label, href }) => (
                     <Link key={label} href={href} className="nav-item">

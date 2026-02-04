@@ -1,6 +1,5 @@
 package com.sattaPatta.Services.Security;
 
-import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.userdetails.*;

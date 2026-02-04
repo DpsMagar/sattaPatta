@@ -18,9 +18,9 @@ public class StoreSeller extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(nullable = false, unique = true)
-    private User user;
+//    @OneToOne(fetch = FetchType.LAZY)
+//    @JoinColumn(nullable = false, unique = true)
+//    private User user;
 
     @Column(nullable = false)
     private String storeName;

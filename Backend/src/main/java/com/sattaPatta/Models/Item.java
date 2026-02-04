@@ -1,13 +1,87 @@
 package com.sattaPatta.Models;
 
+import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
+import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.Enums.ItemStatus;
+import com.sattaPatta.Enums.TransactionStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@SqlResultSetMapping(
+        name = "OrdersMapping",
+        classes = @ConstructorResult(
+                targetClass = DashboardResponseDTO.Orders.class,
+                columns = {
+                        @ColumnResult(name = "orderId", type = Integer.class),
+                        @ColumnResult(name = "ownerName", type = String.class),
+                        @ColumnResult(name = "customerName", type = String.class),
+                        @ColumnResult(name = "totalPrice", type = Integer.class),
+                        @ColumnResult(name = "requested", type = TransactionStatus.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name="adminDashboardQuery",
+        resultSetMapping = "OrdersMapping",
+        query= """
+            SELECT
+                                                      t.id AS orderId,
+                                                      owner.username AS ownerName,
+                                                      customer.username AS customerName,
+                                                      t.amount AS totalPrice,
+                                                      t.status AS requested
+                                                  FROM transactions t
+                                                  JOIN users customer ON customer.id = t.user_id
+                                                  JOIN items i ON i.id = t.item_id
+                                                  JOIN users OWNER ON owner.id = i.user_id
+                                                  ORDER BY t.created_at DESC
+        
+"""
+)
+
+@SqlResultSetMapping(
+        name = "AdminDashboardProductListingMapping",
+        classes = @ConstructorResult(
+                targetClass = ProductListingAdminDTO.class,
+                columns = {
+                        @ColumnResult(name = "orderId", type = Long.class),
+                        @ColumnResult(name = "title", type = String.class),
+                        @ColumnResult(name = "category", type = String.class),
+                        @ColumnResult(name = "sellerName", type = String.class),
+                        @ColumnResult(name = "type", type = String.class),
+                        @ColumnResult(name = "price", type = Integer.class),
+                        @ColumnResult(name = "status", type = ItemStatus.class),
+                        @ColumnResult(name = "createdAt", type = LocalDateTime.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name = "AdminDashboardProductListingQuery",
+        resultSetMapping = "AdminDashboardProductListingMapping",
+        query = """
+            SELECT
+                i.id AS orderId,
+                i.title AS title,
+                i.category AS category,
+                owner.username AS sellerName,
+                CASE 
+                    WHEN i.is_store = true THEN 'SELL'
+                    ELSE 'DONATE'
+                END AS type,
+                i.price AS price,
+                i.status AS status,
+                i.created_at AS createdAt
+            FROM items i
+            JOIN users owner ON owner.id = i.user_id
+            ORDER BY i.created_at DESC
+        """
+)
 
 @Entity
 @Table(name = "items")
@@ -25,6 +99,9 @@ public class Item extends BaseEntity {
     private StoreSeller seller;
 
     private Boolean isStore= false;
+
+    @ManyToOne
+    private User user;
 
     @Column(nullable = false)
     private String title;
@@ -44,5 +121,10 @@ public class Item extends BaseEntity {
 
     private Integer primaryImage;
     private Integer secondaryImage;
+
+    @OneToMany(mappedBy = "item")
+    private List<Transaction> transactions;
+
+    private Boolean isDeleted= false;
 }
 

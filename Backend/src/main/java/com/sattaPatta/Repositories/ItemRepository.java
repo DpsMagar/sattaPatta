@@ -1,5 +1,7 @@
 package com.sattaPatta.Repositories;
 
+import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
+import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Models.Item;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -7,12 +9,21 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface ItemRepository extends JpaRepository<Item, Long> {
 
-    long countByStatus(ItemStatus status);
+    @Query(
+            nativeQuery = true,
+            name = "adminDashboardQuery"
+    )
+    List<DashboardResponseDTO.Orders> getDashboardInfo();
 
-    @Query("SELECT COUNT(i) FROM Item i WHERE i.stock <= :threshold")
-    long countLowStock(@Param("threshold") int threshold);
+    @Query(
+            nativeQuery = true,
+            name = "AdminDashboardProductListingQuery"
+    )
+    ProductListingAdminDTO getDashboardProductInfo();
 }
 

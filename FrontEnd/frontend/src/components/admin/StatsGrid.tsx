@@ -1,8 +1,8 @@
 const stats = [
-    { title: "Total Products", value: "1,248" },
-    { title: "Orders Today", value: "86" },
-    { title: "Revenue", value: "$3,420" },
-    { title: "Low Stock Items", value: "12" },
+    { title: "Active Products", value: "1,248" },
+    { title: "Listing", value: "86" },
+    { title: "Transaction", value: "$3,420" },
+    { title: "Orders", value: "12" },
 ];
 
 export default function StatsGrid() {

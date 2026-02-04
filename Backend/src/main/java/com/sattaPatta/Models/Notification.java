@@ -23,6 +23,6 @@ public class Notification extends BaseEntity {
 
     private String message;
 
-    private boolean read;
+    private Boolean read;
 }
 

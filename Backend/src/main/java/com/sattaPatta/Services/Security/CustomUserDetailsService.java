@@ -20,7 +20,7 @@ public class CustomUserDetailsService implements UserDetailsService {
                 .username(user.getPhone())  // phone is our login field
                 .password(user.getPassword())
                 .roles(user.getRole().name())
-                .disabled(!user.isEnabled())
+                .disabled(!user.getEnabled())
                 .build();
     }
 }

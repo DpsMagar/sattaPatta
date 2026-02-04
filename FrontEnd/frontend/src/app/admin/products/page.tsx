@@ -68,17 +68,6 @@ const columns: GridColDef[] = [
         ),
     },
 
-    {
-        field: "boosted",
-        headerName: "Boosted",
-        width: 100,
-        renderCell: (params) =>
-            params.value ? (
-                <Chip label="Yes" color="secondary" size="small" />
-            ) : (
-                <Chip label="No" size="small" />
-            ),
-    },
 
     {
         field: "createdAt",

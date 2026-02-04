@@ -3,6 +3,7 @@ package com.sattaPatta.Enums;
 public enum TransactionStatus {
     SUCCESS,
     FAILED,
-    PENDING
+    PENDING,
+    REQUESTED
 }
 

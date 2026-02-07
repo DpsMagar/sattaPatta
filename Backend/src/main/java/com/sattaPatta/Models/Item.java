@@ -1,8 +1,10 @@
 package com.sattaPatta.Models;
 
 import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
+import com.sattaPatta.DTO.Admin.OrdersListingDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.Enums.ItemStatus;
+import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.TransactionStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -26,6 +28,46 @@ import java.util.List;
                 }
         )
 )
+
+@SqlResultSetMapping(
+        name = "OrdersListingMapping",
+        classes = @ConstructorResult(
+                targetClass = OrdersListingDTO.class,
+                columns = {
+                        @ColumnResult(name = "buyer", type = String.class),
+                        @ColumnResult(name = "seller", type = String.class),
+                        @ColumnResult(name = "type", type = String.class),
+                        @ColumnResult(name = "amount", type = Integer.class),
+                        @ColumnResult(name = "payment", type = String.class),
+                        @ColumnResult(name = "paymentStatus", type = String.class),
+                        @ColumnResult(name = "orderStatus", type = String.class),
+                        @ColumnResult(name = "orderedAt", type = LocalDateTime.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name="OrdersListingQuery",
+        resultSetMapping = "OrdersListingMapping",
+        query= """
+            SELECT
+                buyer.username        AS buyer,
+                seller.username       AS seller,
+                i.item_type           AS type,
+                t.amount              AS amount,
+                t.payment_method      AS payment,
+                t.status              AS paymentStatus,
+                i.status              AS orderStatus,
+                t.created_at          AS orderedAt
+            FROM transactions t
+            JOIN users buyer   ON buyer.id = t.buyer_id
+            JOIN items i       ON i.id = t.item_id
+            JOIN users seller  ON seller.id = i.seller_id
+            ORDER BY t.created_at DESC;
+            
+        
+"""
+)
+
 @NamedNativeQuery(
         name="adminDashboardQuery",
         resultSetMapping = "OrdersMapping",
@@ -122,9 +164,12 @@ public class Item extends BaseEntity {
     private Integer primaryImage;
     private Integer secondaryImage;
 
-    @OneToMany(mappedBy = "item")
-    private List<Transaction> transactions;
+    @OneToOne
+    private Transaction transactions;
 
     private Boolean isDeleted= false;
+
+    @Enumerated(EnumType.STRING)
+    private ItemType itemType;
 }
 

@@ -2,14 +2,12 @@ package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
-import com.sattaPatta.DTO.ResponseDto;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.AdminReportService.AdminInfoService;
 import com.sattaPatta.Services.AdminReportService.ItemService;
 import com.sattaPatta.Services.AdminReportService.SalesService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -38,15 +36,16 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard-products")
-    public ResponseEntity<ProductListingAdminDTO> getDashboardProductInfo(){
+    public ResponseEntity<List<ProductListingAdminDTO>> getDashboardProductInfo(){
         try{
-            ProductListingAdminDTO productListingAdminDTO= adminInfoService.getDashboardProductInfo();
+            List<ProductListingAdminDTO> productListingAdminDTO= adminInfoService.getDashboardProductInfo();
             return ResponseEntity.ok(productListingAdminDTO);
         } catch (Exception e) {
             throw new RuntimeException("Something went wrong!!");
         }
     }
 
+//    flag-->> 1 for verification and other for removal
     @PostMapping("/approve-reject-item/{id}/{flag}")
     public ResponseEntity<?> approveRejectItem(@PathVariable Long id, @PathVariable Integer flag){
         try{
@@ -56,5 +55,22 @@ public class DashboardController {
             throw new RuntimeException(e);
         }
 
+    }
+
+    @GetMapping("/dashboard-orders")
+    public ResponseEntity<?> getAllOrders() {
+        try {
+            return ResponseEntity.ok(adminInfoService.getAllOrders());
+        } catch (Exception e) {
+            return ResponseHelper.getResponseWithError(e);
+        }
+    }
+    @GetMapping("/dashboard-users")
+    public ResponseEntity<?> listAllTheUsers(){
+        try{
+            return ResponseEntity.ok(adminInfoService.listAllTheUsers());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

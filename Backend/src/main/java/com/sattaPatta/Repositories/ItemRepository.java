@@ -24,6 +24,6 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             nativeQuery = true,
             name = "AdminDashboardProductListingQuery"
     )
-    ProductListingAdminDTO getDashboardProductInfo();
+    List<ProductListingAdminDTO> getDashboardProductInfo();
 }
 

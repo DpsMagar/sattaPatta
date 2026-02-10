@@ -1,9 +1,11 @@
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081/api";
+
 export async function apiFetch(
     url: string,
     options: RequestInit = {}
 ) {
     const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}${url}`,
+        `${API_BASE}${url}`,
         {
             ...options,
             credentials: "include",
@@ -19,6 +21,11 @@ export async function apiFetch(
             window.location.href = "/login";
         }
         throw new Error("Unauthorized");
+    }
+
+    if (!res.ok) {
+        const message = await res.text();
+        throw new Error(message || "Request failed");
     }
 
     return res;

@@ -1,14 +1,70 @@
-// app/admin/AddProductModal.tsx
+"use client";
+
+import { useState, FormEvent } from "react";
+import { apiFetch } from "@/src/lib/api";
+
 type AddProductModalProps = {
     isOpen: boolean;
     onClose: () => void;
+    onCreated?: () => void;
+};
+
+const defaultForm = {
+    name: "",
+    category: "",
+    condition: "",
+    price: "",
+    stock: "",
+    description: "",
+    imageUrl: "",
 };
 
 export default function AddProductModal({
                                             isOpen,
                                             onClose,
+                                            onCreated,
                                         }: AddProductModalProps) {
+    const [form, setForm] = useState(defaultForm);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [feedback, setFeedback] = useState<string | null>(null);
+
     if (!isOpen) return null;
+
+    const handleChange = (
+        event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+    ) => {
+        const { name, value } = event.target;
+        setForm((prev) => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (event: FormEvent) => {
+        event.preventDefault();
+        setIsSubmitting(true);
+        setFeedback(null);
+        try {
+            await apiFetch("/products", {
+                method: "POST",
+                body: JSON.stringify({
+                    name: form.name,
+                    category: form.category,
+                    condition: form.condition,
+                    price: Number(form.price),
+                    stock: Number(form.stock),
+                    description: form.description,
+                    imageUrl: form.imageUrl,
+                }),
+            });
+            setFeedback("Product saved successfully");
+            setForm(defaultForm);
+            onCreated?.();
+            setTimeout(onClose, 1000);
+        } catch (error) {
+            setFeedback("Something went wrong. Please try again.");
+            console.error(error);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     return (
         <>
@@ -16,7 +72,8 @@ export default function AddProductModal({
         .modal-overlay {
           position: fixed;
           inset: 0;
-          background: rgba(0, 0, 0, 0.4);
+          background: rgba(15, 23, 42, 0.45);
+          backdrop-filter: blur(6px);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -25,50 +82,61 @@ export default function AddProductModal({
 
         .modal {
           background: white;
-          width: 520px;
-          border-radius: 12px;
-          padding: 20px;
+          width: min(560px, 94vw);
+          border-radius: 24px;
+          padding: 28px;
           border: 1px solid #e5e7eb;
+          box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
         }
 
         .modal-header {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 16px;
+          margin-bottom: 20px;
         }
 
         .modal-header h2 {
-          font-size: 18px;
+          font-size: 20px;
           font-weight: 600;
         }
 
         .close-btn {
           background: none;
           border: none;
-          font-size: 20px;
+          font-size: 26px;
           cursor: pointer;
         }
 
         .form-group {
-          margin-bottom: 12px;
+          margin-bottom: 16px;
         }
 
         .form-group label {
           display: block;
           font-size: 13px;
-          margin-bottom: 4px;
+          margin-bottom: 6px;
           color: #374151;
+          font-weight: 500;
         }
 
         .form-group input,
         .form-group select,
         .form-group textarea {
           width: 100%;
-          padding: 8px 10px;
-          border-radius: 8px;
+          padding: 10px 12px;
+          border-radius: 12px;
           border: 1px solid #d1d5db;
-          font-size: 14px;
+          font-size: 15px;
+          transition: border 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+          outline: none;
+          border-color: #111827;
+          box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
         }
 
         textarea {
@@ -78,24 +146,27 @@ export default function AddProductModal({
 
         .row {
           display: flex;
-          gap: 12px;
+          gap: 16px;
+          flex-wrap: wrap;
         }
 
         .row .form-group {
           flex: 1;
+          min-width: 180px;
         }
 
         .modal-footer {
           display: flex;
-          justify-content: flex-end;
+          justify-content: space-between;
           gap: 10px;
-          margin-top: 16px;
+          margin-top: 20px;
+          align-items: center;
         }
 
         .btn {
-          padding: 8px 14px;
-          font-size: 14px;
-          border-radius: 8px;
+          padding: 10px 16px;
+          font-size: 15px;
+          border-radius: 12px;
           cursor: pointer;
           border: none;
         }
@@ -108,40 +179,59 @@ export default function AddProductModal({
           background: #111827;
           color: white;
         }
+
+        .feedback {
+          font-size: 14px;
+          color: #065f46;
+          margin-top: 4px;
+        }
       `}</style>
 
             <div className="modal-overlay">
                 <div className="modal">
                     <div className="modal-header">
-                        <h2>Add Product</h2>
+                        <div>
+                            <p className="eyebrow">Product intake</p>
+                            <h2>Add Product</h2>
+                        </div>
                         <button className="close-btn" onClick={onClose}>
                             ×
                         </button>
                     </div>
 
-                    <form>
+                    <form onSubmit={handleSubmit}>
                         <div className="form-group">
                             <label>Product Name</label>
-                            <input type="text" placeholder="Vintage Denim Jacket" />
+                            <input
+                                type="text"
+                                name="name"
+                                placeholder="Vintage Denim Jacket"
+                                value={form.name}
+                                onChange={handleChange}
+                                required
+                            />
                         </div>
 
                         <div className="row">
                             <div className="form-group">
                                 <label>Category</label>
-                                <select>
-                                    <option>Jackets</option>
-                                    <option>T-Shirts</option>
-                                    <option>Hoodies</option>
-                                    <option>Jeans</option>
+                                <select name="category" value={form.category} onChange={handleChange} required>
+                                    <option value="">Select category</option>
+                                    <option value="Jackets">Jackets</option>
+                                    <option value="T-Shirts">T-Shirts</option>
+                                    <option value="Hoodies">Hoodies</option>
+                                    <option value="Jeans">Jeans</option>
+                                    <option value="Accessories">Accessories</option>
                                 </select>
                             </div>
 
                             <div className="form-group">
                                 <label>Condition</label>
-                                <select>
-                                    <option>New</option>
-                                    <option>Good</option>
-                                    <option>Used</option>
+                                <select name="condition" value={form.condition} onChange={handleChange} required>
+                                    <option value="">Select condition</option>
+                                    <option value="New">New</option>
+                                    <option value="Good">Good</option>
+                                    <option value="Used">Used</option>
                                 </select>
                             </div>
                         </div>
@@ -149,24 +239,54 @@ export default function AddProductModal({
                         <div className="row">
                             <div className="form-group">
                                 <label>Price ($)</label>
-                                <input type="number" placeholder="120" />
+                                <input
+                                    type="number"
+                                    name="price"
+                                    placeholder="120"
+                                    min={1}
+                                    step={0.01}
+                                    value={form.price}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
 
                             <div className="form-group">
                                 <label>Stock</label>
-                                <input type="number" placeholder="10" />
+                                <input
+                                    type="number"
+                                    name="stock"
+                                    placeholder="10"
+                                    min={0}
+                                    value={form.stock}
+                                    onChange={handleChange}
+                                    required
+                                />
                             </div>
                         </div>
 
                         <div className="form-group">
                             <label>Description</label>
-                            <textarea placeholder="Describe the product condition and details..." />
+                            <textarea
+                                name="description"
+                                placeholder="Describe the product condition and details..."
+                                value={form.description}
+                                onChange={handleChange}
+                            />
                         </div>
 
                         <div className="form-group">
-                            <label>Product Image</label>
-                            <input type="file" />
+                            <label>Product Image URL</label>
+                            <input
+                                type="url"
+                                name="imageUrl"
+                                placeholder="https://images.unsplash.com/..."
+                                value={form.imageUrl}
+                                onChange={handleChange}
+                            />
                         </div>
+
+                        {feedback && <p className="feedback">{feedback}</p>}
 
                         <div className="modal-footer">
                             <button
@@ -176,8 +296,8 @@ export default function AddProductModal({
                             >
                                 Cancel
                             </button>
-                            <button type="submit" className="btn btn-primary">
-                                Save Product
+                            <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+                                {isSubmitting ? "Saving..." : "Save Product"}
                             </button>
                         </div>
                     </form>

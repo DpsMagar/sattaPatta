@@ -1,29 +1,72 @@
-export default function RecentOrdersTable() {
+import type { RecentOrder } from "@/src/lib/types";
+
+type RecentOrdersTableProps = {
+    orders: RecentOrder[];
+    loading?: boolean;
+};
+
+const statusClassMap: Record<string, string> = {
+    COMPLETED: "success",
+    PROCESSING: "warning",
+    PENDING: "neutral",
+    CANCELLED: "danger",
+};
+
+const formatCurrency = (value: number) =>
+    `$${value.toLocaleString("en-US", { minimumFractionDigits: 2 })}`;
+
+export default function RecentOrdersTable({ orders, loading }: RecentOrdersTableProps) {
     return (
-        <div className="card">
-            <h2>Recent Orders</h2>
+        <section className="panel">
+            <div className="panel-header">
+                <div>
+                    <p className="eyebrow">Fulfillment</p>
+                    <h2>Recent orders</h2>
+                </div>
+                <button className="ghost-btn">View all</button>
+            </div>
 
-            <table>
-                <thead>
-                <tr>
-                    <th>Order</th>
-                    <th className="center">Customer</th>
-                    <th className="center">Total</th>
-                    <th className="center">Status</th>
-                </tr>
-                </thead>
-
-                <tbody>
-                <tr>
-                    <td>#ORD-1021</td>
-                    <td className="center">Aarav</td>
-                    <td className="center">$120</td>
-                    <td className="center">
-                        <span className="badge success">Completed</span>
-                    </td>
-                </tr>
-                </tbody>
-            </table>
-        </div>
+            <div className="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                        <th>Placed</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {(loading ? new Array(5).fill(null) : orders).map((order, idx) => (
+                        <tr key={order?.orderNumber ?? idx}>
+                            <td>{order?.orderNumber ?? <span className="skeleton" />}</td>
+                            <td>{order?.customerName ?? <span className="skeleton" />}</td>
+                            <td>{order ? formatCurrency(order.total) : <span className="skeleton" />}</td>
+                            <td>{order ? formatCurrency(order.marketplaceFee) : <span className="skeleton" />}</td>
+                            <td>
+                                {order ? (
+                                    <span className={`badge ${statusClassMap[order.status] ?? "neutral"}`}>
+                                            {order.status}
+                                        </span>
+                                ) : (
+                                    <span className="skeleton" />
+                                )}
+                            </td>
+                            <td>
+                                {order
+                                    ? new Date(order.orderedAt).toLocaleDateString("en-IN", {
+                                        month: "short",
+                                        day: "numeric",
+                                    })
+                                    : <span className="skeleton" />}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </div>
+        </section>
     );
 }

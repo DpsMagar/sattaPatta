@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { apiFetch } from "@/src/lib/api";
 
 const navItems = [
     { label: "Dashboard", href: "/admin" },
@@ -13,6 +14,23 @@ const navItems = [
 
 export default function Sidebar() {
     const pathname = usePathname();
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        try {
+            await apiFetch("/auth/logout", { method: "POST" });
+        } catch {
+            // ignore network errors
+        } finally {
+            if (typeof window !== "undefined") {
+                localStorage.removeItem("sp_admin_access");
+                localStorage.removeItem("sp_admin_refresh");
+                localStorage.removeItem("sp_admin_role");
+                localStorage.removeItem("sp_admin_username");
+            }
+            router.push("/login");
+        }
+    };
 
     return (
         <aside className="sidebar">
@@ -39,10 +57,10 @@ export default function Sidebar() {
             <div>
                 <p className="muted" style={{ marginBottom: 8 }}>Ops lead</p>
                 <strong>Anaya Desai</strong>
-                <p className="muted">Shift · 09:00 - 17:00</p>
+                <p className="muted">Shift A – 09:00 - 17:00</p>
             </div>
 
-            <button className="logout">Logout</button>
+            <button className="logout" onClick={handleLogout}>Logout</button>
         </aside>
     );
 }

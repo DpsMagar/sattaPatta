@@ -18,11 +18,17 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            await apiFetch("/auth/admin/login", {
+            const res = await apiFetch("/auth/admin/login", {
                 method: "POST",
                 body: JSON.stringify({ phone, password }),
             });
-            document.cookie = "sp_admin_session=1; path=/; max-age=3600";
+            const payload = await res.json();
+            if (typeof window !== "undefined") {
+                localStorage.setItem("sp_admin_access", payload.accessToken);
+                localStorage.setItem("sp_admin_refresh", payload.refreshToken ?? "");
+                localStorage.setItem("sp_admin_role", payload.role ?? "");
+                localStorage.setItem("sp_admin_username", payload.username ?? "");
+            }
             const redirect = params.get("redirect") ?? "/admin";
             router.push(redirect);
         } catch (err) {

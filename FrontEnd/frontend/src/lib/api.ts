@@ -1,4 +1,4 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081/api";
+const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8083/api";
 
 export async function apiFetch(
     url: string,

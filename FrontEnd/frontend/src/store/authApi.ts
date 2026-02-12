@@ -7,7 +7,7 @@ export const authApi = createApi({
     endpoints: (builder) => ({
         login: builder.mutation<void, { phone: string; password: string }>({
             query: (body) => ({
-                url: "/auth/login",
+                url: "/auth/admin/login",
                 method: "POST",
                 body,
             }),

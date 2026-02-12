@@ -1,6 +1,7 @@
 package com.sattaPatta.Models;
 
 import com.sattaPatta.DTO.Admin.UserListing;
+import com.sattaPatta.Enums.AccountStatus;
 import com.sattaPatta.Enums.Role;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -20,7 +21,7 @@ import java.util.List;
                         @ColumnResult(name = "name", type = String.class),
                         @ColumnResult(name = "email", type = String.class),
                         @ColumnResult(name = "role", type = String.class),
-                        @ColumnResult(name = "status", type = Boolean.class),
+                        @ColumnResult(name = "status", type = AccountStatus.class),
                         @ColumnResult(name = "tokens", type = Integer.class),
                         @ColumnResult(name = "registeredAt", type = LocalDateTime.class)
                 }
@@ -36,8 +37,8 @@ import java.util.List;
                     u.username      AS name,
                     u.email         AS email,
                     u.role          AS role,
-                    u.enabled       AS status,
-                    tw.balance      AS tokens,
+                    u.account_status AS status,
+                    COALESCE(tw.balance, 0)      AS tokens,
                     u.created_at    AS registeredAt
                 FROM users u
                 LEFT JOIN token_wallets tw ON tw.user_id = u.id
@@ -80,8 +81,21 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private Boolean enabled = true;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "account_status", nullable = false)
+    private AccountStatus accountStatus = AccountStatus.ACTIVE;
+
     @OneToMany(mappedBy = "buyer")
     List<Transaction> transactions;
+
+    @PrePersist
+    @PreUpdate
+    private void syncAccountStatus() {
+        if (accountStatus == null) {
+            accountStatus = AccountStatus.ACTIVE;
+        }
+        this.enabled = AccountStatus.ACTIVE.equals(accountStatus);
+    }
 }
 
 

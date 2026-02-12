@@ -1,0 +1,28 @@
+package com.sattaPatta.Repositories;
+
+import com.sattaPatta.Enums.TransactionStatus;
+import com.sattaPatta.Models.Transaction;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDateTime;
+import java.util.Collection;
+import java.util.List;
+
+public interface TransactionRepository extends JpaRepository<Transaction, Long> {
+
+    long countByStatusIn(Collection<TransactionStatus> statuses);
+
+    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t WHERE t.createdAt >= :since AND t.status IN :statuses")
+    long sumAmountSince(@Param("since") LocalDateTime since, @Param("statuses") Collection<TransactionStatus> statuses);
+
+    List<Transaction> findByCreatedAtGreaterThanEqualOrderByCreatedAtAsc(LocalDateTime since);
+
+    List<Transaction> findTop8ByOrderByCreatedAtDesc();
+
+    @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
+    List<Transaction> findAllByOrderByCreatedAtDesc();
+}
+

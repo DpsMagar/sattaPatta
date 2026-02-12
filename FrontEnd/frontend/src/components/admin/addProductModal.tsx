@@ -9,14 +9,24 @@ type AddProductModalProps = {
     onCreated?: () => void;
 };
 
-const defaultForm = {
+type FormState = {
+    name: string;
+    category: string;
+    listingType: "SELL" | "DONATE";
+    price: string;
+    itemAge: string;
+    description: string;
+    sellerPhone: string;
+};
+
+const defaultForm: FormState = {
     name: "",
     category: "",
-    condition: "",
+    listingType: "SELL",
     price: "",
-    stock: "",
+    itemAge: "",
     description: "",
-    imageUrl: "",
+    sellerPhone: "",
 };
 
 export default function AddProductModal({
@@ -24,7 +34,7 @@ export default function AddProductModal({
                                             onClose,
                                             onCreated,
                                         }: AddProductModalProps) {
-    const [form, setForm] = useState(defaultForm);
+    const [form, setForm] = useState<FormState>(defaultForm);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -42,17 +52,20 @@ export default function AddProductModal({
         setIsSubmitting(true);
         setFeedback(null);
         try {
-            await apiFetch("/products", {
+            const normalizedPrice = form.listingType === "DONATE" ? 0 : Number(form.price || 0);
+            const payload = {
+                name: form.name,
+                category: form.category,
+                description: form.description,
+                price: normalizedPrice,
+                itemAge: form.itemAge ? Number(form.itemAge) : 0,
+                listingType: form.listingType,
+                sellerPhone: form.sellerPhone.trim() || undefined,
+            };
+
+            await apiFetch("/admin/products", {
                 method: "POST",
-                body: JSON.stringify({
-                    name: form.name,
-                    category: form.category,
-                    condition: form.condition,
-                    price: Number(form.price),
-                    stock: Number(form.stock),
-                    description: form.description,
-                    imageUrl: form.imageUrl,
-                }),
+                body: JSON.stringify(payload),
             });
             setFeedback("Product saved successfully");
             setForm(defaultForm);
@@ -185,6 +198,13 @@ export default function AddProductModal({
           color: #065f46;
           margin-top: 4px;
         }
+
+        .help-text {
+          font-size: 12px;
+          color: #6b7280;
+          display: block;
+          margin-top: 4px;
+        }
       `}</style>
 
             <div className="modal-overlay">
@@ -226,43 +246,59 @@ export default function AddProductModal({
                             </div>
 
                             <div className="form-group">
-                                <label>Condition</label>
-                                <select name="condition" value={form.condition} onChange={handleChange} required>
-                                    <option value="">Select condition</option>
-                                    <option value="New">New</option>
-                                    <option value="Good">Good</option>
-                                    <option value="Used">Used</option>
+                                <label>Listing type</label>
+                                <select
+                                    name="listingType"
+                                    value={form.listingType}
+                                    onChange={handleChange}
+                                    required
+                                >
+                                    <option value="SELL">Sell</option>
+                                    <option value="DONATE">Donate</option>
                                 </select>
                             </div>
                         </div>
 
                         <div className="row">
                             <div className="form-group">
-                                <label>Price ($)</label>
+                                <label>Price (Rs)</label>
                                 <input
                                     type="number"
                                     name="price"
                                     placeholder="120"
-                                    min={1}
-                                    step={0.01}
-                                    value={form.price}
+                                    min={0}
+                                    value={form.listingType === "DONATE" ? "0" : form.price}
                                     onChange={handleChange}
-                                    required
+                                    disabled={form.listingType === "DONATE"}
+                                    required={form.listingType === "SELL"}
                                 />
+                                {form.listingType === "DONATE" && (
+                                    <span className="help-text">Donations default to Rs. 0</span>
+                                )}
                             </div>
 
                             <div className="form-group">
-                                <label>Stock</label>
+                                <label>Item age (months)</label>
                                 <input
                                     type="number"
-                                    name="stock"
-                                    placeholder="10"
+                                    name="itemAge"
+                                    placeholder="6"
                                     min={0}
-                                    value={form.stock}
+                                    value={form.itemAge}
                                     onChange={handleChange}
-                                    required
                                 />
                             </div>
+                        </div>
+
+                        <div className="form-group">
+                            <label>Seller phone (optional)</label>
+                            <input
+                                type="tel"
+                                name="sellerPhone"
+                                placeholder="9800000000"
+                                value={form.sellerPhone}
+                                onChange={handleChange}
+                            />
                         </div>
 
                         <div className="form-group">
@@ -272,17 +308,7 @@ export default function AddProductModal({
                                 placeholder="Describe the product condition and details..."
                                 value={form.description}
                                 onChange={handleChange}
-                            />
-                        </div>
-
-                        <div className="form-group">
-                            <label>Product Image URL</label>
-                            <input
-                                type="url"
-                                name="imageUrl"
-                                placeholder="https://images.unsplash.com/..."
-                                value={form.imageUrl}
-                                onChange={handleChange}
+                                required
                             />
                         </div>
 

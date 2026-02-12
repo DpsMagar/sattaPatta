@@ -91,6 +91,11 @@ public class HomeController {
         return 2;
 }
 
+    @ModelAttribute("categoryTags")
+    public List<String> categoryTags() {
+        return List.of("Streetwear", "Minimal edits", "Denim lab", "Athleisure", "Vintage core", "Off-duty");
+    }
+
     private List<ProductView> loadProductsWithFallback() {
         List<ProductView> liveProducts = itemRepository.findByIsDeletedFalseOrderByCreatedAtDesc()
                 .stream()

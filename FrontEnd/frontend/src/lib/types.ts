@@ -41,3 +41,40 @@ export type DashboardOverview = {
     recentOrders: RecentOrder[];
     activityTimeline: ActivityItem[];
 };
+
+export type AdminProduct = {
+    id: number;
+    title: string;
+    category: string;
+    seller: string;
+    listingType: "SELL" | "DONATE";
+    price: number;
+    status: string;
+    createdAt: string;
+};
+
+export type AdminOrder = {
+    id: number;
+    buyer: string;
+    seller: string;
+    listingType: "SELL" | "DONATE";
+    totalAmount: number;
+    paymentMethod: string;
+    paymentStatus: string;
+    orderStatus: string;
+    orderedAt: string;
+};
+
+export type AdminUser = {
+    id: number;
+    name: string;
+    email: string;
+    role: "USER" | "SELLER" | "ADMIN" | "SUPER_ADMIN";
+    status: "ACTIVE" | "SUSPENDED" | "BANNED";
+    tokens: number;
+    registeredAt: string;
+};
+
+export type ProductAction = "APPROVE" | "REJECT";
+export type OrderAction = "COMPLETE" | "REFUND";
+export type UserStatusAction = "ACTIVATE" | "SUSPEND" | "BAN";

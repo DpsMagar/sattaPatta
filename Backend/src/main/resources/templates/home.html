@@ -3,16 +3,184 @@
       th:replace="layout :: layout(~{::content})">
 
 <div th:fragment="content">
+    <style>
+        .hero-panel {
+            position: relative;
+            border-radius: 36px;
+            padding: clamp(32px, 6vw, 60px);
+            overflow: hidden;
+            background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.18), rgba(15, 23, 42, 0.95));
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 35px 80px rgba(15, 23, 42, 0.35);
+        }
+        .hero-panel::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(14, 165, 233, 0.35), transparent 55%);
+            pointer-events: none;
+        }
+        .hero-headline {
+            font-size: clamp(2.6rem, 4vw, 4rem);
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+        .hero-description {
+            color: rgba(248, 250, 252, 0.75);
+            font-size: 1.05rem;
+            max-width: 580px;
+            line-height: 1.6;
+        }
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+        .hero-actions a {
+            padding: 14px 26px;
+            border-radius: 999px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .hero-actions a.primary {
+            background: linear-gradient(120deg, #4f46e5, #0ea5e9);
+            color: #fff;
+            box-shadow: 0 18px 40px rgba(14, 165, 233, 0.35);
+        }
+        .hero-actions a.secondary {
+            border: 1px solid rgba(248, 250, 252, 0.4);
+            color: #f8fafc;
+        }
+        .hero-stats {
+            margin-top: 36px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 18px;
+        }
+        .stat-chip {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid rgba(248, 250, 252, 0.08);
+        }
+        .stat-chip span {
+            display: block;
+            color: rgba(248, 250, 252, 0.65);
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+        .stat-chip strong {
+            font-size: 1.8rem;
+        }
+        .category-scroll {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .category-pill {
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid rgba(15, 23, 42, 0.08);
+            background: #fff;
+            box-shadow: 0 10px 35px rgba(15, 23, 42, 0.1);
+            font-weight: 600;
+        }
+        .feature-grid {
+            margin-top: 60px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .feature-card {
+            padding: 24px;
+            border-radius: 22px;
+            background: #fff;
+            border: 1px solid rgba(15, 23, 42, 0.06);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+        }
+        .feature-card h4 {
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+        .feature-card p {
+            margin: 0;
+            color: #475569;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+    </style>
 
-    <section th:replace="fragments/hero :: hero"></section>
+    <section class="hero-panel">
+        <p style="margin:0 0 12px; letter-spacing: 0.35em; font-size: 0.75rem; text-transform: uppercase; color: rgba(248,250,252,0.7);">
+            Sustainable wardrobe exchange
+        </p>
+        <h1 class="hero-headline">Bring new life to every closet in the city.</h1>
+        <p class="hero-description">
+            Curated drops, instant payouts, and planet-friendly recycling stitched into one modern marketplace experience.
+            List pre-loved fits, discover limited drops, or donate forward &mdash; all from one clean dashboard.
+        </p>
+        <div class="hero-actions">
+            <a href="/login" class="primary">Sell or donate now</a>
+            <a href="/recycling" class="secondary">Schedule recycling</a>
+        </div>
+        <div class="hero-stats">
+            <article class="stat-chip">
+                <span>Active listings</span>
+                <strong th:text="${products.size()}">128</strong>
+            </article>
+            <article class="stat-chip">
+                <span>Verified sellers</span>
+                <strong>2.4k</strong>
+            </article>
+            <article class="stat-chip">
+                <span>Items recycled</span>
+                <strong>18k</strong>
+            </article>
+        </div>
+    </section>
 
-    <section th:replace="~{fragments/product-grid :: productGrid(
-        ${title},
-        ${description},
-        ${products},
-        true,
-        '/products'
-    )}"></section>
+    <section style="margin-top: 48px">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+            <p style="margin:0; color:#64748b; letter-spacing:0.2em; font-size:0.8rem;">Curated by community</p>
+            <h2 style="margin:0; font-size:2rem;">Trending categories right now</h2>
+        </div>
+        <div class="category-scroll">
+            <span class="category-pill"
+                  th:each="category : ${categoryTags}"
+                  th:text="${category}">Capsule</span>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-card">
+                <h4>One-tap listing</h4>
+                <p>Create shoppable cards with smart pricing suggestions and auto-matched buyers.</p>
+            </article>
+            <article class="feature-card">
+                <h4>Planet credits</h4>
+                <p>Earn carbon offsets + tokens every time you recycle or donate pieces.</p>
+            </article>
+            <article class="feature-card">
+                <h4>Instant payouts</h4>
+                <p>Esewa &amp; Khalti payouts settle within minutes once your drop sells out.</p>
+            </article>
+            <article class="feature-card">
+                <h4>Citywide pickups</h4>
+                <p>Doorstep courier pickups make decluttering a 10 minute ritual.</p>
+            </article>
+        </div>
+    </section>
 
+    <section style="margin-top:60px"
+             th:replace="~{fragments/product-grid :: productGrid(
+                ${title},
+                ${description},
+                ${products},
+                true,
+                '/products'
+            )}">
+    </section>
 </div>
 </html>

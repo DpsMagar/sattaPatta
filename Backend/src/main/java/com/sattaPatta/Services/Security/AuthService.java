@@ -3,6 +3,7 @@ package com.sattaPatta.Services.Security;
 import com.sattaPatta.DTO.Security.AuthRequest;
 import com.sattaPatta.DTO.Security.AuthResponse;
 import com.sattaPatta.DTO.Security.RegisterRequest;
+import com.sattaPatta.Enums.AccountStatus;
 import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.UserRepository;
@@ -44,6 +45,7 @@ public class AuthService {
                 .email(registerRequest.getEmail())
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .role(registerRequest.getRole())
+                .accountStatus(AccountStatus.ACTIVE)
                 .enabled(true)
                 .build();
 
@@ -56,10 +58,15 @@ public class AuthService {
     }
 
     public AuthResponse loginAdmin(AuthRequest request) {
+        System.out.println("1");
         User user = authenticateAndLoadUser(request);
-        if (user.getRole() != Role.ADMIN) {
+        System.out.println("2");
+        if (user.getRole() != Role.ADMIN &&
+                user.getRole() != Role.SUPER_ADMIN &&
+                user.getRole() != Role.USER) {
             throw new IllegalArgumentException("Admin credentials required");
         }
+        System.out.println("WE are here");
         return buildAuthResponse(user);
     }
 
@@ -97,8 +104,10 @@ public class AuthService {
     }
 
     private AuthResponse buildAuthResponse(User user) {
+        System.out.println("tokennn");
         String accessToken = jwtService.generateAccessToken(user.getPhone(), user.getRole().name());
         String refreshToken = jwtService.generateRefreshToken(user.getPhone());
+        System.out.println("Pass");
 
         return AuthResponse.builder()
                 .accessToken(accessToken)

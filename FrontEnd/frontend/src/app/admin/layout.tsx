@@ -1,4 +1,4 @@
- "use client";
+"use client";
 
 import Sidebar from "@/src/components/admin/Sidebar";
 import { useRouter } from "next/navigation";
@@ -6,22 +6,29 @@ import { useEffect, useState } from "react";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
+    const [mounted, setMounted] = useState(false);
     const [authorized, setAuthorized] = useState(false);
 
     useEffect(() => {
-        const token = typeof window !== "undefined" ? localStorage.getItem("sp_admin_access") : null;
+        setMounted(true);
+    }, []);
+
+    useEffect(() => {
+        if (!mounted) return;
+
+        const token = localStorage.getItem("sp_admin_access");
         if (!token) {
-            const redirect = typeof window !== "undefined" ? window.location.pathname : "/admin";
+            const redirect = window.location.pathname || "/admin";
             router.replace(`/login?redirect=${encodeURIComponent(redirect)}`);
             return;
         }
         setAuthorized(true);
-    }, [router]);
+    }, [router, mounted]);
 
-    if (!authorized) {
+    if (!mounted || !authorized) {
         return (
             <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#050915" }}>
-                <p style={{ color: "#9ba7c7" }}>Checking credentials…</p>
+                <p style={{ color: "#9ba7c7" }}>Checking credentials...</p>
             </div>
         );
     }
@@ -33,3 +40,4 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
     );
 }
+

@@ -27,6 +27,8 @@ export default function Sidebar() {
                 localStorage.removeItem("sp_admin_refresh");
                 localStorage.removeItem("sp_admin_role");
                 localStorage.removeItem("sp_admin_username");
+                document.cookie = "access_token=; Max-Age=0; path=/;";
+                document.cookie = "refresh_token=; Max-Age=0; path=/api/auth/refresh;";
             }
             router.push("/login");
         }

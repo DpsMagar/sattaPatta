@@ -11,15 +11,18 @@ export default function AdminDashboardPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [dashboard, setDashboard] = useState<DashboardOverview | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     const loadDashboard = async () => {
         setIsLoading(true);
+        setError(null);
         try {
-            const res = await apiFetch("/dashboard/overview");
+            const res = await apiFetch("/admin/dashboard/overview");
             const payload = await res.json();
             setDashboard(payload);
         } catch (error) {
             console.error("Unable to load dashboard", error);
+            setError("Unable to load latest metrics right now.");
         } finally {
             setIsLoading(false);
         }
@@ -56,6 +59,7 @@ export default function AdminDashboardPage() {
                     <p className="muted">
                         Stay ahead of demand spikes, approvals, and fulfillment SLAs with a live view of the marketplace.
                     </p>
+                    {error && <p className="muted" style={{ color: "#b91c1c" }}>{error}</p>}
                 </div>
                 <div className="header-actions">
                     <button className="ghost-btn" onClick={loadDashboard}>Refresh data</button>

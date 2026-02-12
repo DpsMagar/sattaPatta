@@ -27,5 +27,15 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     List<ProductListingAdminDTO> getDashboardProductInfo();
 
     List<Item> findByIsDeletedFalseOrderByCreatedAtDesc();
-}
 
+    List<Item> findTop10ByIsDeletedFalseOrderByCreatedAtDesc();
+
+    List<Item> findByStatusAndIsDeletedFalse(ItemStatus status);
+
+    long countByIsDeletedFalse();
+
+    long countByStatusAndIsDeletedFalse(ItemStatus status);
+
+    @Query("SELECT COUNT(DISTINCT i.user.id) FROM Item i WHERE i.status = :status AND i.isDeleted = false")
+    long countDistinctSellersByStatus(@Param("status") ItemStatus status);
+}

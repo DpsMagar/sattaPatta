@@ -1,3 +1,5 @@
+﻿"use client"
+
 import type { DashboardSummary, TrendPoint } from "@/src/lib/types";
 
 type StatsGridProps = {
@@ -54,7 +56,7 @@ export default function StatsGrid({ summary, trend, loading }: StatsGridProps) {
                 </div>
                 <div className="trend-meta">
                     <span className="dot online" />
-                    Synced <span className="muted">· 2 minutes ago</span>
+                    Synced <span className="muted">2 minutes ago</span>
                 </div>
             </div>
 
@@ -96,3 +98,8 @@ export default function StatsGrid({ summary, trend, loading }: StatsGridProps) {
         </section>
     );
 }
+
+
+
+
+

@@ -1,3 +1,5 @@
+﻿"use client"
+
 import type { RecentOrder } from "@/src/lib/types";
 
 type RecentOrdersTableProps = {
@@ -7,9 +9,13 @@ type RecentOrdersTableProps = {
 
 const statusClassMap: Record<string, string> = {
     COMPLETED: "success",
+    SUCCESS: "success",
+    PAID: "success",
     PROCESSING: "warning",
     PENDING: "neutral",
+    REQUESTED: "warning",
     CANCELLED: "danger",
+    FAILED: "danger",
 };
 
 const formatCurrency = (value: number) =>
@@ -70,3 +76,4 @@ export default function RecentOrdersTable({ orders, loading }: RecentOrdersTable
         </section>
     );
 }
+

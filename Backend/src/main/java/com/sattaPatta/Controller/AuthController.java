@@ -49,12 +49,17 @@ public class AuthController {
 
     @PostMapping("/admin/login")
     public ResponseEntity<?> adminLogin(@RequestBody AuthRequest request) {
+        System.out.println("This ");
         try {
+            System.out.println("INside");
             AuthResponse auth = authService.loginAdmin(request);
+            System.out.println("This is the auth response"+ auth);
             return buildLoginResponse(auth);
         } catch (IllegalArgumentException e) {
+            e.printStackTrace();
             return ResponseHelper.getResponse(401, e.getMessage());
         } catch (Exception e) {
+            e.printStackTrace();
             return ResponseHelper.getResponse(400, "Admin login failed");
         }
     }

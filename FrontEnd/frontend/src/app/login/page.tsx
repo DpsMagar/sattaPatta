@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { apiFetch } from "@/src/lib/api";
+import { API_BASE } from "@/src/lib/api";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -18,16 +18,26 @@ export default function LoginPage() {
         setLoading(true);
 
         try {
-            const res = await apiFetch("/auth/admin/login", {
+            const res = await fetch(`${API_BASE}/auth/admin/login`, {
                 method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
                 body: JSON.stringify({ phone, password }),
             });
             const payload = await res.json();
+            if (!res.ok) {
+                throw new Error(payload?.message || "Login failed");
+            }
             if (typeof window !== "undefined") {
                 localStorage.setItem("sp_admin_access", payload.accessToken);
                 localStorage.setItem("sp_admin_refresh", payload.refreshToken ?? "");
                 localStorage.setItem("sp_admin_role", payload.role ?? "");
                 localStorage.setItem("sp_admin_username", payload.username ?? "");
+                document.cookie = `access_token=${payload.accessToken}; path=/; sameSite=Lax`;
+                if (payload.refreshToken) {
+                    document.cookie = `refresh_token=${payload.refreshToken}; path=/api/auth/refresh; sameSite=Lax`;
+                }
             }
             const redirect = params.get("redirect") ?? "/admin";
             router.push(redirect);

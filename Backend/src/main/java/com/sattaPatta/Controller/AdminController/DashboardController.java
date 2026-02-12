@@ -1,76 +1,86 @@
 package com.sattaPatta.Controller.AdminController;
 
-import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
-import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
-import com.sattaPatta.Helper.ResponseHelper;
-import com.sattaPatta.Services.AdminReportService.AdminInfoService;
-import com.sattaPatta.Services.AdminReportService.ItemService;
-import com.sattaPatta.Services.AdminReportService.SalesService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
+import com.sattaPatta.DTO.Admin.AdminOrderResponse;
+import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.DTO.Admin.AdminUserResponse;
+import com.sattaPatta.DTO.Admin.DashboardOverviewResponse;
+import com.sattaPatta.DTO.Admin.OrderActionRequest;
+import com.sattaPatta.DTO.Admin.ProductActionRequest;
+import com.sattaPatta.DTO.Admin.UserStatusUpdateRequest;
+import com.sattaPatta.service.admin.AdminDashboardService;
+import com.sattaPatta.service.admin.AdminOrderService;
+import com.sattaPatta.service.admin.AdminProductService;
+import com.sattaPatta.service.admin.AdminUserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/api/admin")
+@RequiredArgsConstructor
 public class DashboardController {
-    @Autowired
-    private SalesService salesService;
 
-    @Autowired
-    private AdminInfoService adminInfoService;
-    @Autowired
-    private ItemService itemService;
+    private final AdminDashboardService dashboardService;
+    private final AdminProductService productService;
+    private final AdminOrderService orderService;
+    private final AdminUserService userService;
 
-    @GetMapping("/dashBoard")
-    public ResponseEntity<DashboardResponseDTO> getDashboardInfo(){
-        try{
-            DashboardResponseDTO dashboardResponseDTO= salesService.getDashboardInfo();
-            return ResponseEntity.ok(dashboardResponseDTO);
-        } catch (Exception e) {
-            throw new RuntimeException("Something went wrong!!");
-        }
+    @GetMapping("/dashboard/overview")
+    public DashboardOverviewResponse loadOverview() {
+        return dashboardService.getOverview();
     }
 
-    @GetMapping("/dashboard-products")
-    public ResponseEntity<List<ProductListingAdminDTO>> getDashboardProductInfo(){
-        try{
-            List<ProductListingAdminDTO> productListingAdminDTO= adminInfoService.getDashboardProductInfo();
-            return ResponseEntity.ok(productListingAdminDTO);
-        } catch (Exception e) {
-            throw new RuntimeException("Something went wrong!!");
-        }
+    @GetMapping("/products")
+    public List<AdminProductResponse> listProducts() {
+        return productService.listProducts();
     }
 
-//    flag-->> 1 for verification and other for removal
-    @PostMapping("/approve-reject-item/{id}/{flag}")
-    public ResponseEntity<?> approveRejectItem(@PathVariable Long id, @PathVariable Integer flag){
-        try{
-            itemService.approveRejectItems(id, flag);
-            return ResponseHelper.getResponse(200, "Item Status Updated", null);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-
+    @PostMapping("/products")
+    public ResponseEntity<AdminProductResponse> createProduct(@Valid @RequestBody AdminCreateProductRequest request) {
+        return ResponseEntity.ok(productService.createProduct(request));
     }
 
-    @GetMapping("/dashboard-orders")
-    public ResponseEntity<?> getAllOrders() {
-        try {
-            return ResponseEntity.ok(adminInfoService.getAllOrders());
-        } catch (Exception e) {
-            return ResponseHelper.getResponseWithError(e);
-        }
+    @PatchMapping("/products/{id}")
+    public ResponseEntity<AdminProductResponse> moderateProduct(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductActionRequest request
+    ) {
+        return ResponseEntity.ok(productService.handleAction(id, request.getAction()));
     }
-    @GetMapping("/dashboard-users")
-    public ResponseEntity<?> listAllTheUsers(){
-        try{
-            return ResponseEntity.ok(adminInfoService.listAllTheUsers());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+
+    @GetMapping("/orders")
+    public List<AdminOrderResponse> listOrders() {
+        return orderService.listOrders();
+    }
+
+    @PatchMapping("/orders/{id}")
+    public ResponseEntity<AdminOrderResponse> updateOrder(
+            @PathVariable Long id,
+            @Valid @RequestBody OrderActionRequest request
+    ) {
+        return ResponseEntity.ok(orderService.handleAction(id, request.getAction()));
+    }
+
+    @GetMapping("/users")
+    public List<AdminUserResponse> listUsers() {
+        return userService.listUsers();
+    }
+
+    @PatchMapping("/users/{id}")
+    public ResponseEntity<AdminUserResponse> updateUserStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UserStatusUpdateRequest request
+    ) {
+        return ResponseEntity.ok(userService.updateStatus(id, request.getAction()));
     }
 }

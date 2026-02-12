@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Account</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center p-4">
+<div class="w-full max-w-lg">
+    <div class="bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-slate-800">
+        <div class="text-center mb-8">
+            <p class="text-sm text-slate-400">Get started</p>
+            <h1 class="text-3xl font-semibold text-white">Create your account</h1>
+        </div>
+
+        <p th:if="${registrationError != null}" class="text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-sm mb-4" th:text="${registrationError}"></p>
+
+        <form method="post" action="/register" th:object="${registerRequest}" class="space-y-5">
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-300 mb-2">Full name</label>
+                <input id="username" name="username" type="text" placeholder="Your name" th:value="*{username}" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                <p th:if="${#fields.hasErrors('username')}" class="text-red-300 text-xs mt-1" th:errors="*{username}"></p>
+            </div>
+
+            <div>
+                <label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone number</label>
+                <input id="phone" name="phone" type="text" placeholder="98XXXXXXXX" th:value="*{phone}" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                <p th:if="${#fields.hasErrors('phone')}" class="text-red-300 text-xs mt-1" th:errors="*{phone}"></p>
+            </div>
+
+            <div>
+                <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email</label>
+                <input id="email" name="email" type="email" placeholder="you@example.com" th:value="*{email}" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                <p th:if="${#fields.hasErrors('email')}" class="text-red-300 text-xs mt-1" th:errors="*{email}"></p>
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                <input id="password" name="password" type="password" placeholder="******" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                <p th:if="${#fields.hasErrors('password')}" class="text-red-300 text-xs mt-1" th:errors="*{password}"></p>
+            </div>
+
+            <div>
+                <label for="confirmPassword" class="block text-sm font-medium text-slate-300 mb-2">Confirm password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password" placeholder="******" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                <p th:if="${#fields.hasErrors('confirmPassword')}" class="text-red-300 text-xs mt-1" th:errors="*{confirmPassword}"></p>
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-500/30 hover:opacity-90 transition-all">
+                Register
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-slate-400 mt-6">Already have an account?
+            <a href="/login" class="text-emerald-300 font-medium hover:text-emerald-200">Log in</a>
+        </p>
+    </div>
+</div>
+</body>
+</html>

@@ -41,6 +41,7 @@ public class AuthService {
         User user = User.builder()
                 .username(registerRequest.getUsername())
                 .phone(registerRequest.getPhone())
+                .email(registerRequest.getEmail())
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .role(registerRequest.getRole())
                 .enabled(true)
@@ -50,21 +51,16 @@ public class AuthService {
     }
 
     public AuthResponse login(AuthRequest request) {
+        User user = authenticateAndLoadUser(request);
+        return buildAuthResponse(user);
+    }
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getPhone(),
-                        request.getPassword()
-                )
-        );
-
-        User user = userRepository.findByPhone(request.getPhone())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
-        String accessToken = jwtService.generateAccessToken(user.getPhone(), user.getRole().name());
-        String refreshToken = jwtService.generateRefreshToken(user.getPhone());
-
-        return new AuthResponse(accessToken, refreshToken);
+    public AuthResponse loginAdmin(AuthRequest request) {
+        User user = authenticateAndLoadUser(request);
+        if (user.getRole() != Role.ADMIN) {
+            throw new IllegalArgumentException("Admin credentials required");
+        }
+        return buildAuthResponse(user);
     }
 
     public String refresh(String refreshToken) {
@@ -86,5 +82,30 @@ public class AuthService {
                 user.getPhone(),
                 user.getRole().name()
         );
+    }
+
+    private User authenticateAndLoadUser(AuthRequest request) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getPhone(),
+                        request.getPassword()
+                )
+        );
+
+        return userRepository.findByPhone(request.getPhone())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
+        String accessToken = jwtService.generateAccessToken(user.getPhone(), user.getRole().name());
+        String refreshToken = jwtService.generateRefreshToken(user.getPhone());
+
+        return AuthResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .role(user.getRole().name())
+                .username(user.getUsername())
+                .phone(user.getPhone())
+                .build();
     }
 }

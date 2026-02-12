@@ -1,10 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Customer Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+<div class="w-full max-w-md">
+    <div class="bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-slate-800">
+        <div class="text-center mb-8">
+            <p class="text-sm text-slate-400">Welcome back</p>
+            <h1 class="text-3xl font-semibold text-white">Sign in to continue</h1>
+        </div>
 
+        <div class="space-y-2 mb-6">
+            <p th:if="${errorMessage != null}" class="text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-sm" th:text="${errorMessage}"></p>
+            <p th:if="${logoutMessage != null}" class="text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2 text-sm" th:text="${logoutMessage}"></p>
+            <p th:if="${registeredMessage != null}" class="text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-2 text-sm" th:text="${registeredMessage}"></p>
+        </div>
+
+        <form method="post" action="/login" class="space-y-6">
+            <div>
+                <label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone number</label>
+                <input id="phone" name="phone" type="text" placeholder="98XXXXXXXX" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent">
+            </div>
+
+            <div>
+                <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
+                <input id="password" name="password" type="password" placeholder="******" required
+                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-sky-500/30 hover:opacity-90 transition-all">
+                Login
+            </button>
+        </form>
+
+        <p class="text-center text-sm text-slate-400 mt-6">Need an account?
+            <a href="/register" class="text-sky-300 font-medium hover:text-sky-200">Register here</a>
+        </p>
+    </div>
+</div>
 </body>
 </html>

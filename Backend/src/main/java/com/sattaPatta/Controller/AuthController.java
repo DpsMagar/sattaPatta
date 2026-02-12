@@ -12,10 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -41,32 +38,7 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody AuthRequest request) {
         try {
             AuthResponse auth = authService.login(request);
-
-            ResponseCookie accessCookie = ResponseCookie.from(
-                            "access_token", auth.getAccessToken()
-                    )
-                    .httpOnly(true)
-                    .secure(false) // true in prod
-                    .sameSite("Lax")
-                    .path("/")
-                    .maxAge(15 * 60)
-                    .build();
-
-            ResponseCookie refreshCookie = ResponseCookie.from(
-                            "refresh_token", auth.getRefreshToken()
-                    )
-                    .httpOnly(true)
-                    .secure(false)
-                    .sameSite("Lax")
-                    .path("/api/auth/refresh")
-                    .maxAge(7 * 24 * 60 * 60)
-                    .build();
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
-                    .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
-                    .body("Login successful");
-
+            return buildLoginResponse(auth);
         } catch (IllegalArgumentException e) {
             return ResponseHelper.getResponse(401, e.getMessage());
         } catch (Exception e) {
@@ -75,8 +47,17 @@ public class AuthController {
         }
     }
 
-
-
+    @PostMapping("/admin/login")
+    public ResponseEntity<?> adminLogin(@RequestBody AuthRequest request) {
+        try {
+            AuthResponse auth = authService.loginAdmin(request);
+            return buildLoginResponse(auth);
+        } catch (IllegalArgumentException e) {
+            return ResponseHelper.getResponse(401, e.getMessage());
+        } catch (Exception e) {
+            return ResponseHelper.getResponse(400, "Admin login failed");
+        }
+    }
 
     @PostMapping("/refresh")
     public ResponseEntity<?> refresh(HttpServletRequest request) {
@@ -130,5 +111,32 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseHelper.getResponse(500, "Logout failed");
         }
+    }
+
+    private ResponseEntity<AuthResponse> buildLoginResponse(AuthResponse auth) {
+        ResponseCookie accessCookie = ResponseCookie.from(
+                        "access_token", auth.getAccessToken()
+                )
+                .httpOnly(true)
+                .secure(false) // true in prod
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(15 * 60)
+                .build();
+
+        ResponseCookie refreshCookie = ResponseCookie.from(
+                        "refresh_token", auth.getRefreshToken()
+                )
+                .httpOnly(true)
+                .secure(false)
+                .sameSite("Lax")
+                .path("/api/auth/refresh")
+                .maxAge(7 * 24 * 60 * 60)
+                .build();
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
+                .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(auth);
     }
 }

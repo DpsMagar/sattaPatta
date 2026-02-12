@@ -1,9 +1,7 @@
 package com.sattaPatta.DTO.Security;
 
 import com.sattaPatta.Enums.Role;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 
 @Data
@@ -15,9 +13,13 @@ public class RegisterRequest {
     @NotBlank(message = "Phone number is required")
     @Pattern(
             regexp = "^(98|97|96)\\d{8}$",
-            message = "Invalid phone number — must be a valid number"
+            message = "Invalid phone number – must be a valid number"
     )
     private String phone;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Invalid email address")
+    private String email;
 
     @NotBlank(message = "Password is required")
     @Size(min = 8, message = "Password must be at least 8 characters")

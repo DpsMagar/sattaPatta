@@ -7,6 +7,10 @@
 
     <a th:href="@{/}" class="text-sm font-medium">Home</a>
 
+    <a th:href="@{/items/new}" class="text-sm font-medium text-emerald-400">
+        + List item
+    </a>
+
     <a th:each="c : ${collections}"
        th:href="@{'/collection/' + ${c.slug}}"
        th:text="${c.name}"

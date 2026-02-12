@@ -1,0 +1,126 @@
+package com.sattaPatta.Controller;
+
+import com.sattaPatta.DTO.Item.AddItemRequest;
+import com.sattaPatta.Enums.ItemType;
+import com.sattaPatta.Models.CollectionView;
+import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.ProductView;
+import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.service.CustomerItemService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+@Controller
+@RequiredArgsConstructor
+public class HomeController {
+
+    private final CustomerItemService customerItemService;
+    private final ItemRepository itemRepository;
+
+    @GetMapping("/")
+    public String home(Model model) {
+        model.addAttribute("title", "Featured Products");
+        model.addAttribute("description", "Handpicked favorites");
+        model.addAttribute("products", loadProductsWithFallback());
+
+        return "home";
+    }
+
+    @GetMapping("/products")
+    public String products(Model model) {
+        model.addAttribute("title", "All Products");
+        model.addAttribute("description", "Browse every available item");
+        model.addAttribute("products", loadProductsWithFallback());
+        return "products";
+    }
+
+    @GetMapping("/items/new")
+    public String newItemForm(Model model) {
+        if (!model.containsAttribute("itemForm")) {
+            model.addAttribute("itemForm", new AddItemRequest());
+        }
+        model.addAttribute("itemTypes", ItemType.values());
+        return "add-item";
+    }
+
+    @PostMapping("/items")
+    public String createItem(
+            @Valid @ModelAttribute("itemForm") AddItemRequest itemForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.itemForm", bindingResult);
+            redirectAttributes.addFlashAttribute("itemForm", itemForm);
+            return "redirect:/items/new";
+        }
+
+        try {
+            customerItemService.createItem(itemForm);
+            redirectAttributes.addFlashAttribute("successMessage", "Item submitted for verification!");
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("itemForm", itemForm);
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to save your item. Please try again.");
+            redirectAttributes.addFlashAttribute("itemForm", itemForm);
+        }
+
+        return "redirect:/items/new";
+    }
+
+    @ModelAttribute("collections")
+    public List<CollectionView> collections() {
+        return List.of(
+                new CollectionView(1L, "Men", "men"),
+                new CollectionView(2L, "Women", "women")
+        );
+    }
+
+    @ModelAttribute("itemCount")
+    public int itemCount() {
+        return 2;
+}
+
+    private List<ProductView> loadProductsWithFallback() {
+        List<ProductView> liveProducts = itemRepository.findByIsDeletedFalseOrderByCreatedAtDesc()
+                .stream()
+                .map(this::mapToProductView)
+                .toList();
+
+        if (liveProducts.isEmpty()) {
+            return List.of(
+                    new ProductView(1L, "Sweater", "minimal-chair", "NPR 1200", "/images/sweater.png"),
+                    new ProductView(2L, "Jeans", "modern-lamp", "NPR 800", "/images/jeans.png"),
+                    new ProductView(3L, "Jacket", "wooden-table", "NPR 2500", "/images/jacket.png")
+            );
+        }
+
+        return liveProducts;
+    }
+
+    private ProductView mapToProductView(Item item) {
+        String price = item.getPrice() != null ? "NPR " + item.getPrice() : "NPR --";
+        String slug = "item-" + item.getId();
+        String primaryImage = item.getPrimaryImage() != null
+                ? "/images/uploads/" + item.getPrimaryImage()
+                : "/images/sweater.png";
+
+        ProductView view = new ProductView();
+        view.setId(item.getId());
+        view.setName(item.getTitle());
+        view.setSlug(slug);
+        view.setPriceDisplay(price);
+        view.setPrimaryImage(primaryImage);
+        return view;
+    }
+}

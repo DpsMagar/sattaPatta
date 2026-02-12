@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout :: layout(~{::content})">
+
+<div th:fragment="content">
+
+    <section class="max-w-7xl mx-auto px-4 py-16">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between mb-12">
+            <div>
+                <p class="text-sm uppercase tracking-wide text-muted-foreground">Catalog</p>
+                <h1 class="text-4xl font-semibold mt-1" th:text="${title}"></h1>
+                <p class="mt-2 text-muted-foreground" th:text="${description}"></p>
+            </div>
+
+            <div class="w-full max-w-sm">
+                <label for="productFilter" class="text-sm font-medium text-muted-foreground">Filter products</label>
+                <input
+                        id="productFilter"
+                        type="text"
+                        placeholder="Search by name or price..."
+                        class="mt-2 w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"/>
+            </div>
+        </div>
+
+        <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            <a th:each="product : ${products}"
+               th:href="@{'/product/' + ${product.slug}}"
+               class="group"
+               data-product-card
+               th:attr="data-name=${product.name},data-price=${product.priceDisplay}">
+
+                <div class="aspect-square bg-secondary rounded-xl mb-4 overflow-hidden">
+                    <img th:src="${product.primaryImage}"
+                         class="w-full h-full object-cover"/>
+                </div>
+
+                <h3 class="font-medium" th:text="${product.name}"></h3>
+                <p class="font-semibold" th:text="${product.priceDisplay}"></p>
+            </a>
+        </div>
+
+        <p id="emptyState" class="hidden text-center text-muted-foreground mt-8">
+            No products match your filter.
+        </p>
+    </section>
+
+    <script th:inline="javascript">
+        const filterInput = document.getElementById('productFilter');
+        const cards = Array.from(document.querySelectorAll('[data-product-card]'));
+        const emptyState = document.getElementById('emptyState');
+
+        function applyFilter(value) {
+            const query = value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            cards.forEach((card) => {
+                const name = card.dataset.name.toLowerCase();
+                const price = card.dataset.price.toLowerCase();
+
+                const shouldShow = !query || name.includes(query) || price.includes(query);
+                card.classList.toggle('hidden', !shouldShow);
+                if (shouldShow) {
+                    visibleCount += 1;
+                }
+            });
+
+            emptyState.classList.toggle('hidden', visibleCount !== 0);
+        }
+
+        filterInput?.addEventListener('input', (event) => applyFilter(event.target.value));
+    </script>
+</div>
+</html>

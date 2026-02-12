@@ -57,7 +57,7 @@ export default function Sidebar() {
             <div>
                 <p className="muted" style={{ marginBottom: 8 }}>Ops lead</p>
                 <strong>Anaya Desai</strong>
-                <p className="muted">Shift A – 09:00 - 17:00</p>
+                <p className="muted">Shift A - 09:00 - 17:00</p>
             </div>
 
             <button className="logout" onClick={handleLogout}>Logout</button>

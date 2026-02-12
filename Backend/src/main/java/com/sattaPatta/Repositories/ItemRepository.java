@@ -25,5 +25,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             name = "AdminDashboardProductListingQuery"
     )
     List<ProductListingAdminDTO> getDashboardProductInfo();
+
+    List<Item> findByIsDeletedFalseOrderByCreatedAtDesc();
 }
 

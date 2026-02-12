@@ -6,13 +6,13 @@
 
     <section th:replace="fragments/hero :: hero"></section>
 
-    <section th:replace="fragments/product-grid :: productGrid(
+    <section th:replace="~{fragments/product-grid :: productGrid(
         ${title},
         ${description},
         ${products},
         true,
         '/products'
-    )"></section>
+    )}"></section>
 
 </div>
 </html>

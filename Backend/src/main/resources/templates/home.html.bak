@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout :: layout(~{::content})">
+
+<div th:fragment="content">
+    <style>
+        .home-hero {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 36px;
+            padding: 32px;
+            border-radius: 24px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .home-hero__eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-bottom: 10px;
+        }
+        .home-hero__title {
+            margin: 0 0 16px;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: #0f172a;
+        }
+        .home-hero__description {
+            margin: 0 0 24px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #475569;
+        }
+        .home-hero__actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .home-hero__actions a {
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 999px;
+            padding: 12px 20px;
+        }
+        .home-hero__actions a.primary {
+            background: #0f172a;
+            color: #fff;
+        }
+        .home-hero__actions a.secondary {
+            border: 1px solid #cbd5f5;
+            color: #0f172a;
+        }
+        .home-hero__stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .home-hero__stats article {
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid #e2e8f0;
+        }
+        .home-tags {
+            margin-top: 40px;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 24px;
+            background: #fff;
+        }
+        .home-tags__list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .home-tags__pill {
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 1px solid #cbd5f5;
+            font-size: 0.9rem;
+            color: #0f172a;
+        }
+    </style>
+
+    <section class="home-hero">
+        <div>
+            <p class="home-hero__eyebrow">Circular wardrobe</p>
+            <h1 class="home-hero__title">Keep good clothes moving, not stored.</h1>
+            <p class="home-hero__description">
+                List what you no longer wear, recycle responsibly, or pick up pre-loved staples from neighbours.
+                A single account lets you sell, donate or request a pickup in minutes.
+            </p>
+            <div class="home-hero__actions">
+                <a href="/login" class="primary">Start selling</a>
+                <a href="/recycling" class="secondary">Plan a drop</a>
+            </div>
+        </div>
+        <div class="home-hero__stats">
+            <article>
+                <p style="margin:0; color:#94a3b8; font-size:0.85rem;">Active listings</p>
+                <strong style="font-size:2rem;" th:text="${products.size()}">0</strong>
+            </article>
+            <article>
+                <p style="margin:0; color:#94a3b8; font-size:0.85rem;">Same-day pickups</p>
+                <strong style="font-size:2rem;">Kathmandu valley</strong>
+            </article>
+            <article>
+                <p style="margin:0; color:#94a3b8; font-size:0.85rem;">Payment options</p>
+                <strong style="font-size:2rem;">Esewa / Khalti</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="home-tags">
+        <p style="margin:0; color:#475569; font-size:0.95rem;">Popular searches</p>
+        <div class="home-tags__list">
+            <span class="home-tags__pill" th:each="category : ${categoryTags}" th:text="${category}">Capsule</span>
+        </div>
+    </section>
+
+    <section style="margin-top:60px"
+             th:replace="~{fragments/product-grid :: productGrid(
+                ${title},
+                ${description},
+                ${products},
+                true,
+                '/products'
+            )}">
+    </section>
+</div>
+</html>
+

@@ -1,47 +1,149 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Customer Login</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+	<title>Login</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" type="image/png" href="/images/icons/favicon.png" th:href="@{/images/icons/favicon.png}"/>
+	<link rel="stylesheet" type="text/css" href="/vendor/bootstrap/css/bootstrap.min.css" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/font-awesome-4.7.0/css/font-awesome.min.css" th:href="@{/fonts/font-awesome-4.7.0/css/font-awesome.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/iconic/css/material-design-iconic-font.min.css" th:href="@{/fonts/iconic/css/material-design-iconic-font.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/linearicons-v1.0.0/icon-font.min.css" th:href="@{/fonts/linearicons-v1.0.0/icon-font.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/animate/animate.css" th:href="@{/vendor/animate/animate.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/css-hamburgers/hamburgers.min.css" th:href="@{/vendor/css-hamburgers/hamburgers.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/animsition/css/animsition.min.css" th:href="@{/vendor/animsition/css/animsition.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/select2/select2.min.css" th:href="@{/vendor/select2/select2.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/daterangepicker/daterangepicker.css" th:href="@{/vendor/daterangepicker/daterangepicker.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/slick/slick.css" th:href="@{/vendor/slick/slick.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/MagnificPopup/magnific-popup.css" th:href="@{/vendor/MagnificPopup/magnific-popup.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/perfect-scrollbar/perfect-scrollbar.css" th:href="@{/vendor/perfect-scrollbar/perfect-scrollbar.css}">
+	<link rel="stylesheet" type="text/css" href="/css/util.css" th:href="@{/css/util.css}">
+	<link rel="stylesheet" type="text/css" href="/css/main.css" th:href="@{/css/main.css}">
 </head>
-<body class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-<div class="w-full max-w-md">
-    <div class="bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-slate-800">
-        <div class="text-center mb-8">
-            <p class="text-sm text-slate-400">Welcome back</p>
-            <h1 class="text-3xl font-semibold text-white">Sign in to continue</h1>
-        </div>
+<body class="animsition">
+	<!-- Header -->
+	<header>
+		<div class="container-menu-desktop">
+			<div class="top-bar">
+				<div class="content-topbar flex-sb-m h-full container">
+					<div class="left-top-bar">
+						Welcome back
+					</div>
 
-        <div class="space-y-2 mb-6">
-            <p th:if="${errorMessage != null}" class="text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-sm" th:text="${errorMessage}"></p>
-            <p th:if="${logoutMessage != null}" class="text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-3 py-2 text-sm" th:text="${logoutMessage}"></p>
-            <p th:if="${registeredMessage != null}" class="text-sky-300 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-2 text-sm" th:text="${registeredMessage}"></p>
-        </div>
+					<div class="right-top-bar flex-w h-full">
+						<a href="/" class="flex-c-m trans-04 p-lr-25" th:href="@{/}">
+							Home
+						</a>
+						<a href="/register" class="flex-c-m trans-04 p-lr-25" th:href="@{/register}">
+							Create Account
+						</a>
+					</div>
+				</div>
+			</div>
 
-        <form method="post" action="/login" class="space-y-6">
-            <div>
-                <label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone number</label>
-                <input id="phone" name="phone" type="text" placeholder="98XXXXXXXX" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent">
-            </div>
+			<div class="wrap-menu-desktop">
+				<nav class="limiter-menu-desktop container">
+					<a href="/" class="logo" th:href="@{/}">
+						<img src="/images/icons/logo-01.png" alt="IMG-LOGO" th:src="@{/images/icons/logo-01.png}">
+					</a>
 
-            <div>
-                <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
-                <input id="password" name="password" type="password" placeholder="******" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent">
-            </div>
+					<div class="menu-desktop">
+						<ul class="main-menu">
+							<li><a href="/" th:href="@{/}">Home</a></li>
+							<li class="active-menu"><a href="/login" th:href="@{/login}">Login</a></li>
+							<li><a href="/register" th:href="@{/register}">Register</a></li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</div>
+	</header>
 
-            <button type="submit"
-                    class="w-full bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-sky-500/30 hover:opacity-90 transition-all">
-                Login
-            </button>
-        </form>
+	<!-- Title -->
+	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('/images/slide-01.jpg');" th:style="|background-image: url('@{/images/slide-01.jpg}')|">
+		<h2 class="ltext-105 cl0 txt-center">
+			Sign In
+		</h2>
+		<p class="stext-108 cl0">
+			Access your account and continue shopping.
+		</p>
+	</section>
 
-        <p class="text-center text-sm text-slate-400 mt-6">Need an account?
-            <a href="/register" class="text-sky-300 font-medium hover:text-sky-200">Register here</a>
-        </p>
-    </div>
-</div>
+	<!-- Content page -->
+	<section class="bg0 p-t-75 p-b-120">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-8 col-lg-6 m-lr-auto">
+					<div class="bor10 p-lr-40 p-t-40 p-b-40">
+						<form action="/login" method="post" class="p-t-10" th:action="@{/login}">
+							<div class="mtext-109 cl2 p-b-20">
+								Welcome Back
+							</div>
+
+							<div class="p-b-20">
+								<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:if="${errorMessage}">
+									<span th:text="${errorMessage}">Invalid phone or password</span>
+								</div>
+								<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:if="${logoutMessage}">
+									<span th:text="${logoutMessage}">You have been logged out</span>
+								</div>
+								<div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:if="${registeredMessage}">
+									<span th:text="${registeredMessage}">Account created! Please log in.</span>
+								</div>
+							</div>
+
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="tel" name="phone" placeholder="Phone Number" required>
+								<i class="lnr lnr-phone how-pos4 pointer-none"></i>
+							</div>
+
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="password" name="password" placeholder="Password" required>
+								<i class="lnr lnr-lock how-pos4 pointer-none"></i>
+							</div>
+
+							<div class="flex-w flex-sb-m p-b-20">
+								<div class="flex-w flex-m">
+									<label class="stext-111 cl2">
+										<input type="checkbox" name="remember" class="m-r-6"> Remember me
+									</label>
+								</div>
+
+								<a href="#" class="stext-111 cl2 hov-cl1">
+									Forgot password?
+								</a>
+							</div>
+
+							<button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">
+								Login
+							</button>
+
+							<div class="p-t-30 txt-center">
+								<span class="stext-111 cl2">Don’t have an account?</span>
+								<a href="/register" class="stext-111 cl2 hov-cl1" th:href="@{/register}">Create one</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Footer -->
+	<footer class="bg3 p-t-40 p-b-40">
+		<div class="container">
+			<p class="stext-107 cl6 txt-center">
+				Secure checkout and fast delivery.
+			</p>
+		</div>
+	</footer>
+
+	<script src="/vendor/jquery/jquery-3.2.1.min.js" th:src="@{/vendor/jquery/jquery-3.2.1.min.js}"></script>
+	<script src="/vendor/animsition/js/animsition.min.js" th:src="@{/vendor/animsition/js/animsition.min.js}"></script>
+	<script src="/vendor/bootstrap/js/popper.js" th:src="@{/vendor/bootstrap/js/popper.js}"></script>
+	<script src="/vendor/bootstrap/js/bootstrap.min.js" th:src="@{/vendor/bootstrap/js/bootstrap.min.js}"></script>
+	<script src="/vendor/select2/select2.min.js" th:src="@{/vendor/select2/select2.min.js}"></script>
+	<script src="/vendor/perfect-scrollbar/perfect-scrollbar.min.js" th:src="@{/vendor/perfect-scrollbar/perfect-scrollbar.min.js}"></script>
+	<script src="/js/main.js" th:src="@{/js/main.js}"></script>
 </body>
 </html>

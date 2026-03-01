@@ -1,66 +1,167 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Create Account</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+	<title>Register</title>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" type="image/png" href="/images/icons/favicon.png" th:href="@{/images/icons/favicon.png}"/>
+	<link rel="stylesheet" type="text/css" href="/vendor/bootstrap/css/bootstrap.min.css" th:href="@{/vendor/bootstrap/css/bootstrap.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/font-awesome-4.7.0/css/font-awesome.min.css" th:href="@{/fonts/font-awesome-4.7.0/css/font-awesome.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/iconic/css/material-design-iconic-font.min.css" th:href="@{/fonts/iconic/css/material-design-iconic-font.min.css}">
+	<link rel="stylesheet" type="text/css" href="/fonts/linearicons-v1.0.0/icon-font.min.css" th:href="@{/fonts/linearicons-v1.0.0/icon-font.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/animate/animate.css" th:href="@{/vendor/animate/animate.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/css-hamburgers/hamburgers.min.css" th:href="@{/vendor/css-hamburgers/hamburgers.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/animsition/css/animsition.min.css" th:href="@{/vendor/animsition/css/animsition.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/select2/select2.min.css" th:href="@{/vendor/select2/select2.min.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/daterangepicker/daterangepicker.css" th:href="@{/vendor/daterangepicker/daterangepicker.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/slick/slick.css" th:href="@{/vendor/slick/slick.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/MagnificPopup/magnific-popup.css" th:href="@{/vendor/MagnificPopup/magnific-popup.css}">
+	<link rel="stylesheet" type="text/css" href="/vendor/perfect-scrollbar/perfect-scrollbar.css" th:href="@{/vendor/perfect-scrollbar/perfect-scrollbar.css}">
+	<link rel="stylesheet" type="text/css" href="/css/util.css" th:href="@{/css/util.css}">
+	<link rel="stylesheet" type="text/css" href="/css/main.css" th:href="@{/css/main.css}">
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex items-center justify-center p-4">
-<div class="w-full max-w-lg">
-    <div class="bg-slate-900/80 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-slate-800">
-        <div class="text-center mb-8">
-            <p class="text-sm text-slate-400">Get started</p>
-            <h1 class="text-3xl font-semibold text-white">Create your account</h1>
-        </div>
+<body class="animsition">
+	<!-- Header -->
+	<header>
+		<div class="container-menu-desktop">
+			<div class="top-bar">
+				<div class="content-topbar flex-sb-m h-full container">
+					<div class="left-top-bar">
+						Create your account
+					</div>
 
-        <p th:if="${registrationError != null}" class="text-red-300 bg-red-500/10 border border-red-500/30 rounded-lg px-3 py-2 text-sm mb-4" th:text="${registrationError}"></p>
+					<div class="right-top-bar flex-w h-full">
+						<a href="/" class="flex-c-m trans-04 p-lr-25" th:href="@{/}">
+							Home
+						</a>
+						<a href="/login" class="flex-c-m trans-04 p-lr-25" th:href="@{/login}">
+							Login
+						</a>
+					</div>
+				</div>
+			</div>
 
-        <form method="post" action="/register" th:object="${registerRequest}" class="space-y-5">
-            <div>
-                <label for="username" class="block text-sm font-medium text-slate-300 mb-2">Full name</label>
-                <input id="username" name="username" type="text" placeholder="Your name" th:value="*{username}" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                <p th:if="${#fields.hasErrors('username')}" class="text-red-300 text-xs mt-1" th:errors="*{username}"></p>
-            </div>
+			<div class="wrap-menu-desktop">
+				<nav class="limiter-menu-desktop container">
+					<a href="/" class="logo" th:href="@{/}">
+						<img src="/images/icons/logo-01.png" alt="IMG-LOGO" th:src="@{/images/icons/logo-01.png}">
+					</a>
 
-            <div>
-                <label for="phone" class="block text-sm font-medium text-slate-300 mb-2">Phone number</label>
-                <input id="phone" name="phone" type="text" placeholder="98XXXXXXXX" th:value="*{phone}" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                <p th:if="${#fields.hasErrors('phone')}" class="text-red-300 text-xs mt-1" th:errors="*{phone}"></p>
-            </div>
+					<div class="menu-desktop">
+						<ul class="main-menu">
+							<li><a href="/" th:href="@{/}">Home</a></li>
+							<li><a href="/login" th:href="@{/login}">Login</a></li>
+							<li class="active-menu"><a href="/register" th:href="@{/register}">Register</a></li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</div>
+	</header>
 
-            <div>
-                <label for="email" class="block text-sm font-medium text-slate-300 mb-2">Email</label>
-                <input id="email" name="email" type="email" placeholder="you@example.com" th:value="*{email}" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                <p th:if="${#fields.hasErrors('email')}" class="text-red-300 text-xs mt-1" th:errors="*{email}"></p>
-            </div>
+	<!-- Title -->
+	<section class="bg-img1 txt-center p-lr-15 p-tb-92" style="background-image: url('/images/slide-02.jpg');" th:style="|background-image: url('@{/images/slide-02.jpg}')|">
+		<h2 class="ltext-105 cl0 txt-center">
+			Create Account
+		</h2>
+		<p class="stext-108 cl0">
+			Join the community and unlock member benefits.
+		</p>
+	</section>
 
-            <div>
-                <label for="password" class="block text-sm font-medium text-slate-300 mb-2">Password</label>
-                <input id="password" name="password" type="password" placeholder="******" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                <p th:if="${#fields.hasErrors('password')}" class="text-red-300 text-xs mt-1" th:errors="*{password}"></p>
-            </div>
+	<!-- Content page -->
+	<section class="bg0 p-t-75 p-b-120">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-8 col-lg-6 m-lr-auto">
+					<div class="bor10 p-lr-40 p-t-40 p-b-40">
+						<form action="/register" method="post" class="p-t-10" th:action="@{/register}" th:object="${registerRequest}">
+							<div class="mtext-109 cl2 p-b-20">
+								Create Your Account
+							</div>
 
-            <div>
-                <label for="confirmPassword" class="block text-sm font-medium text-slate-300 mb-2">Confirm password</label>
-                <input id="confirmPassword" name="confirmPassword" type="password" placeholder="******" required
-                       class="w-full bg-slate-900/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
-                <p th:if="${#fields.hasErrors('confirmPassword')}" class="text-red-300 text-xs mt-1" th:errors="*{confirmPassword}"></p>
-            </div>
+							<div class="p-b-20" th:if="${registrationError}">
+								<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15">
+									<span th:text="${registrationError}">Registration failed</span>
+								</div>
+							</div>
 
-            <button type="submit"
-                    class="w-full bg-gradient-to-r from-emerald-500 to-sky-500 text-white font-semibold py-3 rounded-xl shadow-lg shadow-emerald-500/30 hover:opacity-90 transition-all">
-                Register
-            </button>
-        </form>
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" name="username" placeholder="Username" required th:field="*{username}">
+								<i class="lnr lnr-user how-pos4 pointer-none"></i>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('username')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{username}">Username error</span>
+							</div>
 
-        <p class="text-center text-sm text-slate-400 mt-6">Already have an account?
-            <a href="/login" class="text-emerald-300 font-medium hover:text-emerald-200">Log in</a>
-        </p>
-    </div>
-</div>
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="email" name="email" placeholder="Email Address" required th:field="*{email}">
+								<i class="lnr lnr-envelope how-pos4 pointer-none"></i>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('email')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{email}">Email error</span>
+							</div>
+
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="tel" name="phone" placeholder="Phone Number" required th:field="*{phone}">
+								<i class="lnr lnr-phone how-pos4 pointer-none"></i>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('phone')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{phone}">Phone error</span>
+							</div>
+
+							<div class="bor8 m-b-20 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="password" name="password" placeholder="Password" required th:field="*{password}">
+								<i class="lnr lnr-lock how-pos4 pointer-none"></i>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('password')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{password}">Password error</span>
+							</div>
+
+							<div class="bor8 m-b-25 how-pos4-parent">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="password" name="confirmPassword" placeholder="Confirm Password" required th:field="*{confirmPassword}">
+								<i class="lnr lnr-lock how-pos4 pointer-none"></i>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('confirmPassword')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{confirmPassword}">Confirm password error</span>
+							</div>
+
+							<div class="flex-w flex-m p-b-25">
+								<label class="stext-111 cl2">
+									<input type="checkbox" name="terms" class="m-r-6" required> I agree to the Terms & Conditions
+								</label>
+							</div>
+
+							<button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">
+								Create Account
+							</button>
+
+							<div class="p-t-30 txt-center">
+								<span class="stext-111 cl2">Already have an account?</span>
+								<a href="/login" class="stext-111 cl2 hov-cl1" th:href="@{/login}">Sign in</a>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Footer -->
+	<footer class="bg3 p-t-40 p-b-40">
+		<div class="container">
+			<p class="stext-107 cl6 txt-center">
+				We respect your privacy. Your data stays secure.
+			</p>
+		</div>
+	</footer>
+
+	<script src="/vendor/jquery/jquery-3.2.1.min.js" th:src="@{/vendor/jquery/jquery-3.2.1.min.js}"></script>
+	<script src="/vendor/animsition/js/animsition.min.js" th:src="@{/vendor/animsition/js/animsition.min.js}"></script>
+	<script src="/vendor/bootstrap/js/popper.js" th:src="@{/vendor/bootstrap/js/popper.js}"></script>
+	<script src="/vendor/bootstrap/js/bootstrap.min.js" th:src="@{/vendor/bootstrap/js/bootstrap.min.js}"></script>
+	<script src="/vendor/select2/select2.min.js" th:src="@{/vendor/select2/select2.min.js}"></script>
+	<script src="/vendor/perfect-scrollbar/perfect-scrollbar.min.js" th:src="@{/vendor/perfect-scrollbar/perfect-scrollbar.min.js}"></script>
+	<script src="/js/main.js" th:src="@{/js/main.js}"></script>
 </body>
 </html>

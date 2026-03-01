@@ -32,7 +32,7 @@ public class HomeController {
         model.addAttribute("description", "Handpicked favorites");
         model.addAttribute("products", loadProductsWithFallback());
 
-        return "home";
+        return "index";
     }
 
     @GetMapping("/products")

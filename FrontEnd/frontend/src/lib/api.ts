@@ -1,4 +1,4 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8083/api";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081/api";
 
 const readCookie = (name: string) => {
     if (typeof document === "undefined") return null;

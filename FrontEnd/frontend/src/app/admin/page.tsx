@@ -32,127 +32,40 @@ export default function AdminDashboardPage() {
         loadDashboard();
     }, []);
 
-    const heroStats = [
-        {
-            label: "Sell-through rate",
-            value: "82%",
-            detail: "vs. 79% last week",
-        },
-        {
-            label: "Avg. fulfillment",
-            value: "1.8 days",
-            detail: "NPS 4.9 / 5",
-        },
-        {
-            label: "New sellers onboarded",
-            value: dashboard?.summary?.activeSellers?.toString() ?? "--",
-            detail: "Awaiting verification",
-        },
-    ];
-
     return (
         <>
             <div className="page-header">
                 <div>
-                    <p className="eyebrow">Operations HQ</p>
-                    <h1>Admin control center</h1>
-                    <p className="muted">
-                        Stay ahead of demand spikes, approvals, and fulfillment SLAs with a live view of the marketplace.
-                    </p>
+                    <p className="eyebrow">Admin</p>
+                    <h1>Dashboard</h1>
+                    <p className="muted">Quick view of sales, inventory, and recent orders.</p>
                     {error && <p className="muted" style={{ color: "#b91c1c" }}>{error}</p>}
                 </div>
                 <div className="header-actions">
-                    <button className="ghost-btn" onClick={loadDashboard}>Refresh data</button>
+                    <button className="ghost-btn" onClick={loadDashboard}>Refresh</button>
                     <button className="accent-btn" onClick={() => setIsModalOpen(true)}>Add product</button>
                 </div>
             </div>
 
-            <section className="hero">
-                <div className="hero-card">
+            <section className="panel">
+                <div className="panel-header">
                     <div>
-                        <p className="eyebrow">Marketplace posture</p>
-                        <h2>Confidence level: High</h2>
-                        <p className="muted">
-                            Inventory velocity and revenue cadence are trending above forecast. Keep the catalog curated and lean.
-                        </p>
-                    </div>
-                    <div className="hero-actions">
-                        <button className="btn-primary" onClick={() => setIsModalOpen(true)}>
-                            New intake
-                        </button>
-                        <button className="ghost-btn">Download report</button>
+                        <p className="eyebrow">Overview</p>
+                        <h2>Key metrics</h2>
                     </div>
                 </div>
-
-                <div className="hero-stats">
-                    {heroStats.map((stat) => (
-                        <article key={stat.label}>
-                            <p className="muted">{stat.label}</p>
-                            <h3>{stat.value}</h3>
-                            <span>{stat.detail}</span>
-                        </article>
-                    ))}
-                </div>
+                <StatsGrid summary={dashboard?.summary} trend={dashboard?.revenueTrend} loading={isLoading} />
             </section>
 
-            <div className="dashboard-grid">
-                <StatsGrid summary={dashboard?.summary} trend={dashboard?.revenueTrend} loading={isLoading} />
-
-                <section className="panel">
-                    <div className="panel-header">
-                        <div>
-                            <p className="eyebrow">Curation focus</p>
-                            <h2>Top performing categories</h2>
-                        </div>
-                        <button className="ghost-btn">View catalog</button>
+            <section className="panel">
+                <div className="panel-header">
+                    <div>
+                        <p className="eyebrow">Recent</p>
+                        <h2>Latest orders</h2>
                     </div>
-                    <div className="category-grid">
-                        {(dashboard?.topCategories ?? []).map((category) => (
-                            <article key={category.name} className="category-card">
-                                <div className="category-ring">
-                                    <span>{Math.round(category.contribution * 100)}%</span>
-                                </div>
-                                <div>
-                                    <p className="muted">{category.name}</p>
-                                    <h3>{category.listings} listings</h3>
-                                    <p className="muted">within SLA</p>
-                                </div>
-                            </article>
-                        ))}
-                        {!dashboard?.topCategories?.length && (
-                            <p className="muted">Add products to start seeing category breakdowns.</p>
-                        )}
-                    </div>
-                </section>
-
+                </div>
                 <RecentOrdersTable orders={dashboard?.recentOrders ?? []} loading={isLoading} />
-
-                <section className="panel">
-                    <div className="panel-header">
-                        <div>
-                            <p className="eyebrow">Command log</p>
-                            <h2>Activity timeline</h2>
-                        </div>
-                        <button className="ghost-btn">Filter</button>
-                    </div>
-                    <div className="timeline">
-                        {(dashboard?.activityTimeline ?? []).map((activity) => (
-                            <div key={activity.title + activity.time} className="timeline-item">
-                                <span className="timeline-dot" />
-                                <div>
-                                    <h4>{activity.title}</h4>
-                                    <p>{activity.description}</p>
-                                    <span className="muted">{activity.time}</span>
-                                </div>
-                                <span className="badge neutral">{activity.status}</span>
-                            </div>
-                        ))}
-                        {!dashboard?.activityTimeline?.length && (
-                            <p className="muted">No recent platform activity.</p>
-                        )}
-                    </div>
-                </section>
-            </div>
+            </section>
 
             <AddProductModal
                 isOpen={isModalOpen}

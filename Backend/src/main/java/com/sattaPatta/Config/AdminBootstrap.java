@@ -18,7 +18,7 @@ public class AdminBootstrap implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        ensureAdmin("9800000001", "admin", "admin@satta.com", "Admin@123");
+        ensureAdmin("9800000000", "admin", "admin@satta.com", "Ram");
         ensureAdmin("9801112222", "ops-lead", "ops@satta.com", "OpsLead@2025");
     }
 

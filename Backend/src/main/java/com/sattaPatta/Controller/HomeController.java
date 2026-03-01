@@ -35,6 +35,56 @@ public class HomeController {
         return "index";
     }
 
+    @GetMapping({"/index.html"})
+    public String indexAlias() {
+        return "index";
+    }
+
+    @GetMapping({"/product", "/product.html"})
+    public String product() {
+        return "product";
+    }
+
+    @GetMapping({"/product-detail", "/product-detail.html"})
+    public String productDetail() {
+        return "product-detail";
+    }
+
+    @GetMapping({"/blog", "/blog.html"})
+    public String blog() {
+        return "blog";
+    }
+
+    @GetMapping({"/blog-detail", "/blog-detail.html"})
+    public String blogDetail() {
+        return "blog-detail";
+    }
+
+    @GetMapping({"/about", "/about.html"})
+    public String about() {
+        return "about";
+    }
+
+    @GetMapping({"/contact", "/contact.html"})
+    public String contact() {
+        return "contact";
+    }
+
+    @GetMapping({"/shoping-cart", "/shoping-cart.html"})
+    public String shopingCart() {
+        return "shoping-cart";
+    }
+
+    @GetMapping({"/home-02", "/home-02.html"})
+    public String home02() {
+        return "home-02";
+    }
+
+    @GetMapping({"/home-03", "/home-03.html"})
+    public String home03() {
+        return "home-03";
+    }
+
     @GetMapping("/products")
     public String products(Model model) {
         model.addAttribute("title", "All Products");

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 
@@ -144,6 +145,39 @@ public class HomeController {
     @ModelAttribute("categoryTags")
     public List<String> categoryTags() {
         return List.of("Streetwear", "Minimal edits", "Denim lab", "Athleisure", "Vintage core", "Off-duty");
+    }
+
+    @ModelAttribute("activePage")
+    public String activePage(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        if (path == null || path.isBlank()) {
+            return "home";
+        }
+        if (path.equals("/") || path.equals("/index.html")) {
+            return "home";
+        }
+        if (path.startsWith("/product")) {
+            return "product";
+        }
+        if (path.startsWith("/blog")) {
+            return "blog";
+        }
+        if (path.startsWith("/about")) {
+            return "about";
+        }
+        if (path.startsWith("/contact")) {
+            return "contact";
+        }
+        if (path.startsWith("/shoping-cart")) {
+            return "cart";
+        }
+        if (path.startsWith("/home-02")) {
+            return "home-02";
+        }
+        if (path.startsWith("/home-03")) {
+            return "home-03";
+        }
+        return "";
     }
 
     private List<ProductView> loadProductsWithFallback() {

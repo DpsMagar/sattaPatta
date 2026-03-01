@@ -18,7 +18,7 @@
 					<!-- Menu desktop -->
 					<div class="menu-desktop">
 						<ul class="main-menu">
-							<li class="active-menu">
+							<li th:classappend="${activePage == 'home'} ? ' active-menu'">
 								<a href="/" th:href="@{/}">Home</a>
 <!--								<ul class="sub-menu">-->
 <!--									<li><a href="/" th:href="@{/}">Homepage 1</a></li>-->
@@ -27,19 +27,19 @@
 <!--								</ul>-->
 							</li>
 
-							<li>
+							<li th:classappend="${activePage == 'product'} ? ' active-menu'">
 								<a href="/product" th:href="@{/product}">Shop</a>
 							</li>
 
-							<li>
+							<li th:classappend="${activePage == 'blog'} ? ' active-menu'">
 								<a href="/blog" th:href="@{/blog}">Blog</a>
 							</li>
 
-							<li>
+							<li th:classappend="${activePage == 'about'} ? ' active-menu'">
 								<a href="/about" th:href="@{/about}">About</a>
 							</li>
 
-							<li>
+							<li th:classappend="${activePage == 'contact'} ? ' active-menu'">
 								<a href="/contact" th:href="@{/contact}">Contact</a>
 							</li>
 						</ul>
@@ -125,7 +125,7 @@
 			</ul>
 
 			<ul class="main-menu-m">
-				<li>
+				<li th:classappend="${activePage == 'home'} ? ' active-menu'">
 					<a href="/" th:href="@{/}">Home</a>
 					<ul class="sub-menu-m">
 						<li><a href="/" th:href="@{/}">Homepage 1</a></li>
@@ -137,19 +137,19 @@
 					</span>
 				</li>
 
-				<li>
+				<li th:classappend="${activePage == 'product'} ? ' active-menu'">
 					<a href="/product" th:href="@{/product}">Shop</a>
 				</li>
 
-				<li>
+				<li th:classappend="${activePage == 'blog'} ? ' active-menu'">
 					<a href="/blog" th:href="@{/blog}">Blog</a>
 				</li>
 
-				<li>
+				<li th:classappend="${activePage == 'about'} ? ' active-menu'">
 					<a href="/about" th:href="@{/about}">About</a>
 				</li>
 
-				<li>
+				<li th:classappend="${activePage == 'contact'} ? ' active-menu'">
 					<a href="/contact" th:href="@{/contact}">Contact</a>
 				</li>
 			</ul>

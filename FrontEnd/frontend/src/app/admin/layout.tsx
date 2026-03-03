@@ -1,11 +1,20 @@
 "use client";
 
 import Sidebar from "@/src/components/admin/Sidebar";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+const labels: Record<string, string> = {
+    admin: "Home",
+    products: "Products",
+    orders: "Orders",
+    users: "Users",
+    settings: "Settings",
+};
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
+    const pathname = usePathname();
     const [mounted, setMounted] = useState(false);
     const [authorized, setAuthorized] = useState(false);
 
@@ -25,19 +34,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         setAuthorized(true);
     }, [router, mounted]);
 
+    const breadcrumb = useMemo(() => {
+        const parts = (pathname || "/admin").split("/").filter(Boolean);
+        const trail = parts.map((part) => labels[part] ?? part);
+        return trail.join(" / ");
+    }, [pathname]);
+
     if (!mounted || !authorized) {
         return (
-            <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#050915" }}>
-                <p style={{ color: "#9ba7c7" }}>Checking credentials...</p>
+            <div className="auth-wait">
+                <p>Checking credentials...</p>
             </div>
         );
     }
 
     return (
-        <div className="layout h-screen">
+        <div className="admin-app">
             <Sidebar />
-            <main className="main overflow-auto">{children}</main>
+            <div className="content-wrap">
+                <div className="crumb-row">{breadcrumb}</div>
+                <main className="admin-main">{children}</main>
+            </div>
         </div>
     );
 }
-

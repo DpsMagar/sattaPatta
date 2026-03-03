@@ -1,97 +1,87 @@
 "use client";
 
-import {
-    Box,
-    Card,
-    CardContent,
-    Typography,
-    Switch,
-    TextField,
-    Button,
-    Stack,
-    Divider,
-} from "@mui/material";
-
-export default function Page() {
+export default function SettingsPage() {
     return (
-        <Stack spacing={3}>
-            {/* Platform Settings */}
-            <Card>
-                <CardContent>
-                    <Typography variant="h6">Platform Settings</Typography>
-                    <Divider sx={{ my: 2 }} />
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>System Settings</h1>
+                    <p className="panel-sub">Control platform identity, token rules, and gateway availability.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn">Save Settings</button>
+                </div>
+            </div>
 
-                    <Stack spacing={2}>
-                        <TextField
-                            label="Platform Name"
-                            defaultValue="SattaPatta"
-                            fullWidth
-                        />
-                        <TextField
-                            label="Support Email"
-                            defaultValue="support@sattapatta.com"
-                            fullWidth
-                        />
-                        <Stack direction="row" alignItems="center" spacing={2}>
-                            <Typography>Maintenance Mode</Typography>
-                            <Switch />
-                        </Stack>
-                    </Stack>
-                </CardContent>
-            </Card>
+            <section className="form-grid">
+                <article className="settings-card">
+                    <h2>Platform Settings</h2>
+                    <div className="field-row">
+                        <label>Platform Name</label>
+                        <input defaultValue="SattaPatta" />
+                    </div>
+                    <div className="field-row">
+                        <label>Support Email</label>
+                        <input defaultValue="support@sattapatta.com" />
+                    </div>
+                    <div className="switch-row">
+                        <span>Maintenance Mode</span>
+                        <input type="checkbox" />
+                    </div>
+                </article>
 
-            {/* Token Settings */}
-            <Card>
-                <CardContent>
-                    <Typography variant="h6">Token Settings</Typography>
-                    <Divider sx={{ my: 2 }} />
+                <article className="settings-card">
+                    <h2>Token Settings</h2>
+                    <div className="field-row">
+                        <label>Token Price (Rs.)</label>
+                        <input type="number" defaultValue={100} />
+                    </div>
+                    <div className="field-row">
+                        <label>Tokens Per Listing</label>
+                        <input type="number" defaultValue={1} />
+                    </div>
+                    <div className="field-row">
+                        <label>Boost Cost (Tokens)</label>
+                        <input type="number" defaultValue={2} />
+                    </div>
+                </article>
 
-                    <Stack spacing={2}>
-                        <TextField
-                            label="Token Price (Rs.)"
-                            type="number"
-                            defaultValue={100}
-                            fullWidth
-                        />
-                        <TextField
-                            label="Tokens Per Listing"
-                            type="number"
-                            defaultValue={1}
-                            fullWidth
-                        />
-                        <TextField
-                            label="Boost Cost (Tokens)"
-                            type="number"
-                            defaultValue={2}
-                            fullWidth
-                        />
-                    </Stack>
-                </CardContent>
-            </Card>
+                <article className="settings-card">
+                    <h2>Payment Gateways</h2>
+                    <div className="switch-row">
+                        <span>Enable ESEWA</span>
+                        <input type="checkbox" defaultChecked />
+                    </div>
+                    <div className="switch-row">
+                        <span>Enable Khalti</span>
+                        <input type="checkbox" defaultChecked />
+                    </div>
+                    <div className="switch-row">
+                        <span>Enable Bank Transfer</span>
+                        <input type="checkbox" defaultChecked />
+                    </div>
+                </article>
 
-            {/* Payment Settings */}
-            <Card>
-                <CardContent>
-                    <Typography variant="h6">Payment Gateways</Typography>
-                    <Divider sx={{ my: 2 }} />
-
-                    <Stack spacing={2}>
-                        <Stack direction="row" justifyContent="space-between">
-                            <Typography>Enable Esewa</Typography>
-                            <Switch defaultChecked />
-                        </Stack>
-                        <Stack direction="row" justifyContent="space-between">
-                            <Typography>Enable Khalti</Typography>
-                            <Switch defaultChecked />
-                        </Stack>
-                    </Stack>
-                </CardContent>
-            </Card>
-
-            {/* Save Button */}
-            <Box textAlign="right">
-                <Button variant="contained">Save Settings</Button>
-            </Box>
-        </Stack>
+                <article className="settings-card">
+                    <h2>Audit Controls</h2>
+                    <div className="field-row">
+                        <label>Default Timezone</label>
+                        <select defaultValue="Asia/Kathmandu">
+                            <option value="Asia/Kathmandu">Asia/Kathmandu</option>
+                            <option value="Asia/Kolkata">Asia/Kolkata</option>
+                            <option value="UTC">UTC</option>
+                        </select>
+                    </div>
+                    <div className="field-row">
+                        <label>Log Retention (days)</label>
+                        <input type="number" defaultValue={45} />
+                    </div>
+                    <div className="switch-row">
+                        <span>Email Error Alerts</span>
+                        <input type="checkbox" defaultChecked />
+                    </div>
+                </article>
+            </section>
+        </>
     );
 }

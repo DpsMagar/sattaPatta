@@ -1,15 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import { Button, Chip, Stack } from "@mui/material";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/src/lib/api";
 import type { AdminUser, UserStatusAction } from "@/src/lib/types";
 
-const statusPalette: Record<string, "success" | "warning" | "error" | "default"> = {
-    ACTIVE: "success",
-    SUSPENDED: "warning",
-    BANNED: "error",
+const statusBadgeClass = (status: string) => {
+    if (status === "ACTIVE") return "success";
+    if (status === "SUSPENDED") return "warning";
+    if (status === "BANNED") return "danger";
+    return "gray";
+};
+
+const roleBadgeClass = (role: string) => {
+    if (role === "SUPER_ADMIN" || role === "ADMIN") return "neutral";
+    if (role === "SELLER") return "warning";
+    return "gray";
 };
 
 export default function UsersPage() {
@@ -52,107 +57,150 @@ export default function UsersPage() {
         }
     }, [loadUsers]);
 
-    const columns = useMemo<GridColDef[]>(() => [
-        { field: "id", headerName: "ID", width: 80 },
-        { field: "name", headerName: "Name", flex: 1, minWidth: 180 },
-        { field: "email", headerName: "Email", flex: 1.2, minWidth: 220 },
-        {
-            field: "role",
-            headerName: "Role",
-            width: 140,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={params.value === "ADMIN" || params.value === "SUPER_ADMIN" ? "secondary" : "primary"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "status",
-            headerName: "Status",
-            width: 150,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={statusPalette[params.value] ?? "default"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "tokens",
-            headerName: "Tokens",
-            width: 120,
-            type: "number",
-        },
-        {
-            field: "registeredAt",
-            headerName: "Registered",
-            width: 180,
-            valueFormatter: (params) => params.value ? new Date(params.value as string).toLocaleDateString() : "",
-        },
-        {
-            field: "actions",
-            headerName: "Actions",
-            width: 320,
-            sortable: false,
-            filterable: false,
-            renderCell: (params) => {
-                const id = Number(params.row.id);
-                const status = params.row.status;
-                const busy = id === actionTarget;
-                const actions: Array<{ label: string; action: UserStatusAction; color: "warning" | "error" | "success" }> = [];
-
-                if (status === "ACTIVE") {
-                    actions.push({ label: "Suspend", action: "SUSPEND", color: "warning" });
-                    actions.push({ label: "Ban", action: "BAN", color: "error" });
-                } else if (status === "SUSPENDED") {
-                    actions.push({ label: "Activate", action: "ACTIVATE", color: "success" });
-                    actions.push({ label: "Ban", action: "BAN", color: "error" });
-                } else if (status === "BANNED") {
-                    actions.push({ label: "Activate", action: "ACTIVATE", color: "success" });
-                }
-
-                return (
-                    <Stack direction="row" spacing={1}>
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={() => alert(`Viewing ${params.row.name}`)}
-                        >
-                            View
-                        </Button>
-                        {actions.map((item) => (
-                            <Button
-                                key={item.label}
-                                size="small"
-                                color={item.color}
-                                disabled={busy}
-                                onClick={() => void handleAction(id, item.action)}
-                            >
-                                {item.label}
-                            </Button>
-                        ))}
-                    </Stack>
-                );
-            },
-        },
-    ], [actionTarget, handleAction]);
-
     return (
-        <div style={{ height: 580, width: "100%" }}>
-            {error && <p style={{ color: "#b91c1c", marginBottom: 12 }}>{error}</p>}
-            <DataGrid
-                rows={rows}
-                columns={columns}
-                loading={loading || actionTarget !== null}
-                pageSizeOptions={[5, 10, 20]}
-                initialState={{
-                    pagination: { paginationModel: { pageSize: 10, page: 0 } },
-                }}
-                disableRowSelectionOnClick
-            />
-        </div>
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>Users</h1>
+                    <p className="panel-sub">Monitor account roles, tokens, and moderation status.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn-line" onClick={() => void loadUsers()}>Refresh</button>
+                </div>
+            </div>
+
+            {error && <div className="notice-error">{error}</div>}
+
+            <section className="filter-strip">
+                <div className="filter-grid">
+                    <div className="filter-cell">
+                        <label>Role</label>
+                        <select defaultValue="">
+                            <option value="">All roles</option>
+                            <option value="USER">User</option>
+                            <option value="SELLER">Seller</option>
+                            <option value="ADMIN">Admin</option>
+                            <option value="SUPER_ADMIN">Super Admin</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Status</label>
+                        <select defaultValue="">
+                            <option value="">All status</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="SUSPENDED">Suspended</option>
+                            <option value="BANNED">Banned</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Name</label>
+                        <input type="text" placeholder="Search user" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Email</label>
+                        <input type="text" placeholder="Search email" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Registered Date</label>
+                        <input type="date" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Run</label>
+                        <button type="button">Search</button>
+                    </div>
+                </div>
+            </section>
+
+            <section className="ops-table-wrap">
+                <table className="ops-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Tokens</th>
+                        <th>Registered</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {(loading ? new Array(10).fill(null) : rows).map((row, idx) => (
+                        <tr key={row?.id ?? `loading-${idx}`}>
+                            <td>{row?.id ?? "..."}</td>
+                            <td>{row?.name ?? "..."}</td>
+                            <td>{row?.email ?? "..."}</td>
+                            <td>
+                                {row ? (
+                                    <span className={`badge ${roleBadgeClass(row.role)}`}>{row.role}</span>
+                                ) : (
+                                    <span className="badge gray">Loading</span>
+                                )}
+                            </td>
+                            <td>
+                                {row ? (
+                                    <span className={`badge ${statusBadgeClass(row.status)}`}>{row.status}</span>
+                                ) : (
+                                    <span className="badge gray">Loading</span>
+                                )}
+                            </td>
+                            <td>{row?.tokens ?? "..."}</td>
+                            <td>
+                                {row
+                                    ? new Date(row.registeredAt).toLocaleDateString("en-IN", {
+                                        year: "numeric",
+                                        month: "2-digit",
+                                        day: "2-digit",
+                                    })
+                                    : "..."}
+                            </td>
+                            <td>
+                                {row ? (
+                                    <div className="table-actions">
+                                        <button className="link-action" type="button" onClick={() => alert(`Viewing ${row.name}`)}>
+                                            View
+                                        </button>
+                                        {row.status === "ACTIVE" && (
+                                            <>
+                                                <button
+                                                    className="link-action warn"
+                                                    type="button"
+                                                    disabled={row.id === actionTarget}
+                                                    onClick={() => void handleAction(row.id, "SUSPEND")}
+                                                >
+                                                    Suspend
+                                                </button>
+                                                <button
+                                                    className="link-action danger"
+                                                    type="button"
+                                                    disabled={row.id === actionTarget}
+                                                    onClick={() => void handleAction(row.id, "BAN")}
+                                                >
+                                                    Ban
+                                                </button>
+                                            </>
+                                        )}
+                                        {row.status !== "ACTIVE" && (
+                                            <button
+                                                className="link-action"
+                                                type="button"
+                                                disabled={row.id === actionTarget}
+                                                onClick={() => void handleAction(row.id, "ACTIVATE")}
+                                            >
+                                                Activate
+                                            </button>
+                                        )}
+                                    </div>
+                                ) : (
+                                    "..."
+                                )}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </section>
+        </>
     );
 }

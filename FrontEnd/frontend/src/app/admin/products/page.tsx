@@ -1,19 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import { Button, Chip, Stack } from "@mui/material";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/src/lib/api";
 import type { AdminProduct, ProductAction } from "@/src/lib/types";
 
-const statusPalette: Record<string, "warning" | "success" | "error" | "default"> = {
-    PENDING_VERIFICATION: "warning",
-    VERIFIED: "success",
-    SOLD: "success",
-    REMOVED: "error",
-};
+const humanize = (value: string) =>
+    value.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
 
-const humanize = (value: string) => value.replace(/_/g, " ").toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+const badgeClassForProductStatus = (status: string) => {
+    if (status === "VERIFIED" || status === "SOLD") return "success";
+    if (status === "PENDING_VERIFICATION") return "warning";
+    if (status === "REMOVED") return "danger";
+    return "gray";
+};
 
 export default function ProductsPage() {
     const [rows, setRows] = useState<AdminProduct[]>([]);
@@ -55,114 +54,137 @@ export default function ProductsPage() {
         }
     }, [loadProducts]);
 
-    const columns = useMemo<GridColDef[]>(() => [
-        { field: "id", headerName: "ID", width: 90 },
-        { field: "title", headerName: "Title", flex: 1, minWidth: 180 },
-        {
-            field: "category",
-            headerName: "Category",
-            width: 140,
-            renderCell: (params) => <Chip label={params.value} size="small" />,
-        },
-        { field: "seller", headerName: "Seller", flex: 1, minWidth: 150 },
-        {
-            field: "listingType",
-            headerName: "Type",
-            width: 120,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={params.value === "SELL" ? "primary" : "success"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "price",
-            headerName: "Price",
-            width: 120,
-            type: "number",
-            valueFormatter: (params) =>
-                params.value === null || params.value === undefined ? "-" : `Rs. ${params.value}`,
-        },
-        {
-            field: "status",
-            headerName: "Status",
-            width: 170,
-            renderCell: (params) => (
-                <Chip
-                    label={humanize(params.value)}
-                    color={statusPalette[params.value] ?? "default"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "createdAt",
-            headerName: "Created At",
-            width: 180,
-            valueFormatter: (params) => params.value ? new Date(params.value as string).toLocaleString() : "",
-        },
-        {
-            field: "actions",
-            headerName: "Actions",
-            width: 280,
-            sortable: false,
-            filterable: false,
-            align: "center",
-            headerAlign: "center",
-            renderCell: (params) => {
-                const id = Number(params.row.id);
-                const isPending = params.row.status === "PENDING_VERIFICATION";
-                const busy = actionTarget === id;
-                return (
-                    <Stack direction="row" spacing={1} justifyContent="center">
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={() => alert(`Viewing details for #${id}`)}
-                        >
-                            View
-                        </Button>
-                        {isPending && (
-                            <>
-                                <Button
-                                    size="small"
-                                    color="success"
-                                    disabled={busy}
-                                    onClick={() => void handleAction(id, "APPROVE")}
-                                >
-                                    Approve
-                                </Button>
-                                <Button
-                                    size="small"
-                                    color="error"
-                                    disabled={busy}
-                                    onClick={() => void handleAction(id, "REJECT")}
-                                >
-                                    Reject
-                                </Button>
-                            </>
-                        )}
-                    </Stack>
-                );
-            },
-        },
-    ], [actionTarget, handleAction]);
-
     return (
-        <div style={{ height: 600, width: "100%" }}>
-            {error && <p style={{ color: "#b91c1c", marginBottom: 12 }}>{error}</p>}
-            <DataGrid
-                rows={rows}
-                columns={columns}
-                loading={loading || actionTarget !== null}
-                pageSizeOptions={[5, 10, 20]}
-                initialState={{
-                    pagination: { paginationModel: { pageSize: 10, page: 0 } },
-                }}
-                disableRowSelectionOnClick
-            />
-        </div>
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>Products Registry</h1>
+                    <p className="panel-sub">Track listings and approve pending verification requests.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn-line" onClick={() => void loadProducts()}>Refresh</button>
+                </div>
+            </div>
+
+            {error && <div className="notice-error">{error}</div>}
+
+            <section className="filter-strip">
+                <div className="filter-grid">
+                    <div className="filter-cell">
+                        <label>Listing Type</label>
+                        <select defaultValue="">
+                            <option value="">All types</option>
+                            <option value="SELL">Sell</option>
+                            <option value="DONATE">Donate</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Status</label>
+                        <select defaultValue="">
+                            <option value="">All status</option>
+                            <option value="PENDING_VERIFICATION">Pending</option>
+                            <option value="VERIFIED">Verified</option>
+                            <option value="SOLD">Sold</option>
+                            <option value="REMOVED">Removed</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Category</label>
+                        <input type="text" placeholder="Search category" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Seller</label>
+                        <input type="text" placeholder="Search seller" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Created Date</label>
+                        <input type="date" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Run</label>
+                        <button type="button">Search</button>
+                    </div>
+                </div>
+            </section>
+
+            <section className="ops-table-wrap">
+                <table className="ops-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Seller</th>
+                        <th>Type</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {(loading ? new Array(10).fill(null) : rows).map((row, idx) => (
+                        <tr key={row?.id ?? `loading-${idx}`}>
+                            <td>{row?.id ?? "..."}</td>
+                            <td>{row?.title ?? "..."}</td>
+                            <td>{row?.category ?? "..."}</td>
+                            <td>{row?.seller ?? "..."}</td>
+                            <td>{row?.listingType ?? "..."}</td>
+                            <td>{row ? `Rs. ${row.price?.toLocaleString("en-IN") ?? "-"}` : "..."}</td>
+                            <td>
+                                {row ? (
+                                    <span className={`badge ${badgeClassForProductStatus(row.status)}`}>
+                                        {humanize(row.status)}
+                                    </span>
+                                ) : (
+                                    <span className="badge gray">Loading</span>
+                                )}
+                            </td>
+                            <td>
+                                {row
+                                    ? new Date(row.createdAt).toLocaleDateString("en-IN", {
+                                        year: "numeric",
+                                        month: "2-digit",
+                                        day: "2-digit",
+                                    })
+                                    : "..."}
+                            </td>
+                            <td>
+                                {row ? (
+                                    <div className="table-actions">
+                                        <button className="link-action" type="button" onClick={() => alert(`Viewing details for #${row.id}`)}>
+                                            View
+                                        </button>
+                                        {row.status === "PENDING_VERIFICATION" && (
+                                            <>
+                                                <button
+                                                    className="link-action"
+                                                    type="button"
+                                                    disabled={actionTarget === row.id}
+                                                    onClick={() => void handleAction(row.id, "APPROVE")}
+                                                >
+                                                    Approve
+                                                </button>
+                                                <button
+                                                    className="link-action danger"
+                                                    type="button"
+                                                    disabled={actionTarget === row.id}
+                                                    onClick={() => void handleAction(row.id, "REJECT")}
+                                                >
+                                                    Reject
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                ) : (
+                                    "..."
+                                )}
+                            </td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+            </section>
+        </>
     );
 }

@@ -1,28 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { DataGrid, GridColDef } from "@mui/x-data-grid";
-import { Button, Chip, Stack } from "@mui/material";
+import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "@/src/lib/api";
 import type { AdminOrder, OrderAction } from "@/src/lib/types";
 
-const statusMap: Record<string, "success" | "warning" | "error" | "default"> = {
-    SUCCESS: "success",
-    PAID: "success",
-    PENDING: "warning",
-    FAILED: "error",
-    REQUESTED: "warning",
-};
-
-const orderMap: Record<string, "success" | "warning" | "error" | "default"> = {
-    SOLD: "success",
-    VERIFIED: "warning",
-    PENDING_VERIFICATION: "warning",
-    REMOVED: "error",
-};
-
 const formatMoney = (value?: number) =>
-    value === null || value === undefined ? "-" : `Rs. ${value.toLocaleString()}`;
+    value === null || value === undefined ? "-" : `Rs. ${value.toLocaleString("en-IN")}`;
+
+const paymentBadgeClass = (status: string) => {
+    if (status === "SUCCESS" || status === "PAID") return "success";
+    if (status === "PENDING" || status === "REQUESTED") return "warning";
+    if (status === "FAILED") return "danger";
+    return "gray";
+};
+
+const orderBadgeClass = (status: string) => {
+    if (status === "SOLD") return "success";
+    if (status === "VERIFIED" || status === "PENDING_VERIFICATION") return "warning";
+    if (status === "REMOVED") return "danger";
+    return "gray";
+};
 
 export default function OrdersPage() {
     const [rows, setRows] = useState<AdminOrder[]>([]);
@@ -64,123 +61,153 @@ export default function OrdersPage() {
         }
     }, [loadOrders]);
 
-    const columns = useMemo<GridColDef[]>(() => [
-        { field: "id", headerName: "Order ID", width: 110 },
-        { field: "buyer", headerName: "Buyer", minWidth: 160, flex: 1 },
-        { field: "seller", headerName: "Seller", minWidth: 160, flex: 1 },
-        {
-            field: "listingType",
-            headerName: "Type",
-            width: 120,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={params.value === "SELL" ? "primary" : "success"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "totalAmount",
-            headerName: "Amount",
-            width: 140,
-            valueFormatter: (params) => formatMoney(params.value as number),
-        },
-        {
-            field: "paymentMethod",
-            headerName: "Payment",
-            width: 130,
-            renderCell: (params) => <Chip label={params.value} size="small" />,
-        },
-        {
-            field: "paymentStatus",
-            headerName: "Payment Status",
-            width: 180,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={statusMap[params.value] ?? "default"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "orderStatus",
-            headerName: "Order Status",
-            width: 170,
-            renderCell: (params) => (
-                <Chip
-                    label={params.value}
-                    color={orderMap[params.value] ?? "default"}
-                    size="small"
-                />
-            ),
-        },
-        {
-            field: "orderedAt",
-            headerName: "Ordered At",
-            width: 200,
-            valueFormatter: (params) => params.value ? new Date(params.value as string).toLocaleString() : "",
-        },
-        {
-            field: "actions",
-            headerName: "Actions",
-            width: 320,
-            sortable: false,
-            filterable: false,
-            renderCell: (params) => {
-                const id = Number(params.row.id);
-                const busy = id === actionTarget;
-                const canComplete = params.row.orderStatus !== "SOLD";
-                const canRefund = ["SUCCESS", "PAID"].includes(params.row.paymentStatus);
-                return (
-                    <Stack direction="row" spacing={1}>
-                        <Button
-                            size="small"
-                            variant="outlined"
-                            onClick={() => alert(`Viewing order ${id}`)}
-                        >
-                            View
-                        </Button>
-                        {canComplete && (
-                            <Button
-                                size="small"
-                                color="success"
-                                disabled={busy}
-                                onClick={() => void triggerAction(id, "COMPLETE")}
-                            >
-                                Complete
-                            </Button>
-                        )}
-                        {canRefund && (
-                            <Button
-                                size="small"
-                                color="error"
-                                disabled={busy}
-                                onClick={() => void triggerAction(id, "REFUND")}
-                            >
-                                Refund
-                            </Button>
-                        )}
-                    </Stack>
-                );
-            },
-        },
-    ], [actionTarget, triggerAction]);
-
     return (
-        <div style={{ height: 620, width: "100%" }}>
-            {error && <p style={{ color: "#b91c1c", marginBottom: 12 }}>{error}</p>}
-            <DataGrid
-                rows={rows}
-                columns={columns}
-                loading={loading || actionTarget !== null}
-                pageSizeOptions={[5, 10, 20]}
-                initialState={{
-                    pagination: { paginationModel: { pageSize: 10, page: 0 } },
-                }}
-                disableRowSelectionOnClick
-            />
-        </div>
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>Orders</h1>
+                    <p className="panel-sub">Payment and fulfillment tracking for all marketplace orders.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn-line" onClick={() => void loadOrders()}>Refresh</button>
+                </div>
+            </div>
+
+            {error && <div className="notice-error">{error}</div>}
+
+            <section className="filter-strip">
+                <div className="filter-grid">
+                    <div className="filter-cell">
+                        <label>Payment Status</label>
+                        <select defaultValue="">
+                            <option value="">All payments</option>
+                            <option value="PAID">Paid</option>
+                            <option value="PENDING">Pending</option>
+                            <option value="FAILED">Failed</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Order Status</label>
+                        <select defaultValue="">
+                            <option value="">All orders</option>
+                            <option value="SOLD">Sold</option>
+                            <option value="VERIFIED">Verified</option>
+                            <option value="PENDING_VERIFICATION">Pending</option>
+                        </select>
+                    </div>
+                    <div className="filter-cell">
+                        <label>Payment Method</label>
+                        <input type="text" placeholder="ESEWA, KHALTI" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Buyer</label>
+                        <input type="text" placeholder="Buyer name" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Order Date</label>
+                        <input type="date" />
+                    </div>
+                    <div className="filter-cell">
+                        <label>Run</label>
+                        <button type="button">Search</button>
+                    </div>
+                </div>
+            </section>
+
+            <section className="ops-table-wrap">
+                <table className="ops-table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Buyer</th>
+                        <th>Seller</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Payment Status</th>
+                        <th>Order Status</th>
+                        <th>Ordered At</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {(loading ? new Array(10).fill(null) : rows).map((row, idx) => {
+                        const canComplete = row ? row.orderStatus !== "SOLD" : false;
+                        const canRefund = row ? ["SUCCESS", "PAID"].includes(row.paymentStatus) : false;
+                        return (
+                            <tr key={row?.id ?? `loading-${idx}`}>
+                                <td>{row?.id ?? "..."}</td>
+                                <td>{row?.buyer ?? "..."}</td>
+                                <td>{row?.seller ?? "..."}</td>
+                                <td>{row?.listingType ?? "..."}</td>
+                                <td>{row ? formatMoney(row.totalAmount) : "..."}</td>
+                                <td>{row?.paymentMethod ?? "..."}</td>
+                                <td>
+                                    {row ? (
+                                        <span className={`badge ${paymentBadgeClass(row.paymentStatus)}`}>
+                                            {row.paymentStatus}
+                                        </span>
+                                    ) : (
+                                        <span className="badge gray">Loading</span>
+                                    )}
+                                </td>
+                                <td>
+                                    {row ? (
+                                        <span className={`badge ${orderBadgeClass(row.orderStatus)}`}>
+                                            {row.orderStatus}
+                                        </span>
+                                    ) : (
+                                        <span className="badge gray">Loading</span>
+                                    )}
+                                </td>
+                                <td>
+                                    {row
+                                        ? new Date(row.orderedAt).toLocaleString("en-IN", {
+                                            year: "numeric",
+                                            month: "2-digit",
+                                            day: "2-digit",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                        })
+                                        : "..."}
+                                </td>
+                                <td>
+                                    {row ? (
+                                        <div className="table-actions">
+                                            <button className="link-action" type="button" onClick={() => alert(`Viewing order ${row.id}`)}>
+                                                View
+                                            </button>
+                                            {canComplete && (
+                                                <button
+                                                    className="link-action"
+                                                    type="button"
+                                                    disabled={row.id === actionTarget}
+                                                    onClick={() => void triggerAction(row.id, "COMPLETE")}
+                                                >
+                                                    Complete
+                                                </button>
+                                            )}
+                                            {canRefund && (
+                                                <button
+                                                    className="link-action danger"
+                                                    type="button"
+                                                    disabled={row.id === actionTarget}
+                                                    onClick={() => void triggerAction(row.id, "REFUND")}
+                                                >
+                                                    Refund
+                                                </button>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        "..."
+                                    )}
+                                </td>
+                            </tr>
+                        );
+                    })}
+                    </tbody>
+                </table>
+            </section>
+        </>
     );
 }

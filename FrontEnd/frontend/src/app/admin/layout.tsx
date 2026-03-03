@@ -2,7 +2,7 @@
 
 import Sidebar from "@/src/components/admin/Sidebar";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
 const labels: Record<string, string> = {
     admin: "Home",
@@ -15,24 +15,15 @@ const labels: Record<string, string> = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const router = useRouter();
     const pathname = usePathname();
-    const [mounted, setMounted] = useState(false);
-    const [authorized, setAuthorized] = useState(false);
+    const hasToken = typeof window !== "undefined" && Boolean(localStorage.getItem("sp_admin_access"));
 
     useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    useEffect(() => {
-        if (!mounted) return;
-
-        const token = localStorage.getItem("sp_admin_access");
-        if (!token) {
+        if (typeof window === "undefined") return;
+        if (!hasToken) {
             const redirect = window.location.pathname || "/admin";
             router.replace(`/login?redirect=${encodeURIComponent(redirect)}`);
-            return;
         }
-        setAuthorized(true);
-    }, [router, mounted]);
+    }, [router, hasToken]);
 
     const breadcrumb = useMemo(() => {
         const parts = (pathname || "/admin").split("/").filter(Boolean);
@@ -40,7 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         return trail.join(" / ");
     }, [pathname]);
 
-    if (!mounted || !authorized) {
+    if (!hasToken) {
         return (
             <div className="auth-wait">
                 <p>Checking credentials...</p>

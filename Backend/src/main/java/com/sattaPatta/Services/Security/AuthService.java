@@ -8,6 +8,7 @@ import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -62,9 +63,8 @@ public class AuthService {
         User user = authenticateAndLoadUser(request);
         System.out.println("2");
         if (user.getRole() != Role.ADMIN &&
-                user.getRole() != Role.SUPER_ADMIN &&
-                user.getRole() != Role.USER) {
-            throw new IllegalArgumentException("Admin credentials required");
+                user.getRole() != Role.SUPER_ADMIN) {
+            throw new AccessDeniedException("User is not authorized to access the admin portal");
         }
         System.out.println("WE are here");
         return buildAuthResponse(user);

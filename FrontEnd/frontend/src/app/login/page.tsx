@@ -28,6 +28,9 @@ export default function LoginPage() {
             });
             const payload = await res.json();
             if (!res.ok) {
+                if (res.status === 403) {
+                    throw new Error(payload?.message || "User is not authorized to access the admin portal");
+                }
                 throw new Error(payload?.message || "Login failed");
             }
             if (typeof window !== "undefined") {

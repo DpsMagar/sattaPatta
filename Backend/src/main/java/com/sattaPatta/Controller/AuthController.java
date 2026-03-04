@@ -3,6 +3,7 @@ package com.sattaPatta.Controller;
 import com.sattaPatta.DTO.Security.AuthRequest;
 import com.sattaPatta.DTO.Security.AuthResponse;
 import com.sattaPatta.DTO.Security.RegisterRequest;
+import com.sattaPatta.DTO.ResponseDto;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.Security.AuthService;
 import com.sattaPatta.Services.Security.JwtService;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -55,9 +57,21 @@ public class AuthController {
             AuthResponse auth = authService.loginAdmin(request);
             System.out.println("This is the auth response"+ auth);
             return buildLoginResponse(auth);
+        } catch (AccessDeniedException e) {
+            return ResponseEntity.status(403).body(
+                    ResponseDto.builder()
+                            .status(403)
+                            .message(e.getMessage())
+                            .build()
+            );
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
-            return ResponseHelper.getResponse(401, e.getMessage());
+            return ResponseEntity.status(401).body(
+                    ResponseDto.builder()
+                            .status(401)
+                            .message(e.getMessage())
+                            .build()
+            );
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseHelper.getResponse(400, "Admin login failed");

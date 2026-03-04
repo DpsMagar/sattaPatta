@@ -72,7 +72,7 @@ export async function apiFetch(
         `${API_BASE}${url}`,
         {
             ...options,
-            credentials: "omit",
+            credentials: "include",
             headers,
         }
     );

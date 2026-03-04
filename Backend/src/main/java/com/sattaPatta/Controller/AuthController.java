@@ -51,7 +51,7 @@ public class AuthController {
     public ResponseEntity<?> adminLogin(@RequestBody AuthRequest request) {
         System.out.println("This ");
         try {
-            System.out.println("INside");
+//            System.out.println("INside");
             AuthResponse auth = authService.loginAdmin(request);
             System.out.println("This is the auth response"+ auth);
             return buildLoginResponse(auth);

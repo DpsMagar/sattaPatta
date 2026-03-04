@@ -1,6 +1,7 @@
 package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Item.AddItemRequest;
+import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.Item;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -99,8 +101,16 @@ public class HomeController {
         if (!model.containsAttribute("itemForm")) {
             model.addAttribute("itemForm", new AddItemRequest());
         }
+        model.addAttribute("itemCategories", com.sattaPatta.Enums.ItemCategory.values());
+        model.addAttribute("itemGenders", ItemGender.values());
         model.addAttribute("itemTypes", ItemType.values());
         return "add-item";
+    }
+
+    @GetMapping("/items/mine")
+    public String myItems(Model model) {
+        model.addAttribute("items", customerItemService.getMyItems());
+        return "my-items";
     }
 
     @PostMapping("/items")
@@ -109,6 +119,19 @@ public class HomeController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes
     ) {
+        validateCategory(itemForm, bindingResult);
+
+        if (itemForm.getPrimaryImageFile() == null || itemForm.getPrimaryImageFile().isEmpty()) {
+            bindingResult.addError(new FieldError("itemForm", "primaryImageFile", "Primary image is required"));
+        }
+
+        if (itemForm.getSecondaryImageFile() != null && !itemForm.getSecondaryImageFile().isEmpty()) {
+            String contentType = itemForm.getSecondaryImageFile().getContentType();
+            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+                bindingResult.addError(new FieldError("itemForm", "secondaryImageFile", "Only image uploads are allowed"));
+            }
+        }
+
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.itemForm", bindingResult);
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
@@ -118,6 +141,10 @@ public class HomeController {
         try {
             customerItemService.createItem(itemForm);
             redirectAttributes.addFlashAttribute("successMessage", "Item submitted for verification!");
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("itemForm", itemForm);
+            return "redirect:/items/new";
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
@@ -177,7 +204,40 @@ public class HomeController {
         if (path.startsWith("/home-03")) {
             return "home-03";
         }
+        if (path.startsWith("/items/new")) {
+            return "list";
+        }
+        if (path.startsWith("/items/mine")) {
+            return "my-items";
+        }
         return "";
+    }
+
+    private void validateCategory(AddItemRequest itemForm, BindingResult bindingResult) {
+        if (itemForm.getCategory() == null || itemForm.getCategory().isBlank()) {
+            bindingResult.addError(new FieldError("itemForm", "category", "Category is required"));
+            return;
+        }
+
+        String category = itemForm.getCategory().trim();
+        boolean known = false;
+        for (com.sattaPatta.Enums.ItemCategory c : com.sattaPatta.Enums.ItemCategory.values()) {
+            if (c.name().equalsIgnoreCase(category)) {
+                known = true;
+                break;
+            }
+        }
+
+        if (!known) {
+            bindingResult.addError(new FieldError("itemForm", "category", "Please choose a valid category"));
+            return;
+        }
+
+        if ("OTHER".equalsIgnoreCase(category)) {
+            if (itemForm.getCustomCategory() == null || itemForm.getCustomCategory().isBlank()) {
+                bindingResult.addError(new FieldError("itemForm", "customCategory", "Please specify the category"));
+            }
+        }
     }
 
     private List<ProductView> loadProductsWithFallback() {

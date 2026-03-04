@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Admin;
 
+import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,6 +31,8 @@ public class AdminCreateProductRequest {
 
     @NotNull
     private ItemType listingType;
+
+    private ItemGender gender;
 
     private String sellerPhone;
 }

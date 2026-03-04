@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'List Item')">
+<body>
+<main>
+	<section class="bg0 p-t-75 p-b-120">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-10 col-lg-8 m-lr-auto">
+					<div class="bor10 p-lr-40 p-t-40 p-b-40">
+						<div class="mtext-109 cl2 p-b-20">
+							List Your Item
+						</div>
+
+						<div class="p-b-20" th:if="${successMessage}">
+							<div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">
+								Item submitted for verification!
+							</div>
+						</div>
+						<div class="p-b-20" th:if="${errorMessage}">
+							<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">
+								Unable to submit item
+							</div>
+						</div>
+
+						<form th:action="@{/items}" method="post" enctype="multipart/form-data" th:object="${itemForm}">
+							<div class="bor8 m-b-20">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Item Title" th:field="*{title}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('title')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{title}">Title error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<select class="stext-111 cl2 size-116 p-l-15" id="categorySelect" th:field="*{category}">
+									<option value="" disabled selected>Select category</option>
+									<option th:each="cat : ${itemCategories}"
+											th:value="${cat.name()}"
+											th:text="${#strings.capitalize(#strings.replace(cat.name().toLowerCase(), '_', ' '))}">
+										Jacket
+									</option>
+								</select>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('category')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{category}">Category error</span>
+							</div>
+
+							<div class="bor8 m-b-20" id="customCategoryWrap" style="display:none;">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Specify category" th:field="*{customCategory}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('customCategory')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{customCategory}">Custom category error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<textarea class="stext-111 cl2 plh3 size-120 p-lr-20 p-tb-10" placeholder="Describe your item" th:field="*{description}"></textarea>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('description')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{description}">Description error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<select class="stext-111 cl2 size-116 p-l-15" th:field="*{gender}">
+									<option value="" disabled selected>Select gender</option>
+									<option th:each="gender : ${itemGenders}"
+											th:value="${gender}"
+											th:text="${#strings.capitalize(gender.name().toLowerCase())}">
+										Unisex
+									</option>
+								</select>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('gender')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{gender}">Gender error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<select class="stext-111 cl2 size-116 p-l-15" id="itemType" th:field="*{itemType}">
+									<option th:each="type : ${itemTypes}" th:value="${type}" th:text="${type}">SELL</option>
+								</select>
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('itemType')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{itemType}">Type error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" id="price" type="number" min="0" placeholder="Price (NPR)" th:field="*{price}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('price')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{price}">Price error</span>
+							</div>
+
+							<div class="bor8 m-b-20">
+								<input class="stext-111 cl2 plh3 size-116 p-l-20" type="number" min="0" placeholder="Item age (months)" th:field="*{itemAge}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('itemAge')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{itemAge}">Item age error</span>
+							</div>
+
+							<div class="m-b-20">
+								<label class="stext-111 cl2 p-b-8 d-block">Primary Image</label>
+								<input class="stext-111 cl2" type="file" accept="image/*" th:field="*{primaryImageFile}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('primaryImageFile')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{primaryImageFile}">Primary image error</span>
+							</div>
+
+							<div class="m-b-20">
+								<label class="stext-111 cl2 p-b-8 d-block">Secondary Image (optional)</label>
+								<input class="stext-111 cl2" type="file" accept="image/*" th:field="*{secondaryImageFile}">
+							</div>
+							<div class="p-b-15" th:if="${#fields.hasErrors('secondaryImageFile')}">
+								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{secondaryImageFile}">Secondary image error</span>
+							</div>
+
+							<button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">
+								Submit for Verification
+							</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<script>
+		(function () {
+			const typeSelect = document.getElementById("itemType");
+			const categorySelect = document.getElementById("categorySelect");
+			const customCategoryWrap = document.getElementById("customCategoryWrap");
+			const priceInput = document.getElementById("price");
+			if (!typeSelect || !priceInput) return;
+
+			const syncPrice = () => {
+				const donate = typeSelect.value === "DONATE";
+				priceInput.readOnly = donate;
+				if (donate) {
+					priceInput.value = "0";
+				}
+			};
+
+			typeSelect.addEventListener("change", syncPrice);
+			syncPrice();
+
+			const syncCategory = () => {
+				if (!categorySelect || !customCategoryWrap) return;
+				const isOther = categorySelect.value === "OTHER";
+				customCategoryWrap.style.display = isOther ? "block" : "none";
+			};
+			if (categorySelect) {
+				categorySelect.addEventListener("change", syncCategory);
+				syncCategory();
+			}
+		})();
+	</script>
+</main>
+</body>
+</html>

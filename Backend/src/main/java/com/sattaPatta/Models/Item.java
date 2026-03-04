@@ -3,6 +3,7 @@ package com.sattaPatta.Models;
 import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
 import com.sattaPatta.DTO.Admin.OrdersListingDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
+import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.TransactionStatus;
@@ -157,12 +158,15 @@ public class Item extends BaseEntity {
     private String category;
 
     @Enumerated(EnumType.STRING)
+    private ItemGender gender;
+
+    @Enumerated(EnumType.STRING)
     private ItemStatus status;
 
     private Integer itemAge;
 
-    private Integer primaryImage;
-    private Integer secondaryImage;
+    private String primaryImage;
+    private String secondaryImage;
 
     @OneToOne
     private Transaction transactions;

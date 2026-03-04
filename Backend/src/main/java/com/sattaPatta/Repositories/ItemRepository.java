@@ -32,6 +32,8 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     List<Item> findByStatusAndIsDeletedFalse(ItemStatus status);
 
+    List<Item> findByUserOrderByCreatedAtDesc(com.sattaPatta.Models.User user);
+
     long countByIsDeletedFalse();
 
     long countByStatusAndIsDeletedFalse(ItemStatus status);

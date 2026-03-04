@@ -12,6 +12,8 @@ type AddProductModalProps = {
 type FormState = {
     name: string;
     category: string;
+    customCategory: string;
+    gender: "MALE" | "FEMALE" | "UNISEX" | "";
     listingType: "SELL" | "DONATE";
     price: string;
     itemAge: string;
@@ -22,6 +24,8 @@ type FormState = {
 const defaultForm: FormState = {
     name: "",
     category: "",
+    customCategory: "",
+    gender: "UNISEX",
     listingType: "SELL",
     price: "",
     itemAge: "",
@@ -52,10 +56,22 @@ export default function AddProductModal({
         setIsSubmitting(true);
         setFeedback(null);
         try {
+            if (form.category === "OTHER" && !form.customCategory.trim()) {
+                setFeedback("Please specify the custom category.");
+                setIsSubmitting(false);
+                return;
+            }
+
             const normalizedPrice = form.listingType === "DONATE" ? 0 : Number(form.price || 0);
+            const resolvedCategory =
+                form.category === "OTHER"
+                    ? form.customCategory.trim()
+                    : form.category;
+
             const payload = {
                 name: form.name,
-                category: form.category,
+                category: resolvedCategory,
+                gender: form.gender || undefined,
                 description: form.description,
                 price: normalizedPrice,
                 itemAge: form.itemAge ? Number(form.itemAge) : 0,
@@ -237,14 +253,42 @@ export default function AddProductModal({
                                 <label>Category</label>
                                 <select name="category" value={form.category} onChange={handleChange} required>
                                     <option value="">Select category</option>
-                                    <option value="Jackets">Jackets</option>
-                                    <option value="T-Shirts">T-Shirts</option>
-                                    <option value="Hoodies">Hoodies</option>
-                                    <option value="Jeans">Jeans</option>
-                                    <option value="Accessories">Accessories</option>
+                                    <option value="JACKET">Jacket</option>
+                                    <option value="SHOES">Shoes</option>
+                                    <option value="PANTS">Pants</option>
+                                    <option value="SHIRT">Shirt</option>
+                                    <option value="TSHIRT">T-Shirt</option>
+                                    <option value="SWEATER">Sweater</option>
+                                    <option value="DRESS">Dress</option>
+                                    <option value="SKIRT">Skirt</option>
+                                    <option value="ACCESSORY">Accessory</option>
+                                    <option value="OTHER">Other</option>
                                 </select>
+                                {form.category === "OTHER" && (
+                                    <input
+                                        type="text"
+                                        name="customCategory"
+                                        placeholder="Specify category"
+                                        value={form.customCategory}
+                                        onChange={handleChange}
+                                        required
+                                        style={{ marginTop: 8 }}
+                                    />
+                                )}
                             </div>
 
+                            <div className="form-group">
+                                <label>Gender</label>
+                                <select name="gender" value={form.gender} onChange={handleChange} required>
+                                    <option value="">Select gender</option>
+                                    <option value="MALE">Male</option>
+                                    <option value="FEMALE">Female</option>
+                                    <option value="UNISEX">Unisex</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="row">
                             <div className="form-group">
                                 <label>Listing type</label>
                                 <select

@@ -46,6 +46,9 @@ export type AdminProduct = {
     id: number;
     title: string;
     category: string;
+    gender?: "MALE" | "FEMALE" | "UNISEX";
+    primaryImage?: string | null;
+    secondaryImage?: string | null;
     seller: string;
     listingType: "SELL" | "DONATE";
     price: number;

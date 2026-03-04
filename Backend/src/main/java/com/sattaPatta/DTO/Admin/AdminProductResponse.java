@@ -15,6 +15,9 @@ public class AdminProductResponse {
     private Long id;
     private String title;
     private String category;
+    private String gender;
+    private String primaryImage;
+    private String secondaryImage;
     private String seller;
     private String listingType;
     private Integer price;

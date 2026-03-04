@@ -2,6 +2,7 @@ package com.sattaPatta.service.admin;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.ProductAction;
@@ -45,6 +46,7 @@ public class AdminProductService {
                 .user(owner)
                 .title(request.getName())
                 .category(request.getCategory())
+                .gender(request.getGender() != null ? request.getGender() : ItemGender.UNISEX)
                 .description(request.getDescription())
                 .price(normalizedPrice)
                 .itemAge(request.getItemAge())
@@ -81,6 +83,9 @@ public class AdminProductService {
                 .id(item.getId())
                 .title(item.getTitle())
                 .category(item.getCategory())
+                .gender(item.getGender() != null ? item.getGender().name() : null)
+                .primaryImage(item.getPrimaryImage())
+                .secondaryImage(item.getSecondaryImage())
                 .seller(item.getUser() != null ? item.getUser().getUsername() : "Unknown")
                 .listingType(resolveListingType(item))
                 .price(item.getPrice())

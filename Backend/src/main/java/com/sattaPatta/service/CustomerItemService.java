@@ -11,6 +11,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -18,24 +27,40 @@ public class CustomerItemService {
 
     private final ItemRepository itemRepository;
     private final UserRepository userRepository;
+    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
 
     public Item createItem(AddItemRequest request) {
         User user = resolveCurrentUser();
+
+        String primaryImage = storeImage(request.getPrimaryImageFile(), true);
+        String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
+
+        Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
+
+        String resolvedCategory = resolveCategory(request.getCategory(), request.getCustomCategory());
 
         Item item = Item.builder()
                 .user(user)
                 .title(request.getTitle())
                 .description(request.getDescription())
-                .price(request.getPrice())
-                .category(request.getCategory())
+                .price(normalizedPrice)
+                .category(resolvedCategory)
+                .gender(request.getGender())
                 .itemAge(request.getItemAge())
                 .itemType(request.getItemType())
                 .status(ItemStatus.PENDING_VERIFICATION)
                 .isStore(ItemType.SELL.equals(request.getItemType()))
                 .isDeleted(false)
+                .primaryImage(primaryImage)
+                .secondaryImage(secondaryImage)
                 .build();
 
         return itemRepository.save(item);
+    }
+
+    public List<Item> getMyItems() {
+        User user = resolveCurrentUser();
+        return itemRepository.findByUserOrderByCreatedAtDesc(user);
     }
 
     private User resolveCurrentUser() {
@@ -46,5 +71,46 @@ public class CustomerItemService {
 
         return userRepository.findByPhone(authentication.getName())
                 .orElseThrow(() -> new IllegalStateException("Your account could not be found"));
+    }
+
+    private String storeImage(MultipartFile file, boolean required) {
+        if (file == null || file.isEmpty()) {
+            if (required) {
+                throw new IllegalStateException("Primary image is required");
+            }
+            return null;
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !contentType.toLowerCase(Locale.ENGLISH).startsWith("image/")) {
+            throw new IllegalArgumentException("Only image uploads are allowed");
+        }
+
+        String originalName = file.getOriginalFilename();
+        String extension = "";
+        if (originalName != null && originalName.contains(".")) {
+            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
+        }
+
+        String filename = UUID.randomUUID() + extension;
+        try {
+            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
+            Files.createDirectories(uploadPath);
+            Path target = uploadPath.resolve(filename);
+            file.transferTo(target.toFile());
+            return filename;
+        } catch (IOException ex) {
+            throw new IllegalStateException("Unable to store image. Please try again.");
+        }
+    }
+
+    private String resolveCategory(String category, String customCategory) {
+        if (category == null || category.isBlank()) {
+            return null;
+        }
+        if ("OTHER".equalsIgnoreCase(category)) {
+            return customCategory != null ? customCategory.trim() : null;
+        }
+        return category.trim();
     }
 }

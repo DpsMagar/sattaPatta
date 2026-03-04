@@ -42,6 +42,13 @@
 							<li th:classappend="${activePage == 'contact'} ? ' active-menu'">
 								<a href="/contact" th:href="@{/contact}">Contact</a>
 							</li>
+
+							<li th:if="${isLoggedIn}" th:classappend="${activePage == 'list'} ? ' active-menu'">
+								<a href="/items/new" th:href="@{/items/new}">List Item</a>
+							</li>
+							<li th:if="${isLoggedIn}" th:classappend="${activePage == 'my-items'} ? ' active-menu'">
+								<a href="/items/mine" th:href="@{/items/mine}">My Listings</a>
+							</li>
 						</ul>
 					</div>	
 
@@ -185,6 +192,13 @@
 
 				<li th:classappend="${activePage == 'contact'} ? ' active-menu'">
 					<a href="/contact" th:href="@{/contact}">Contact</a>
+				</li>
+
+				<li th:if="${isLoggedIn}" th:classappend="${activePage == 'list'} ? ' active-menu'">
+					<a href="/items/new" th:href="@{/items/new}">List Item</a>
+				</li>
+				<li th:if="${isLoggedIn}" th:classappend="${activePage == 'my-items'} ? ' active-menu'">
+					<a href="/items/mine" th:href="@{/items/mine}">My Listings</a>
 				</li>
 			</ul>
 		</div>

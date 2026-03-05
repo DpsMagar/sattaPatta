@@ -81,3 +81,18 @@ export type AdminUser = {
 export type ProductAction = "APPROVE" | "REJECT";
 export type OrderAction = "COMPLETE" | "REFUND";
 export type UserStatusAction = "ACTIVATE" | "SUSPEND" | "BAN";
+
+export type AdminSettings = {
+    platformName: string;
+    supportEmail: string;
+    maintenanceMode: boolean;
+    tokenPrice: number;
+    tokensPerListing: number;
+    boostCost: number;
+    enableEsewa: boolean;
+    enableKhalti: boolean;
+    enableBankTransfer: boolean;
+    defaultTimezone: string;
+    logRetentionDays: number;
+    emailErrorAlerts: boolean;
+};

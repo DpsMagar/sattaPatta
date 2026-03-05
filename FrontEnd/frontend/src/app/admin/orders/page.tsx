@@ -26,6 +26,7 @@ export default function OrdersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
+    const [viewTarget, setViewTarget] = useState<AdminOrder | null>(null);
 
     const loadOrders = useCallback(async () => {
         setLoading(true);
@@ -63,6 +64,83 @@ export default function OrdersPage() {
 
     return (
         <>
+            {viewTarget && (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="modal-header">
+                            <div>
+                                <p className="eyebrow">Order details</p>
+                                <h2>Order #{viewTarget.id}</h2>
+                            </div>
+                            <button className="close-btn" onClick={() => setViewTarget(null)}>
+                                ×
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <div className="detail-grid">
+                                <div>
+                                    <label>Buyer</label>
+                                    <p>{viewTarget.buyer}</p>
+                                </div>
+                                <div>
+                                    <label>Seller</label>
+                                    <p>{viewTarget.seller}</p>
+                                </div>
+                                <div>
+                                    <label>Type</label>
+                                    <p>{viewTarget.listingType}</p>
+                                </div>
+                                <div>
+                                    <label>Amount</label>
+                                    <p>{formatMoney(viewTarget.totalAmount)}</p>
+                                </div>
+                                <div>
+                                    <label>Payment Method</label>
+                                    <p>{viewTarget.paymentMethod}</p>
+                                </div>
+                                <div>
+                                    <label>Payment Status</label>
+                                    <p>{viewTarget.paymentStatus}</p>
+                                </div>
+                                <div>
+                                    <label>Order Status</label>
+                                    <p>{viewTarget.orderStatus}</p>
+                                </div>
+                                <div>
+                                    <label>Ordered At</label>
+                                    <p>{new Date(viewTarget.orderedAt).toLocaleString("en-IN")}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            {viewTarget.orderStatus !== "SOLD" && (
+                                <button
+                                    className="btn btn-primary"
+                                    type="button"
+                                    disabled={actionTarget === viewTarget.id}
+                                    onClick={() => void triggerAction(viewTarget.id, "COMPLETE")}
+                                >
+                                    {actionTarget === viewTarget.id ? "Completing..." : "Complete"}
+                                </button>
+                            )}
+                            {["SUCCESS", "PAID"].includes(viewTarget.paymentStatus) && (
+                                <button
+                                    className="btn btn-danger"
+                                    type="button"
+                                    disabled={actionTarget === viewTarget.id}
+                                    onClick={() => void triggerAction(viewTarget.id, "REFUND")}
+                                >
+                                    {actionTarget === viewTarget.id ? "Refunding..." : "Refund"}
+                                </button>
+                            )}
+                            <button className="btn btn-cancel" type="button" onClick={() => setViewTarget(null)}>
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="panel-head">
                 <div>
                     <h1>Orders</h1>
@@ -174,7 +252,7 @@ export default function OrdersPage() {
                                 <td>
                                     {row ? (
                                         <div className="table-actions">
-                                            <button className="link-action" type="button" onClick={() => alert(`Viewing order ${row.id}`)}>
+                                            <button className="link-action" type="button" onClick={() => setViewTarget(row)}>
                                                 View
                                             </button>
                                             {canComplete && (
@@ -208,6 +286,81 @@ export default function OrdersPage() {
                     </tbody>
                 </table>
             </section>
+
+            <style>{`
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.45);
+          backdrop-filter: blur(6px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+        }
+        .modal {
+          background: #fff;
+          width: min(560px, 94vw);
+          border-radius: 20px;
+          padding: 24px;
+          border: 1px solid #e5e7eb;
+          box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
+        }
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        .modal-body label {
+          display: block;
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #64748b;
+        }
+        .modal-body p {
+          margin: 4px 0 14px;
+          font-size: 15px;
+          color: #0f172a;
+        }
+        .detail-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+          gap: 10px 18px;
+        }
+        .modal-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
+          margin-top: 10px;
+        }
+        .btn {
+          padding: 10px 16px;
+          font-size: 14px;
+          border-radius: 10px;
+          cursor: pointer;
+          border: none;
+        }
+        .btn-primary {
+          background: #111827;
+          color: #fff;
+        }
+        .btn-danger {
+          background: #ef4444;
+          color: #fff;
+        }
+        .btn-cancel {
+          background: #f3f4f6;
+          color: #111827;
+        }
+        .close-btn {
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+        }
+      `}</style>
         </>
     );
 }

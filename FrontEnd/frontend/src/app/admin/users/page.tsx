@@ -22,6 +22,7 @@ export default function UsersPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
+    const [viewTarget, setViewTarget] = useState<AdminUser | null>(null);
 
     const loadUsers = useCallback(async () => {
         setLoading(true);
@@ -59,6 +60,84 @@ export default function UsersPage() {
 
     return (
         <>
+            {viewTarget && (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="modal-header">
+                            <div>
+                                <p className="eyebrow">User details</p>
+                                <h2>User #{viewTarget.id}</h2>
+                            </div>
+                            <button className="close-btn" onClick={() => setViewTarget(null)}>
+                                ×
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <div className="detail-grid">
+                                <div>
+                                    <label>Name</label>
+                                    <p>{viewTarget.name}</p>
+                                </div>
+                                <div>
+                                    <label>Email</label>
+                                    <p>{viewTarget.email}</p>
+                                </div>
+                                <div>
+                                    <label>Role</label>
+                                    <p>{viewTarget.role}</p>
+                                </div>
+                                <div>
+                                    <label>Status</label>
+                                    <p>{viewTarget.status}</p>
+                                </div>
+                                <div>
+                                    <label>Tokens</label>
+                                    <p>{viewTarget.tokens}</p>
+                                </div>
+                                <div>
+                                    <label>Registered</label>
+                                    <p>{new Date(viewTarget.registeredAt).toLocaleString("en-IN")}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            {viewTarget.status === "ACTIVE" ? (
+                                <>
+                                    <button
+                                        className="btn btn-warn"
+                                        type="button"
+                                        disabled={actionTarget === viewTarget.id}
+                                        onClick={() => void handleAction(viewTarget.id, "SUSPEND")}
+                                    >
+                                        {actionTarget === viewTarget.id ? "Suspending..." : "Suspend"}
+                                    </button>
+                                    <button
+                                        className="btn btn-danger"
+                                        type="button"
+                                        disabled={actionTarget === viewTarget.id}
+                                        onClick={() => void handleAction(viewTarget.id, "BAN")}
+                                    >
+                                        {actionTarget === viewTarget.id ? "Banning..." : "Ban"}
+                                    </button>
+                                </>
+                            ) : (
+                                <button
+                                    className="btn btn-primary"
+                                    type="button"
+                                    disabled={actionTarget === viewTarget.id}
+                                    onClick={() => void handleAction(viewTarget.id, "ACTIVATE")}
+                                >
+                                    {actionTarget === viewTarget.id ? "Activating..." : "Activate"}
+                                </button>
+                            )}
+                            <button className="btn btn-cancel" type="button" onClick={() => setViewTarget(null)}>
+                                Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
             <div className="panel-head">
                 <div>
                     <h1>Users</h1>
@@ -158,7 +237,7 @@ export default function UsersPage() {
                             <td>
                                 {row ? (
                                     <div className="table-actions">
-                                        <button className="link-action" type="button" onClick={() => alert(`Viewing ${row.name}`)}>
+                                        <button className="link-action" type="button" onClick={() => setViewTarget(row)}>
                                             View
                                         </button>
                                         {row.status === "ACTIVE" && (
@@ -201,6 +280,85 @@ export default function UsersPage() {
                     </tbody>
                 </table>
             </section>
+
+            <style>{`
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          background: rgba(15, 23, 42, 0.45);
+          backdrop-filter: blur(6px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          z-index: 1000;
+        }
+        .modal {
+          background: #fff;
+          width: min(520px, 94vw);
+          border-radius: 20px;
+          padding: 24px;
+          border: 1px solid #e5e7eb;
+          box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
+        }
+        .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        .modal-body label {
+          display: block;
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #64748b;
+        }
+        .modal-body p {
+          margin: 4px 0 14px;
+          font-size: 15px;
+          color: #0f172a;
+        }
+        .detail-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          gap: 10px 18px;
+        }
+        .modal-footer {
+          display: flex;
+          justify-content: flex-end;
+          gap: 10px;
+          margin-top: 10px;
+        }
+        .btn {
+          padding: 10px 16px;
+          font-size: 14px;
+          border-radius: 10px;
+          cursor: pointer;
+          border: none;
+        }
+        .btn-primary {
+          background: #111827;
+          color: #fff;
+        }
+        .btn-warn {
+          background: #f59e0b;
+          color: #111827;
+        }
+        .btn-danger {
+          background: #ef4444;
+          color: #fff;
+        }
+        .btn-cancel {
+          background: #f3f4f6;
+          color: #111827;
+        }
+        .close-btn {
+          background: none;
+          border: none;
+          font-size: 24px;
+          cursor: pointer;
+        }
+      `}</style>
         </>
     );
 }

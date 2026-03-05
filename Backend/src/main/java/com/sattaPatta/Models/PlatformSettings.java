@@ -1,0 +1,40 @@
+package com.sattaPatta.Models;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "platform_settings")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class PlatformSettings {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String platformName;
+    private String supportEmail;
+    private boolean maintenanceMode;
+
+    private int tokenPrice;
+    private int tokensPerListing;
+    private int boostCost;
+
+    private boolean enableEsewa;
+    private boolean enableKhalti;
+    private boolean enableBankTransfer;
+
+    private String defaultTimezone;
+    private int logRetentionDays;
+    private boolean emailErrorAlerts;
+}

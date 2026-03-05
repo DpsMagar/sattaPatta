@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/src/lib/api";
 import type { AdminOrder, OrderAction } from "@/src/lib/types";
 
@@ -21,12 +21,43 @@ const orderBadgeClass = (status: string) => {
     return "gray";
 };
 
+const toLocalDate = (value: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+};
+
+const includesIgnoreCase = (value: string, query: string) =>
+    value.toLowerCase().includes(query.trim().toLowerCase());
+
+type OrderFilters = {
+    paymentStatus: string;
+    orderStatus: string;
+    paymentMethod: string;
+    buyer: string;
+    orderDate: string;
+};
+
+const initialFilters: OrderFilters = {
+    paymentStatus: "",
+    orderStatus: "",
+    paymentMethod: "",
+    buyer: "",
+    orderDate: "",
+};
+
+const FILTER_DEBOUNCE_MS = 300;
+
 export default function OrdersPage() {
     const [rows, setRows] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
     const [viewTarget, setViewTarget] = useState<AdminOrder | null>(null);
+    const [draftFilters, setDraftFilters] = useState<OrderFilters>(initialFilters);
+    const [appliedFilters, setAppliedFilters] = useState<OrderFilters>(initialFilters);
 
     const loadOrders = useCallback(async () => {
         setLoading(true);
@@ -46,6 +77,13 @@ export default function OrdersPage() {
         void loadOrders();
     }, [loadOrders]);
 
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setAppliedFilters(draftFilters);
+        }, FILTER_DEBOUNCE_MS);
+        return () => clearTimeout(timeout);
+    }, [draftFilters]);
+
     const triggerAction = useCallback(async (id: number, action: OrderAction) => {
         setActionTarget(id);
         setError(null);
@@ -61,6 +99,16 @@ export default function OrdersPage() {
             setActionTarget(null);
         }
     }, [loadOrders]);
+
+    const filteredRows = useMemo(() => {
+        return rows.filter((row) => {
+            if (appliedFilters.paymentStatus && row.paymentStatus !== appliedFilters.paymentStatus) return false;
+            if (appliedFilters.orderStatus && row.orderStatus !== appliedFilters.orderStatus) return false;
+            if (appliedFilters.paymentMethod && !includesIgnoreCase(row.paymentMethod, appliedFilters.paymentMethod)) return false;
+            if (appliedFilters.buyer && !includesIgnoreCase(row.buyer, appliedFilters.buyer)) return false;
+            return !appliedFilters.orderDate || toLocalDate(row.orderedAt) === appliedFilters.orderDate;
+        });
+    }, [rows, appliedFilters]);
 
     return (
         <>
@@ -157,7 +205,10 @@ export default function OrdersPage() {
                 <div className="filter-grid">
                     <div className="filter-cell">
                         <label>Payment Status</label>
-                        <select defaultValue="">
+                        <select
+                            value={draftFilters.paymentStatus}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, paymentStatus: e.target.value }))}
+                        >
                             <option value="">All payments</option>
                             <option value="PAID">Paid</option>
                             <option value="PENDING">Pending</option>
@@ -166,7 +217,10 @@ export default function OrdersPage() {
                     </div>
                     <div className="filter-cell">
                         <label>Order Status</label>
-                        <select defaultValue="">
+                        <select
+                            value={draftFilters.orderStatus}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, orderStatus: e.target.value }))}
+                        >
                             <option value="">All orders</option>
                             <option value="SOLD">Sold</option>
                             <option value="VERIFIED">Verified</option>
@@ -175,19 +229,41 @@ export default function OrdersPage() {
                     </div>
                     <div className="filter-cell">
                         <label>Payment Method</label>
-                        <input type="text" placeholder="ESEWA, KHALTI" />
+                        <input
+                            type="text"
+                            placeholder="ESEWA, KHALTI"
+                            value={draftFilters.paymentMethod}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, paymentMethod: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
                         <label>Buyer</label>
-                        <input type="text" placeholder="Buyer name" />
+                        <input
+                            type="text"
+                            placeholder="Buyer name"
+                            value={draftFilters.buyer}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, buyer: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
                         <label>Order Date</label>
-                        <input type="date" />
+                        <input
+                            type="date"
+                            value={draftFilters.orderDate}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, orderDate: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
-                        <label>Run</label>
-                        <button type="button">Search</button>
+                        <label>Clear</label>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setDraftFilters(initialFilters);
+                                setAppliedFilters(initialFilters);
+                            }}
+                        >
+                            Clear
+                        </button>
                     </div>
                 </div>
             </section>
@@ -209,7 +285,7 @@ export default function OrdersPage() {
                     </tr>
                     </thead>
                     <tbody>
-                    {(loading ? new Array(10).fill(null) : rows).map((row, idx) => {
+                    {(loading ? new Array(10).fill(null) : filteredRows).map((row, idx) => {
                         const canComplete = row ? row.orderStatus !== "SOLD" : false;
                         const canRefund = row ? ["SUCCESS", "PAID"].includes(row.paymentStatus) : false;
                         return (

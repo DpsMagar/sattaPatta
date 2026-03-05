@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiFetch } from "@/src/lib/api";
 import type { AdminUser, UserStatusAction } from "@/src/lib/types";
 
@@ -17,12 +17,43 @@ const roleBadgeClass = (role: string) => {
     return "gray";
 };
 
+const toLocalDate = (value: string) => {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+};
+
+const includesIgnoreCase = (value: string, query: string) =>
+    value.toLowerCase().includes(query.trim().toLowerCase());
+
+type UserFilters = {
+    role: string;
+    status: string;
+    name: string;
+    email: string;
+    registeredDate: string;
+};
+
+const initialFilters: UserFilters = {
+    role: "",
+    status: "",
+    name: "",
+    email: "",
+    registeredDate: "",
+};
+
+const FILTER_DEBOUNCE_MS = 300;
+
 export default function UsersPage() {
     const [rows, setRows] = useState<AdminUser[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
     const [viewTarget, setViewTarget] = useState<AdminUser | null>(null);
+    const [draftFilters, setDraftFilters] = useState<UserFilters>(initialFilters);
+    const [appliedFilters, setAppliedFilters] = useState<UserFilters>(initialFilters);
 
     const loadUsers = useCallback(async () => {
         setLoading(true);
@@ -42,6 +73,13 @@ export default function UsersPage() {
         void loadUsers();
     }, [loadUsers]);
 
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            setAppliedFilters(draftFilters);
+        }, FILTER_DEBOUNCE_MS);
+        return () => clearTimeout(timeout);
+    }, [draftFilters]);
+
     const handleAction = useCallback(async (id: number, action: UserStatusAction) => {
         setActionTarget(id);
         setError(null);
@@ -57,6 +95,16 @@ export default function UsersPage() {
             setActionTarget(null);
         }
     }, [loadUsers]);
+
+    const filteredRows = useMemo(() => {
+        return rows.filter((row) => {
+            if (appliedFilters.role && row.role !== appliedFilters.role) return false;
+            if (appliedFilters.status && row.status !== appliedFilters.status) return false;
+            if (appliedFilters.name && !includesIgnoreCase(row.name, appliedFilters.name)) return false;
+            if (appliedFilters.email && !includesIgnoreCase(row.email, appliedFilters.email)) return false;
+            return !appliedFilters.registeredDate || toLocalDate(row.registeredAt) === appliedFilters.registeredDate;
+        });
+    }, [rows, appliedFilters]);
 
     return (
         <>
@@ -154,7 +202,10 @@ export default function UsersPage() {
                 <div className="filter-grid">
                     <div className="filter-cell">
                         <label>Role</label>
-                        <select defaultValue="">
+                        <select
+                            value={draftFilters.role}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, role: e.target.value }))}
+                        >
                             <option value="">All roles</option>
                             <option value="USER">User</option>
                             <option value="SELLER">Seller</option>
@@ -164,7 +215,10 @@ export default function UsersPage() {
                     </div>
                     <div className="filter-cell">
                         <label>Status</label>
-                        <select defaultValue="">
+                        <select
+                            value={draftFilters.status}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, status: e.target.value }))}
+                        >
                             <option value="">All status</option>
                             <option value="ACTIVE">Active</option>
                             <option value="SUSPENDED">Suspended</option>
@@ -173,19 +227,41 @@ export default function UsersPage() {
                     </div>
                     <div className="filter-cell">
                         <label>Name</label>
-                        <input type="text" placeholder="Search user" />
+                        <input
+                            type="text"
+                            placeholder="Search user"
+                            value={draftFilters.name}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, name: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
                         <label>Email</label>
-                        <input type="text" placeholder="Search email" />
+                        <input
+                            type="text"
+                            placeholder="Search email"
+                            value={draftFilters.email}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, email: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
                         <label>Registered Date</label>
-                        <input type="date" />
+                        <input
+                            type="date"
+                            value={draftFilters.registeredDate}
+                            onChange={(e) => setDraftFilters((prev) => ({ ...prev, registeredDate: e.target.value }))}
+                        />
                     </div>
                     <div className="filter-cell">
-                        <label>Run</label>
-                        <button type="button">Search</button>
+                        <label>Clear</label>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setDraftFilters(initialFilters);
+                                setAppliedFilters(initialFilters);
+                            }}
+                        >
+                            Clear
+                        </button>
                     </div>
                 </div>
             </section>
@@ -205,7 +281,7 @@ export default function UsersPage() {
                     </tr>
                     </thead>
                     <tbody>
-                    {(loading ? new Array(10).fill(null) : rows).map((row, idx) => (
+                    {(loading ? new Array(10).fill(null) : filteredRows).map((row, idx) => (
                         <tr key={row?.id ?? `loading-${idx}`}>
                             <td>{row?.id ?? "..."}</td>
                             <td>{row?.name ?? "..."}</td>

@@ -1,7 +1,7 @@
 package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
-import com.sattaPatta.service.admin.AdminSettingsService;
+import com.sattaPatta.Services.admin.AdminSettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

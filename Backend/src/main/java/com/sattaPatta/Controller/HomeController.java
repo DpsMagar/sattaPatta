@@ -7,7 +7,7 @@ import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
-import com.sattaPatta.service.CustomerItemService;
+import com.sattaPatta.Services.CustomerItemService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;

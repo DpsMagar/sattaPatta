@@ -2,7 +2,7 @@ package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.AdminSettingsRequest;
 import com.sattaPatta.DTO.Admin.AdminSettingsResponse;
-import com.sattaPatta.service.admin.AdminSettingsService;
+import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

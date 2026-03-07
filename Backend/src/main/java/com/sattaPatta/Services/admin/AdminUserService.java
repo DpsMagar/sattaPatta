@@ -1,4 +1,4 @@
-package com.sattaPatta.service.admin;
+package com.sattaPatta.Services.admin;
 
 import com.sattaPatta.DTO.Admin.AdminUserResponse;
 import com.sattaPatta.Enums.AccountStatus;

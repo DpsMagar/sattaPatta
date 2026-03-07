@@ -1,4 +1,4 @@
-package com.sattaPatta.service;
+package com.sattaPatta.Services;
 
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemStatus;

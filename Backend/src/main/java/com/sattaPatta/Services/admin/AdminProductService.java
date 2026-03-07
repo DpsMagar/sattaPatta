@@ -1,4 +1,4 @@
-package com.sattaPatta.service.admin;
+package com.sattaPatta.Services.admin;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;

@@ -35,4 +35,16 @@ public class AdminSettingsRequest {
     private int logRetentionDays;
 
     private boolean emailErrorAlerts;
+
+    @NotBlank
+    private String landingHeadingOne;
+
+    @NotBlank
+    private String landingSubHeadingOne;
+
+    @NotBlank
+    private String landingHeadingTwo;
+
+    @NotBlank
+    private String landingSubHeadingTwo;
 }

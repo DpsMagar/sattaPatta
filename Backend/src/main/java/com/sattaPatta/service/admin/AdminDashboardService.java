@@ -36,7 +36,7 @@ public class AdminDashboardService {
     private final ItemRepository itemRepository;
     private final TransactionRepository transactionRepository;
 
-    @Transactional(readOnly = true)
+    @Transactional
     public DashboardOverviewResponse getOverview() {
         DashboardOverviewResponse.DashboardSummary summary = buildSummary();
         List<DashboardOverviewResponse.TrendPoint> trend = buildRevenueTrend();

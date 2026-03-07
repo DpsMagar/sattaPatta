@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch } from "@/src/lib/api";
+import { apiFetch, apiJson } from "@/src/lib/api";
 import type { AdminUser, UserStatusAction } from "@/src/lib/types";
 
 const statusBadgeClass = (status: string) => {
@@ -59,8 +59,7 @@ export default function UsersPage() {
         setLoading(true);
         setError(null);
         try {
-            const res = await apiFetch("/admin/users");
-            const payload: AdminUser[] = await res.json();
+            const payload = await apiJson<AdminUser[]>("/admin/users");
             setRows(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to load users");

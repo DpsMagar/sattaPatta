@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AddProductModal from "@/src/components/admin/addProductModal";
-import { apiFetch } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
 import type { AdminOrder, DashboardOverview } from "@/src/lib/types";
 
 const statusClassMap: Record<string, string> = {
@@ -61,13 +61,9 @@ export default function AdminDashboardPage() {
         setIsLoading(true);
         setError(null);
         try {
-            const [overviewRes, ordersRes] = await Promise.all([
-                apiFetch("/admin/dashboard/overview"),
-                apiFetch("/admin/orders"),
-            ]);
             const [overviewPayload, orderPayload] = await Promise.all([
-                overviewRes.json() as Promise<DashboardOverview>,
-                ordersRes.json() as Promise<AdminOrder[]>,
+                apiJson<DashboardOverview>("/admin/dashboard/overview"),
+                apiJson<AdminOrder[]>("/admin/orders"),
             ]);
             setDashboard(overviewPayload);
             setOrders(orderPayload);

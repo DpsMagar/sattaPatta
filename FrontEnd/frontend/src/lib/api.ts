@@ -1,4 +1,4 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081/api";
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api";
 
 const readCookie = (name: string) => {
     if (typeof document === "undefined") return null;
@@ -59,8 +59,9 @@ export async function apiFetch(
 ) {
     const token = getAccessToken();
     const headers = new Headers(options.headers as HeadersInit);
+    const isFormDataPayload = options.body instanceof FormData;
 
-    if (!headers.has("Content-Type")) {
+    if (!headers.has("Content-Type") && !isFormDataPayload) {
         headers.set("Content-Type", "application/json");
     }
 
@@ -77,6 +78,11 @@ export async function apiFetch(
         }
     );
 
+    if (res.redirected && res.url.toLowerCase().includes("/login")) {
+        clearAuthAndRedirect();
+        throw new Error("Unauthorized");
+    }
+
     if (res.status === 401 || res.status === 403) {
         clearAuthAndRedirect();
         throw new Error("Unauthorized");
@@ -87,5 +93,34 @@ export async function apiFetch(
         throw new Error(message || "Request failed");
     }
 
+    const contentType = res.headers.get("content-type")?.toLowerCase() ?? "";
+    if (contentType.includes("text/html")) {
+        throw new Error(
+            `API returned HTML instead of JSON. Check NEXT_PUBLIC_API_URL. Current API base: ${API_BASE}`
+        );
+    }
+
     return res;
+}
+
+export async function apiJson<T>(url: string, options: RequestInit = {}): Promise<T> {
+    const res = await apiFetch(url, options);
+    const raw = await res.text();
+    const trimmed = raw.trim();
+
+    if (!trimmed) {
+        throw new Error(`Empty response received from ${url}`);
+    }
+
+    if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html") || trimmed.startsWith("<")) {
+        throw new Error(
+            `Expected JSON from API but received HTML. Check NEXT_PUBLIC_API_URL and backend route for ${url}.`
+        );
+    }
+
+    try {
+        return JSON.parse(trimmed) as T;
+    } catch {
+        throw new Error(`Invalid JSON received from API route ${url}.`);
+    }
 }

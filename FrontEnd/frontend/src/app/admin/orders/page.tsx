@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch } from "@/src/lib/api";
+import { apiFetch, apiJson } from "@/src/lib/api";
 import type { AdminOrder, OrderAction } from "@/src/lib/types";
 
 const formatMoney = (value?: number) =>
@@ -63,8 +63,7 @@ export default function OrdersPage() {
         setLoading(true);
         setError(null);
         try {
-            const res = await apiFetch("/admin/orders");
-            const payload: AdminOrder[] = await res.json();
+            const payload = await apiJson<AdminOrder[]>("/admin/orders");
             setRows(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to load orders");

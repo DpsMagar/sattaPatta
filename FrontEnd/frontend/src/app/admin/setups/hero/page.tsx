@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { API_BASE, apiJson } from "@/src/lib/api";
+import type { AdminSettings } from "@/src/lib/types";
+
+const defaultSettings: AdminSettings = {
+    platformName: "",
+    supportEmail: "",
+    maintenanceMode: false,
+    tokenPrice: 0,
+    tokensPerListing: 0,
+    boostCost: 0,
+    enableEsewa: false,
+    enableKhalti: false,
+    enableBankTransfer: false,
+    defaultTimezone: "Asia/Kathmandu",
+    logRetentionDays: 0,
+    emailErrorAlerts: false,
+    landingImageOne: null,
+    landingImageTwo: null,
+    landingHeadingOne: "",
+    landingSubHeadingOne: "",
+    landingHeadingTwo: "",
+    landingSubHeadingTwo: "",
+};
+
+const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
+
+const imageUrl = (filename?: string | null) => {
+    if (!filename) return "";
+    if (filename.startsWith("http://") || filename.startsWith("https://")) return filename;
+    return `${backendOrigin}/images/uploads/${filename}`;
+};
+
+export default function HeroSetupPage() {
+    const [settings, setSettings] = useState<AdminSettings>(defaultSettings);
+    const [landingImageOneFile, setLandingImageOneFile] = useState<File | null>(null);
+    const [landingImageTwoFile, setLandingImageTwoFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
+
+    useEffect(() => {
+        const load = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const payload = await apiJson<AdminSettings>("/admin/settings");
+                setSettings(payload);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Unable to load hero setup");
+            } finally {
+                setLoading(false);
+            }
+        };
+        void load();
+    }, []);
+
+    const updateField = (key: keyof AdminSettings, value: string | number | boolean | null) => {
+        setSettings((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleSave = async () => {
+        setSaving(true);
+        setError(null);
+        setSuccess(null);
+
+        try {
+            let updatedSettings = await apiJson<AdminSettings>("/admin/settings", {
+                method: "PUT",
+                body: JSON.stringify(settings),
+            });
+
+            const hasLandingImageUpload = Boolean(landingImageOneFile) || Boolean(landingImageTwoFile);
+            if (hasLandingImageUpload) {
+                const formData = new FormData();
+                if (landingImageOneFile) {
+                    formData.append("landingImageOne", landingImageOneFile);
+                }
+                if (landingImageTwoFile) {
+                    formData.append("landingImageTwo", landingImageTwoFile);
+                }
+
+                updatedSettings = await apiJson<AdminSettings>("/admin/settings/landing-images", {
+                    method: "PATCH",
+                    body: formData,
+                });
+                setLandingImageOneFile(null);
+                setLandingImageTwoFile(null);
+            }
+
+            setSettings(updatedSettings);
+            setSuccess("Hero setup saved successfully.");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Unable to save hero setup");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>Hero Setup</h1>
+                    <p className="panel-sub">Manage landing hero headings, subheadings, and two hero images.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn" onClick={handleSave} disabled={saving || loading}>
+                        {saving ? "Saving..." : "Save Hero Setup"}
+                    </button>
+                </div>
+            </div>
+
+            {error && <div className="notice-error">{error}</div>}
+            {success && <div className="notice-success">{success}</div>}
+
+            <section className="form-grid">
+                <article className="settings-card">
+                    <h2>Hero Text Content</h2>
+                    <div className="field-row">
+                        <label>Heading 1</label>
+                        <input
+                            value={settings.landingHeadingOne}
+                            onChange={(e) => updateField("landingHeadingOne", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>Sub Heading 1</label>
+                        <input
+                            value={settings.landingSubHeadingOne}
+                            onChange={(e) => updateField("landingSubHeadingOne", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>Heading 2</label>
+                        <input
+                            value={settings.landingHeadingTwo}
+                            onChange={(e) => updateField("landingHeadingTwo", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>Sub Heading 2</label>
+                        <input
+                            value={settings.landingSubHeadingTwo}
+                            onChange={(e) => updateField("landingSubHeadingTwo", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                </article>
+
+                <article className="settings-card">
+                    <h2>Hero Images</h2>
+                    <div className="field-row">
+                        <label>Landing Image 1</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setLandingImageOneFile(e.target.files?.[0] ?? null)}
+                            disabled={loading}
+                        />
+                        {settings.landingImageOne && (
+                            <img className="landing-preview" src={imageUrl(settings.landingImageOne)} alt="Landing 1 preview" />
+                        )}
+                    </div>
+                    <div className="field-row">
+                        <label>Landing Image 2</label>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => setLandingImageTwoFile(e.target.files?.[0] ?? null)}
+                            disabled={loading}
+                        />
+                        {settings.landingImageTwo && (
+                            <img className="landing-preview" src={imageUrl(settings.landingImageTwo)} alt="Landing 2 preview" />
+                        )}
+                    </div>
+                </article>
+            </section>
+        </>
+    );
+}

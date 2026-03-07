@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiFetch } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
 import type { AdminSettings } from "@/src/lib/types";
 
 const defaultSettings: AdminSettings = {
@@ -17,6 +17,12 @@ const defaultSettings: AdminSettings = {
     defaultTimezone: "Asia/Kathmandu",
     logRetentionDays: 0,
     emailErrorAlerts: false,
+    landingImageOne: null,
+    landingImageTwo: null,
+    landingHeadingOne: "",
+    landingSubHeadingOne: "",
+    landingHeadingTwo: "",
+    landingSubHeadingTwo: "",
 };
 
 export default function SettingsPage() {
@@ -31,8 +37,7 @@ export default function SettingsPage() {
             setLoading(true);
             setError(null);
             try {
-                const res = await apiFetch("/admin/settings");
-                const payload: AdminSettings = await res.json();
+                const payload = await apiJson<AdminSettings>("/admin/settings");
                 setSettings(payload);
             } catch (err) {
                 setError(err instanceof Error ? err.message : "Unable to load settings");
@@ -43,7 +48,7 @@ export default function SettingsPage() {
         void load();
     }, []);
 
-    const updateField = (key: keyof AdminSettings, value: string | number | boolean) => {
+    const updateField = (key: keyof AdminSettings, value: string | number | boolean | null) => {
         setSettings((prev) => ({ ...prev, [key]: value }));
     };
 
@@ -52,10 +57,11 @@ export default function SettingsPage() {
         setError(null);
         setSuccess(null);
         try {
-            await apiFetch("/admin/settings", {
+            const payload = await apiJson<AdminSettings>("/admin/settings", {
                 method: "PUT",
                 body: JSON.stringify(settings),
             });
+            setSettings(payload);
             setSuccess("Settings saved successfully.");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to save settings");

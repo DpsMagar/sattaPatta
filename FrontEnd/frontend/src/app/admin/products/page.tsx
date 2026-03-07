@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch, API_BASE } from "@/src/lib/api";
+import { apiFetch, apiJson, API_BASE } from "@/src/lib/api";
 import type { AdminProduct, ProductAction } from "@/src/lib/types";
 
 const humanize = (value: string) =>
@@ -60,8 +60,7 @@ export default function ProductsPage() {
         setLoading(true);
         setError(null);
         try {
-            const res = await apiFetch("/admin/products");
-            const payload: AdminProduct[] = await res.json();
+            const payload = await apiJson<AdminProduct[]>("/admin/products");
             setRows(payload);
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to load products");

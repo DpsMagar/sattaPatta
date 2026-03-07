@@ -4,7 +4,7 @@ const getAccessToken = () =>
     typeof window !== "undefined" ? localStorage.getItem("sp_admin_access") : null;
 
 export const baseQuery = fetchBaseQuery({
-    baseUrl: "http://localhost:8081/api",
+    baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080/api",
     credentials: "omit",
     prepareHeaders: (headers) => {
         const token = getAccessToken();

@@ -10,6 +10,8 @@ const labels: Record<string, string> = {
     orders: "Orders",
     users: "Users",
     settings: "Settings",
+    setups: "Setups",
+    hero: "Hero Setup",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

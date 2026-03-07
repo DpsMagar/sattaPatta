@@ -95,4 +95,10 @@ export type AdminSettings = {
     defaultTimezone: string;
     logRetentionDays: number;
     emailErrorAlerts: boolean;
+    landingImageOne?: string | null;
+    landingImageTwo?: string | null;
+    landingHeadingOne: string;
+    landingSubHeadingOne: string;
+    landingHeadingTwo: string;
+    landingSubHeadingTwo: string;
 };

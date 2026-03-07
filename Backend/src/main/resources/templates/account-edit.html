@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Edit Profile')">
+<body>
+<main>
+    <section class="bg0 p-t-75 p-b-120">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-10 col-lg-8 m-lr-auto">
+                    <div class="bor10 p-lr-40 p-t-40 p-b-40">
+                        <h2 class="mtext-109 cl2 p-b-20">Edit Profile</h2>
+
+                        <form th:action="@{/account/edit}" th:object="${profileForm}" method="post">
+                            <div class="bor8 m-b-20">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Name" th:field="*{username}">
+                            </div>
+                            <div class="p-b-15" th:if="${#fields.hasErrors('username')}">
+                                <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{username}">Username error</span>
+                            </div>
+
+                            <div class="bor8 m-b-20">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="email" placeholder="Email" th:field="*{email}">
+                            </div>
+                            <div class="p-b-15" th:if="${#fields.hasErrors('email')}">
+                                <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{email}">Email error</span>
+                            </div>
+
+                            <div class="bor8 m-b-20">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Phone" th:field="*{phone}">
+                            </div>
+                            <div class="p-b-20" th:if="${#fields.hasErrors('phone')}">
+                                <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{phone}">Phone error</span>
+                            </div>
+
+                            <div class="flex-w">
+                                <button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04 m-r-10 m-b-10">
+                                    Save Changes
+                                </button>
+                                <a href="/account" th:href="@{/account}"
+                                   class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

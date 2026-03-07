@@ -78,16 +78,6 @@ public class HomeController {
         return "shoping-cart";
     }
 
-    @GetMapping({"/home-02", "/home-02.html"})
-    public String home02() {
-        return "home-02";
-    }
-
-    @GetMapping({"/home-03", "/home-03.html"})
-    public String home03() {
-        return "home-03";
-    }
-
     @GetMapping("/products")
     public String products(Model model) {
         model.addAttribute("title", "All Products");
@@ -197,12 +187,6 @@ public class HomeController {
         }
         if (path.startsWith("/shoping-cart")) {
             return "cart";
-        }
-        if (path.startsWith("/home-02")) {
-            return "home-02";
-        }
-        if (path.startsWith("/home-03")) {
-            return "home-03";
         }
         if (path.startsWith("/items/new")) {
             return "list";

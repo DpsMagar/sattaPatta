@@ -20,11 +20,6 @@
 						<ul class="main-menu">
 							<li th:classappend="${activePage == 'home'} ? ' active-menu'">
 								<a href="/" th:href="@{/}">Home</a>
-<!--								<ul class="sub-menu">-->
-<!--									<li><a href="/" th:href="@{/}">Homepage 1</a></li>-->
-<!--									<li><a href="/home-02" th:href="@{/home-02}">Homepage 2</a></li>-->
-<!--									<li><a href="/home-03" th:href="@{/home-03}">Homepage 3</a></li>-->
-<!--								</ul>-->
 							</li>
 
 							<li th:classappend="${activePage == 'product'} ? ' active-menu'">
@@ -168,14 +163,6 @@
 			<ul class="main-menu-m">
 				<li th:classappend="${activePage == 'home'} ? ' active-menu'">
 					<a href="/" th:href="@{/}">Home</a>
-					<ul class="sub-menu-m">
-						<li><a href="/" th:href="@{/}">Homepage 1</a></li>
-						<li><a href="/home-02" th:href="@{/home-02}">Homepage 2</a></li>
-						<li><a href="/home-03" th:href="@{/home-03}">Homepage 3</a></li>
-					</ul>
-					<span class="arrow-main-menu-m">
-						<i class="fa fa-angle-right" aria-hidden="true"></i>
-					</span>
 				</li>
 
 				<li th:classappend="${activePage == 'product'} ? ' active-menu'">

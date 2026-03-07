@@ -88,7 +88,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**").permitAll()
+                        .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**", "/product", "/blog", "/about", "/ontact").permitAll()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

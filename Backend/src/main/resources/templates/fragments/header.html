@@ -70,11 +70,8 @@
 								<a href="/contact" th:href="@{/contact}">Contact</a>
 							</li>
 
-							<li th:if="${isLoggedIn}" th:classappend="${activePage == 'list'} ? ' active-menu'">
-								<a href="/items/new" th:href="@{/items/new}">List Item</a>
-							</li>
-							<li th:if="${isLoggedIn}" th:classappend="${activePage == 'my-items'} ? ' active-menu'">
-								<a href="/items/mine" th:href="@{/items/mine}">My Listings</a>
+							<li th:if="${isLoggedIn}" th:classappend="${activePage == 'listings'} ? ' active-menu'">
+								<a href="/items/manage" th:href="@{/items/manage}">Listings</a>
 							</li>
 						</ul>
 					</div>	
@@ -223,11 +220,8 @@
 					<a href="/contact" th:href="@{/contact}">Contact</a>
 				</li>
 
-				<li th:if="${isLoggedIn}" th:classappend="${activePage == 'list'} ? ' active-menu'">
-					<a href="/items/new" th:href="@{/items/new}">List Item</a>
-				</li>
-				<li th:if="${isLoggedIn}" th:classappend="${activePage == 'my-items'} ? ' active-menu'">
-					<a href="/items/mine" th:href="@{/items/mine}">My Listings</a>
+				<li th:if="${isLoggedIn}" th:classappend="${activePage == 'listings'} ? ' active-menu'">
+					<a href="/items/manage" th:href="@{/items/manage}">Listings</a>
 				</li>
 			</ul>
 		</div>

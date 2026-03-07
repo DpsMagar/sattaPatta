@@ -88,19 +88,24 @@ public class HomeController {
 
     @GetMapping("/items/new")
     public String newItemForm(Model model) {
+        return "redirect:/items/manage";
+    }
+
+    @GetMapping("/items/mine")
+    public String myItems(Model model) {
+        return "redirect:/items/manage";
+    }
+
+    @GetMapping("/items/manage")
+    public String manageItems(Model model) {
         if (!model.containsAttribute("itemForm")) {
             model.addAttribute("itemForm", new AddItemRequest());
         }
         model.addAttribute("itemCategories", com.sattaPatta.Enums.ItemCategory.values());
         model.addAttribute("itemGenders", ItemGender.values());
         model.addAttribute("itemTypes", ItemType.values());
-        return "add-item";
-    }
-
-    @GetMapping("/items/mine")
-    public String myItems(Model model) {
         model.addAttribute("items", customerItemService.getMyItems());
-        return "my-items";
+        return "items-manage";
     }
 
     @PostMapping("/items")
@@ -125,7 +130,7 @@ public class HomeController {
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.itemForm", bindingResult);
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
-            return "redirect:/items/new";
+            return "redirect:/items/manage";
         }
 
         try {
@@ -134,7 +139,7 @@ public class HomeController {
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
-            return "redirect:/items/new";
+            return "redirect:/items/manage";
         } catch (IllegalStateException ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
@@ -143,7 +148,7 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
         }
 
-        return "redirect:/items/new";
+        return "redirect:/items/manage";
     }
 
     @ModelAttribute("collections")
@@ -188,11 +193,8 @@ public class HomeController {
         if (path.startsWith("/shoping-cart")) {
             return "cart";
         }
-        if (path.startsWith("/items/new")) {
-            return "list";
-        }
-        if (path.startsWith("/items/mine")) {
-            return "my-items";
+        if (path.startsWith("/items/manage") || path.startsWith("/items/new") || path.startsWith("/items/mine")) {
+            return "listings";
         }
         return "";
     }

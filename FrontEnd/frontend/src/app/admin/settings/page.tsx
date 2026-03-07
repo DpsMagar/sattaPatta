@@ -17,12 +17,6 @@ const defaultSettings: AdminSettings = {
     defaultTimezone: "Asia/Kathmandu",
     logRetentionDays: 0,
     emailErrorAlerts: false,
-    landingImageOne: null,
-    landingImageTwo: null,
-    landingHeadingOne: "",
-    landingSubHeadingOne: "",
-    landingHeadingTwo: "",
-    landingSubHeadingTwo: "",
 };
 
 export default function SettingsPage() {
@@ -48,7 +42,7 @@ export default function SettingsPage() {
         void load();
     }, []);
 
-    const updateField = (key: keyof AdminSettings, value: string | number | boolean | null) => {
+    const updateField = (key: keyof AdminSettings, value: string | number | boolean) => {
         setSettings((prev) => ({ ...prev, [key]: value }));
     };
 

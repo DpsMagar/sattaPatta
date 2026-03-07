@@ -2,6 +2,7 @@ package com.sattaPatta.service.admin;
 
 import com.sattaPatta.DTO.Admin.AdminSettingsRequest;
 import com.sattaPatta.DTO.Admin.AdminSettingsResponse;
+import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.Models.PlatformSettings;
 import com.sattaPatta.Repositories.PlatformSettingsRepository;
 import lombok.RequiredArgsConstructor;
@@ -14,7 +15,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Locale;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -27,10 +27,16 @@ public class AdminSettingsService {
     private static final String DEFAULT_HEADING_TWO = "Sell With Confidence";
     private static final String DEFAULT_SUB_HEADING_TWO = "List your product in minutes and reach verified buyers.";
 
-    @Transactional(readOnly = true)
+    @Transactional
     public AdminSettingsResponse getSettings() {
         PlatformSettings settings = loadOrCreate();
         return toResponse(settings);
+    }
+
+    @Transactional(readOnly = true)
+    public HeroSetupResponse getHeroSetup() {
+        PlatformSettings settings = loadOrCreate();
+        return toHeroResponse(settings);
     }
 
     @Transactional
@@ -49,31 +55,52 @@ public class AdminSettingsService {
         settings.setDefaultTimezone(request.getDefaultTimezone());
         settings.setLogRetentionDays(request.getLogRetentionDays());
         settings.setEmailErrorAlerts(request.isEmailErrorAlerts());
-        settings.setLandingHeadingOne(request.getLandingHeadingOne());
-        settings.setLandingSubHeadingOne(request.getLandingSubHeadingOne());
-        settings.setLandingHeadingTwo(request.getLandingHeadingTwo());
-        settings.setLandingSubHeadingTwo(request.getLandingSubHeadingTwo());
-
         PlatformSettings saved = settingsRepository.save(settings);
         return toResponse(saved);
     }
 
     @Transactional
-    public AdminSettingsResponse updateLandingImages(MultipartFile imageOne, MultipartFile imageTwo) {
-        PlatformSettings settings = loadOrCreate();
+    public HeroSetupResponse updateHeroSetup(
+            String landingHeadingOne,
+            String landingSubHeadingOne,
+            String landingHeadingTwo,
+            String landingSubHeadingTwo,
+            MultipartFile imageOne,
+            MultipartFile imageTwo
+    ) {
+        if (landingHeadingOne == null || landingHeadingOne.isBlank()) {
+            throw new IllegalArgumentException("landingHeadingOne is required");
+        }
+        if (landingSubHeadingOne == null || landingSubHeadingOne.isBlank()) {
+            throw new IllegalArgumentException("landingSubHeadingOne is required");
+        }
+        if (landingHeadingTwo == null || landingHeadingTwo.isBlank()) {
+            throw new IllegalArgumentException("landingHeadingTwo is required");
+        }
+        if (landingSubHeadingTwo == null || landingSubHeadingTwo.isBlank()) {
+            throw new IllegalArgumentException("landingSubHeadingTwo is required");
+        }
 
-        String newImageOne = storeImage(imageOne);
-        String newImageTwo = storeImage(imageTwo);
+        PlatformSettings settings = loadOrCreate();
+        settings.setLandingHeadingOne(landingHeadingOne);
+        settings.setLandingSubHeadingOne(landingSubHeadingOne);
+        settings.setLandingHeadingTwo(landingHeadingTwo);
+        settings.setLandingSubHeadingTwo(landingSubHeadingTwo);
+
+        String newImageOne = storeImage(imageOne, "LandingImage1");
+        String newImageTwo = storeImage(imageTwo, "LandingImage2");
 
         if (newImageOne != null) {
+            deletePreviousIfDifferent(settings.getLandingImageOne(), newImageOne);
             settings.setLandingImageOne(newImageOne);
         }
         if (newImageTwo != null) {
+            deletePreviousIfDifferent(settings.getLandingImageTwo(), newImageTwo);
             settings.setLandingImageTwo(newImageTwo);
         }
 
         PlatformSettings saved = settingsRepository.save(settings);
-        return toResponse(saved);
+        return toHeroResponse(saved);
     }
 
     private PlatformSettings loadOrCreate() {
@@ -116,6 +143,11 @@ public class AdminSettingsService {
                 .defaultTimezone(settings.getDefaultTimezone())
                 .logRetentionDays(settings.getLogRetentionDays())
                 .emailErrorAlerts(settings.isEmailErrorAlerts())
+                .build();
+    }
+
+    private HeroSetupResponse toHeroResponse(PlatformSettings settings) {
+        return HeroSetupResponse.builder()
                 .landingImageOne(settings.getLandingImageOne())
                 .landingImageTwo(settings.getLandingImageTwo())
                 .landingHeadingOne(valueOrDefault(settings.getLandingHeadingOne(), DEFAULT_HEADING_ONE))
@@ -125,7 +157,7 @@ public class AdminSettingsService {
                 .build();
     }
 
-    private String storeImage(MultipartFile file) {
+    private String storeImage(MultipartFile file, String preferredBaseName) {
         if (file == null || file.isEmpty()) {
             return null;
         }
@@ -141,7 +173,7 @@ public class AdminSettingsService {
             extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
         }
 
-        String filename = UUID.randomUUID() + extension;
+        String filename = preferredBaseName + extension;
 
         try {
             Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
@@ -151,6 +183,18 @@ public class AdminSettingsService {
             return filename;
         } catch (IOException ex) {
             throw new IllegalStateException("Unable to store image. Please try again.");
+        }
+    }
+
+    private void deletePreviousIfDifferent(String previousFileName, String newFileName) {
+        if (previousFileName == null || previousFileName.isBlank() || previousFileName.equals(newFileName)) {
+            return;
+        }
+        try {
+            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
+            Files.deleteIfExists(uploadPath.resolve(previousFileName));
+        } catch (IOException ignored) {
+            // keep update flow non-blocking if cleanup fails
         }
     }
 

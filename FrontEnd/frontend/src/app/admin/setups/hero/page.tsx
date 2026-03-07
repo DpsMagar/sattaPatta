@@ -2,21 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { API_BASE, apiJson } from "@/src/lib/api";
-import type { AdminSettings } from "@/src/lib/types";
+import type { HeroSetup } from "@/src/lib/types";
 
-const defaultSettings: AdminSettings = {
-    platformName: "",
-    supportEmail: "",
-    maintenanceMode: false,
-    tokenPrice: 0,
-    tokensPerListing: 0,
-    boostCost: 0,
-    enableEsewa: false,
-    enableKhalti: false,
-    enableBankTransfer: false,
-    defaultTimezone: "Asia/Kathmandu",
-    logRetentionDays: 0,
-    emailErrorAlerts: false,
+const defaultHeroSetup: HeroSetup = {
     landingImageOne: null,
     landingImageTwo: null,
     landingHeadingOne: "",
@@ -34,7 +22,7 @@ const imageUrl = (filename?: string | null) => {
 };
 
 export default function HeroSetupPage() {
-    const [settings, setSettings] = useState<AdminSettings>(defaultSettings);
+    const [settings, setSettings] = useState<HeroSetup>(defaultHeroSetup);
     const [landingImageOneFile, setLandingImageOneFile] = useState<File | null>(null);
     const [landingImageTwoFile, setLandingImageTwoFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(true);
@@ -47,7 +35,7 @@ export default function HeroSetupPage() {
             setLoading(true);
             setError(null);
             try {
-                const payload = await apiJson<AdminSettings>("/admin/settings");
+                const payload = await apiJson<HeroSetup>("/admin/setups/hero");
                 setSettings(payload);
             } catch (err) {
                 setError(err instanceof Error ? err.message : "Unable to load hero setup");
@@ -58,7 +46,7 @@ export default function HeroSetupPage() {
         void load();
     }, []);
 
-    const updateField = (key: keyof AdminSettings, value: string | number | boolean | null) => {
+    const updateField = (key: keyof HeroSetup, value: string | null) => {
         setSettings((prev) => ({ ...prev, [key]: value }));
     };
 
@@ -68,28 +56,24 @@ export default function HeroSetupPage() {
         setSuccess(null);
 
         try {
-            let updatedSettings = await apiJson<AdminSettings>("/admin/settings", {
-                method: "PUT",
-                body: JSON.stringify(settings),
-            });
-
-            const hasLandingImageUpload = Boolean(landingImageOneFile) || Boolean(landingImageTwoFile);
-            if (hasLandingImageUpload) {
-                const formData = new FormData();
-                if (landingImageOneFile) {
-                    formData.append("landingImageOne", landingImageOneFile);
-                }
-                if (landingImageTwoFile) {
-                    formData.append("landingImageTwo", landingImageTwoFile);
-                }
-
-                updatedSettings = await apiJson<AdminSettings>("/admin/settings/landing-images", {
-                    method: "PATCH",
-                    body: formData,
-                });
-                setLandingImageOneFile(null);
-                setLandingImageTwoFile(null);
+            const formData = new FormData();
+            formData.append("landingHeadingOne", settings.landingHeadingOne);
+            formData.append("landingSubHeadingOne", settings.landingSubHeadingOne);
+            formData.append("landingHeadingTwo", settings.landingHeadingTwo);
+            formData.append("landingSubHeadingTwo", settings.landingSubHeadingTwo);
+            if (landingImageOneFile) {
+                formData.append("landingImageOne", landingImageOneFile);
             }
+            if (landingImageTwoFile) {
+                formData.append("landingImageTwo", landingImageTwoFile);
+            }
+
+            const updatedSettings = await apiJson<HeroSetup>("/admin/setups/hero", {
+                method: "PUT",
+                body: formData,
+            });
+            setLandingImageOneFile(null);
+            setLandingImageTwoFile(null);
 
             setSettings(updatedSettings);
             setSuccess("Hero setup saved successfully.");
@@ -164,8 +148,12 @@ export default function HeroSetupPage() {
                             onChange={(e) => setLandingImageOneFile(e.target.files?.[0] ?? null)}
                             disabled={loading}
                         />
+                        {landingImageOneFile && <span className="file-note">Selected: {landingImageOneFile.name}</span>}
                         {settings.landingImageOne && (
                             <img className="landing-preview" src={imageUrl(settings.landingImageOne)} alt="Landing 1 preview" />
+                        )}
+                        {!settings.landingImageOne && !landingImageOneFile && (
+                            <div className="landing-placeholder">No image selected. Recommended: 1600 x 700</div>
                         )}
                     </div>
                     <div className="field-row">
@@ -176,8 +164,12 @@ export default function HeroSetupPage() {
                             onChange={(e) => setLandingImageTwoFile(e.target.files?.[0] ?? null)}
                             disabled={loading}
                         />
+                        {landingImageTwoFile && <span className="file-note">Selected: {landingImageTwoFile.name}</span>}
                         {settings.landingImageTwo && (
                             <img className="landing-preview" src={imageUrl(settings.landingImageTwo)} alt="Landing 2 preview" />
+                        )}
+                        {!settings.landingImageTwo && !landingImageTwoFile && (
+                            <div className="landing-placeholder">No image selected. Recommended: 1600 x 700</div>
                         )}
                     </div>
                 </article>

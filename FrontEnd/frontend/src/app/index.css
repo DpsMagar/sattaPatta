@@ -494,6 +494,25 @@ a {
     border: 1px solid var(--line);
 }
 
+.landing-placeholder {
+    width: 100%;
+    min-height: 130px;
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--line-strong);
+    background: #f8fbff;
+    color: #607089;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 12px;
+}
+
+.file-note {
+    color: #5f6f87;
+    font-size: 12px;
+}
+
 .switch-row {
     display: flex;
     justify-content: space-between;

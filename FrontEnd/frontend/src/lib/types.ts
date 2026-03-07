@@ -95,6 +95,9 @@ export type AdminSettings = {
     defaultTimezone: string;
     logRetentionDays: number;
     emailErrorAlerts: boolean;
+};
+
+export type HeroSetup = {
     landingImageOne?: string | null;
     landingImageTwo?: string | null;
     landingHeadingOne: string;

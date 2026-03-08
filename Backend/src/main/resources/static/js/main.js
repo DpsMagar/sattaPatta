@@ -195,11 +195,31 @@
     /*==================================================================
     [ Cart ]*/
     $('.js-show-cart').on('click',function(){
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+        loadCartSummary();
         $('.js-panel-cart').addClass('show-header-cart');
     });
 
     $('.js-hide-cart').on('click',function(){
         $('.js-panel-cart').removeClass('show-header-cart');
+    });
+
+    /*==================================================================
+    [ Favorites ]*/
+    $('.js-show-favorites').on('click',function(){
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+        loadFavoriteSummary();
+        $('.js-panel-favorites').addClass('show-header-cart');
+    });
+
+    $('.js-hide-favorites').on('click',function(){
+        $('.js-panel-favorites').removeClass('show-header-cart');
     });
 
     /*==================================================================
@@ -270,12 +290,250 @@
     [ Show modal1 ]*/
     $('.js-show-modal1').on('click',function(e){
         e.preventDefault();
+        bindSelectedProductToModal($(this));
         $('.js-modal1').addClass('show-modal1');
     });
 
     $('.js-hide-modal1').on('click',function(){
         $('.js-modal1').removeClass('show-modal1');
     });
+
+    /*==================================================================
+    [ Customer collections ]*/
+    function isLoggedIn() {
+        return String(($('body').attr('data-logged-in') || '')).toLowerCase() === 'true';
+    }
+
+    function redirectToLogin() {
+        window.location.href = '/login';
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function notifySuccess(title, message) {
+        if (typeof swal === 'function') {
+            swal(title, message, 'success');
+            return;
+        }
+        window.alert(title + ' ' + message);
+    }
+
+    function notifyError(message) {
+        if (typeof swal === 'function') {
+            swal('Oops', message, 'error');
+            return;
+        }
+        window.alert(message);
+    }
+
+    async function requestJson(url, method) {
+        const response = await fetch(url, { method: method || 'GET', credentials: 'same-origin' });
+        if (response.redirected && response.url && response.url.toLowerCase().includes('/login')) {
+            redirectToLogin();
+            return null;
+        }
+        if (!response.ok) {
+            throw new Error('Request failed');
+        }
+        return await response.json();
+    }
+
+    function setCount(selector, value) {
+        const count = Number(value || 0);
+        $(selector).attr('data-notify', count);
+    }
+
+    function renderCart(summary) {
+        if (!summary) return;
+
+        setCount('.js-cart-count', summary.totalCount);
+
+        const $panel = $('.js-panel-cart').first();
+        if ($panel.length === 0) return;
+
+        const items = Array.isArray(summary.items) ? summary.items : [];
+        const $list = $panel.find('.header-cart-wrapitem').first();
+        if ($list.length === 0) return;
+
+        if (items.length === 0) {
+            $list.html('<li class="header-cart-item flex-w flex-t m-b-12"><div class="header-cart-item-txt p-t-8"><span class="header-cart-item-info">Your cart is empty.</span></div></li>');
+        } else {
+            const html = items.map(function (item) {
+                return '<li class="header-cart-item flex-w flex-t m-b-12">' +
+                    '<div class="header-cart-item-img"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div>' +
+                    '<div class="header-cart-item-txt p-t-8">' +
+                    '<a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="header-cart-item-name m-b-18 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a>' +
+                    '<span class="header-cart-item-info">' + escapeHtml(item.quantity || 1) + ' x ' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
+                    '</div></li>';
+            }).join('');
+            $list.html(html);
+        }
+
+        const total = summary.totalDisplay || 'NPR 0';
+        $panel.find('.header-cart-total').first().text('Total: ' + total);
+    }
+
+    function renderFavorites(summary) {
+        if (!summary) return;
+
+        setCount('.js-favorite-count', summary.totalCount);
+
+        const items = Array.isArray(summary.items) ? summary.items : [];
+        const $list = $('.js-favorites-wrapitem').first();
+        if ($list.length === 0) return;
+
+        if (items.length === 0) {
+            $list.html('<li class="header-cart-item flex-w flex-t m-b-12"><div class="header-cart-item-txt p-t-8"><span class="header-cart-item-info">No favorites yet.</span></div></li>');
+        } else {
+            const html = items.map(function (item) {
+                return '<li class="header-cart-item flex-w flex-t m-b-12">' +
+                    '<div class="header-cart-item-img"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div>' +
+                    '<div class="header-cart-item-txt p-t-8">' +
+                    '<a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="header-cart-item-name m-b-18 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a>' +
+                    '<span class="header-cart-item-info">' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
+                    '</div></li>';
+            }).join('');
+            $list.html(html);
+        }
+
+        $('.js-favorites-total').text('Total: ' + (summary.totalDisplay || '0 item(s)'));
+    }
+
+    async function loadCartSummary() {
+        if (!isLoggedIn()) return;
+        try {
+            const summary = await requestJson('/account/cart', 'GET');
+            renderCart(summary);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    async function loadFavoriteSummary() {
+        if (!isLoggedIn()) return;
+        try {
+            const summary = await requestJson('/account/favorites', 'GET');
+            renderFavorites(summary);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function resolveItemId($trigger) {
+        const direct = Number($trigger.data('itemId'));
+        if (direct) return direct;
+
+        const fromCard = Number($trigger.closest('.js-product-card').data('itemId'));
+        if (fromCard) return fromCard;
+
+        const fromModal = Number($('.js-modal1').data('selectedItemId'));
+        if (fromModal) return fromModal;
+
+        return null;
+    }
+
+    function resolveItemName($trigger) {
+        return $trigger.data('itemName')
+            || $trigger.closest('.js-product-card').data('itemName')
+            || $('.js-modal1').data('selectedItemName')
+            || $trigger.closest('.block2-txt').find('.js-name-b2').first().text().trim()
+            || $('.js-modal1 .js-name-detail').first().text().trim()
+            || 'Item';
+    }
+
+    function bindSelectedProductToModal($trigger) {
+        const itemId = Number($trigger.data('itemId') || $trigger.closest('.js-product-card').data('itemId'));
+        const itemName = $trigger.data('itemName') || $trigger.closest('.js-product-card').data('itemName');
+        const itemPrice = $trigger.data('itemPrice') || $trigger.closest('.js-product-card').data('itemPrice');
+        const itemImage = $trigger.data('itemImage') || $trigger.closest('.js-product-card').data('itemImage');
+
+        if (itemId) {
+            $('.js-modal1').data('selectedItemId', itemId);
+            $('.js-addcart-detail, .js-addwish-detail').attr('data-item-id', itemId);
+        }
+        if (itemName) {
+            $('.js-modal1').data('selectedItemName', itemName);
+            $('.js-modal1 .js-name-detail').first().text(itemName);
+        }
+        if (itemPrice) {
+            $('.js-modal1 .mtext-106').first().text(itemPrice);
+        }
+        if (itemImage) {
+            $('.js-modal1 .slick3 .item-slick3 img').attr('src', itemImage);
+            $('.js-modal1 .slick3 .item-slick3 a').attr('href', itemImage);
+            $('.js-modal1 .slick3 .item-slick3').attr('data-thumb', itemImage);
+        }
+    }
+
+    async function addToCart($trigger) {
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+
+        const itemId = resolveItemId($trigger);
+        const itemName = resolveItemName($trigger);
+        if (!itemId) {
+            notifyError('This item is not available for cart right now.');
+            return;
+        }
+
+        try {
+            const summary = await requestJson('/account/cart/items/' + encodeURIComponent(itemId), 'POST');
+            renderCart(summary);
+            notifySuccess(itemName, 'is added to cart!');
+        } catch (error) {
+            notifyError('Unable to add item to cart.');
+        }
+    }
+
+    async function addToFavorite($trigger) {
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+
+        const itemId = resolveItemId($trigger);
+        const itemName = resolveItemName($trigger);
+        if (!itemId) {
+            notifyError('This item is not available for favorites right now.');
+            return;
+        }
+
+        try {
+            const summary = await requestJson('/account/favorites/items/' + encodeURIComponent(itemId), 'POST');
+            renderFavorites(summary);
+            $trigger.addClass('js-addedwish-detail js-addedwish-b2');
+            notifySuccess(itemName, 'is added to favorites!');
+        } catch (error) {
+            notifyError('Unable to add item to favorites.');
+        }
+    }
+
+    $('.js-addwish-b2, .js-addwish-detail').on('click', function (e) {
+        e.preventDefault();
+        addToFavorite($(this));
+    });
+
+    $('.js-addcart-detail').on('click', function (e) {
+        e.preventDefault();
+        addToCart($(this));
+    });
+
+    if (isLoggedIn()) {
+        loadCartSummary();
+        loadFavoriteSummary();
+    } else {
+        setCount('.js-cart-count', 0);
+        setCount('.js-favorite-count', 0);
+    }
 
 
 

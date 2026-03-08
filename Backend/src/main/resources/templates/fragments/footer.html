@@ -209,11 +209,11 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 					
 					<div class="col-md-6 col-lg-5 p-b-30">
 						<div class="p-r-50 p-t-5 p-lr-0-lg">
-							<h4 class="mtext-105 cl2 js-name-detail p-b-14">
+							<h4 class="mtext-105 cl2 js-name-detail p-b-14" th:text="${selectedProduct != null ? selectedProduct.name : 'Lightweight Jacket'}">
 								Lightweight Jacket
 							</h4>
 
-							<span class="mtext-106 cl2">
+							<span class="mtext-106 cl2" th:text="${selectedProduct != null ? selectedProduct.priceDisplay : '$58.79'}">
 								$58.79
 							</span>
 
@@ -275,7 +275,8 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 											</div>
 										</div>
 
-										<button class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 js-addcart-detail">
+										<button class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 js-addcart-detail"
+												th:attr="data-item-id=${selectedProduct != null ? selectedProduct.id : null},data-item-name=${selectedProduct != null ? selectedProduct.name : null}">
 											Add to cart
 										</button>
 									</div>
@@ -285,7 +286,9 @@ Copyright &copy;<script>document.write(new Date().getFullYear());</script> All r
 							<!--  -->
 							<div class="flex-w flex-m p-l-100 p-t-40 respon7">
 								<div class="flex-m bor9 p-r-10 m-r-11">
-									<a href="/" th:href="@{/}" class="fs-14 cl3 hov-cl1 trans-04 lh-10 p-lr-5 p-tb-2 js-addwish-detail tooltip100" data-tooltip="Add to Wishlist">
+									<a href="/" th:href="@{/}" class="fs-14 cl3 hov-cl1 trans-04 lh-10 p-lr-5 p-tb-2 js-addwish-detail tooltip100"
+									   data-tooltip="Add to Wishlist"
+									   th:attr="data-item-id=${selectedProduct != null ? selectedProduct.id : null},data-item-name=${selectedProduct != null ? selectedProduct.name : null}">
 										<i class="zmdi zmdi-favorite"></i>
 									</a>
 								</div>

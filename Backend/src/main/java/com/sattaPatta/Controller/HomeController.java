@@ -17,6 +17,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -44,12 +45,20 @@ public class HomeController {
     }
 
     @GetMapping({"/product", "/product.html"})
-    public String product() {
+    public String product(Model model) {
+        model.addAttribute("products", loadProductsWithFallback());
         return "product";
     }
 
     @GetMapping({"/product-detail", "/product-detail.html"})
-    public String productDetail() {
+    public String productDetail(@RequestParam(value = "id", required = false) Long itemId, Model model) {
+        List<ProductView> products = loadProductsWithFallback();
+        ProductView selected = itemId == null
+                ? products.stream().findFirst().orElse(null)
+                : products.stream().filter(p -> itemId.equals(p.getId())).findFirst().orElse(products.stream().findFirst().orElse(null));
+
+        model.addAttribute("products", products);
+        model.addAttribute("selectedProduct", selected);
         return "product-detail";
     }
 

@@ -1,0 +1,141 @@
+package com.sattaPatta.Services;
+
+import com.sattaPatta.DTO.Customer.CollectionItemDto;
+import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
+import com.sattaPatta.Models.CartItem;
+import com.sattaPatta.Models.FavoriteItem;
+import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.User;
+import com.sattaPatta.Repositories.CartItemRepository;
+import com.sattaPatta.Repositories.FavoriteItemRepository;
+import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Repositories.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+import static org.springframework.http.HttpStatus.BAD_REQUEST;
+import static org.springframework.http.HttpStatus.NOT_FOUND;
+import static org.springframework.http.HttpStatus.UNAUTHORIZED;
+
+@Service
+@RequiredArgsConstructor
+public class CustomerCollectionService {
+
+    private final UserRepository userRepository;
+    private final ItemRepository itemRepository;
+    private final CartItemRepository cartItemRepository;
+    private final FavoriteItemRepository favoriteItemRepository;
+
+    public CollectionSummaryDto getCartSummary() {
+        User user = requireCurrentUser();
+        List<CartItem> cartItems = cartItemRepository.findByUserOrderByCreatedAtDesc(user);
+
+        List<CollectionItemDto> items = cartItems.stream()
+                .map(ci -> new CollectionItemDto(
+                        ci.getId(),
+                        ci.getItem().getId(),
+                        ci.getItem().getTitle(),
+                        formatPrice(ci.getItem().getPrice()),
+                        resolveImage(ci.getItem()),
+                        ci.getQuantity()
+                ))
+                .toList();
+
+        int totalCount = cartItems.stream().mapToInt(ci -> ci.getQuantity() == null ? 0 : ci.getQuantity()).sum();
+        int totalAmount = cartItems.stream()
+                .mapToInt(ci -> (ci.getQuantity() == null ? 0 : ci.getQuantity()) * safePrice(ci.getItem().getPrice()))
+                .sum();
+
+        return new CollectionSummaryDto(items, totalCount, formatPrice(totalAmount));
+    }
+
+    public CollectionSummaryDto getFavoriteSummary() {
+        User user = requireCurrentUser();
+        List<FavoriteItem> favorites = favoriteItemRepository.findByUserOrderByCreatedAtDesc(user);
+
+        List<CollectionItemDto> items = favorites.stream()
+                .map(fi -> new CollectionItemDto(
+                        fi.getId(),
+                        fi.getItem().getId(),
+                        fi.getItem().getTitle(),
+                        formatPrice(fi.getItem().getPrice()),
+                        resolveImage(fi.getItem()),
+                        null
+                ))
+                .toList();
+
+        return new CollectionSummaryDto(items, items.size(), items.size() + " item(s)");
+    }
+
+    public CollectionSummaryDto addToCart(Long itemId) {
+        User user = requireCurrentUser();
+        Item item = resolveItem(itemId);
+
+        CartItem cartItem = cartItemRepository.findByUserAndItem(user, item)
+                .orElseGet(() -> CartItem.builder()
+                        .user(user)
+                        .item(item)
+                        .quantity(0)
+                        .build());
+
+        int nextQty = (cartItem.getQuantity() == null ? 0 : cartItem.getQuantity()) + 1;
+        cartItem.setQuantity(nextQty);
+        cartItemRepository.save(cartItem);
+
+        return getCartSummary();
+    }
+
+    public CollectionSummaryDto addToFavorite(Long itemId) {
+        User user = requireCurrentUser();
+        Item item = resolveItem(itemId);
+
+        favoriteItemRepository.findByUserAndItem(user, item)
+                .orElseGet(() -> favoriteItemRepository.save(FavoriteItem.builder()
+                        .user(user)
+                        .item(item)
+                        .build()));
+
+        return getFavoriteSummary();
+    }
+
+    private Item resolveItem(Long itemId) {
+        if (itemId == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Item id is required");
+        }
+
+        return itemRepository.findByIdAndIsDeletedFalse(itemId)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Item not found"));
+    }
+
+    private User requireCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            throw new ResponseStatusException(UNAUTHORIZED, "Please login");
+        }
+
+        return userRepository.findByPhone(authentication.getName())
+                .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "User session not found"));
+    }
+
+    private int safePrice(Integer price) {
+        return price == null ? 0 : Math.max(price, 0);
+    }
+
+    private String formatPrice(Integer price) {
+        return "NPR " + safePrice(price);
+    }
+
+    private String resolveImage(Item item) {
+        if (item.getPrimaryImage() == null || item.getPrimaryImage().isBlank()) {
+            return "/images/product-01.jpg";
+        }
+        return "/images/uploads/" + item.getPrimaryImage();
+    }
+}
+

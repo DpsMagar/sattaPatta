@@ -35,7 +35,7 @@
 	<link rel="stylesheet" type="text/css" href="/css/main.css" th:href="@{/css/main.css}">
 
 </head>
-<body class="animsition">
+<body class="animsition" th:attr="data-logged-in=${isLoggedIn}">
 	<div th:replace="fragments/header :: header"></div>
 	<main th:replace="${content}"></main>
 	<div th:replace="fragments/footer :: footer"></div>
@@ -86,42 +86,6 @@
 	<script src="/vendor/isotope/isotope.pkgd.min.js" th:src="@{/vendor/isotope/isotope.pkgd.min.js}"></script>
 
 	<script src="/vendor/sweetalert/sweetalert.min.js" th:src="@{/vendor/sweetalert/sweetalert.min.js}"></script>
-	<script>
-		$('.js-addwish-b2').on('click', function(e){
-			e.preventDefault();
-		});
-
-		$('.js-addwish-b2').each(function(){
-			var nameProduct = $(this).parent().parent().find('.js-name-b2').html();
-			$(this).on('click', function(){
-				swal(nameProduct, "is added to wishlist !", "success");
-
-				$(this).addClass('js-addedwish-b2');
-				$(this).off('click');
-			});
-		});
-
-		$('.js-addwish-detail').each(function(){
-			var nameProduct = $(this).parent().parent().parent().find('.js-name-detail').html();
-
-			$(this).on('click', function(){
-				swal(nameProduct, "is added to wishlist !", "success");
-
-				$(this).addClass('js-addedwish-detail');
-				$(this).off('click');
-			});
-		});
-
-		/*---------------------------------------------*/
-
-		$('.js-addcart-detail').each(function(){
-			var nameProduct = $(this).parent().parent().parent().parent().find('.js-name-detail').html();
-			$(this).on('click', function(){
-				swal(nameProduct, "is added to cart !", "success");
-			});
-		});
-	
-	</script>
 
 	<script src="/vendor/perfect-scrollbar/perfect-scrollbar.min.js" th:src="@{/vendor/perfect-scrollbar/perfect-scrollbar.min.js}"></script>
 	<script>

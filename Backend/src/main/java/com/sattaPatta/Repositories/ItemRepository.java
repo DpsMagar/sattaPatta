@@ -31,6 +31,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     List<Item> findTop10ByIsDeletedFalseOrderByCreatedAtDesc();
 
     List<Item> findByStatusAndIsDeletedFalse(ItemStatus status);
+    java.util.Optional<Item> findByIdAndIsDeletedFalse(Long id);
 
     List<Item> findByUserOrderByCreatedAtDesc(com.sattaPatta.Models.User user);
 

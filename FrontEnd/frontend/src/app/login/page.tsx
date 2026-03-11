@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { API_BASE } from "@/src/lib/api";
@@ -57,112 +58,51 @@ export default function LoginPage() {
     };
 
     return (
-        <div style={{
-            minHeight: "100vh",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#080c1a",
-            padding: "1rem"
-        }}>
-            <div style={{
-                width: "100%",
-                maxWidth: 420,
-                background: "#10172a",
-                borderRadius: "24px",
-                border: "1px solid rgba(255,255,255,0.08)",
-                padding: "2.5rem",
-                boxShadow: "0 20px 60px rgba(0,0,0,0.45)"
-            }}>
-                <div style={{ marginBottom: "2rem", textAlign: "center" }}>
-                    <p style={{ color: "#9ba7c7", fontSize: 14, letterSpacing: 2 }}>ADMIN PORTAL</p>
-                    <h1 style={{ color: "#fff", fontSize: 28, marginTop: 8 }}>Sign in</h1>
-                    <p style={{ color: "#9ba7c7", fontSize: 14, marginTop: 8 }}>
-                        Use your operator credentials to access the control center.
-                    </p>
-                </div>
-
-                {error && (
-                    <div style={{
-                        marginBottom: "1.25rem",
-                        background: "rgba(239,68,68,0.12)",
-                        color: "#fecaca",
-                        border: "1px solid rgba(248,113,113,0.4)",
-                        padding: "0.75rem 1rem",
-                        borderRadius: "12px",
-                        fontSize: 14
-                    }}>
-                        {error}
-                    </div>
-                )}
-
-                <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
-                    <div>
-                        <label htmlFor="phone" style={{ display: "block", marginBottom: 8, color: "#cbd5f5", fontSize: 14 }}>
-                            Phone number
-                        </label>
-                        <input
-                            id="phone"
-                            placeholder="98XXXXXXXX"
-                            value={phone}
-                            onChange={(e) => setPhone(e.target.value)}
-                            required
-                            style={{
-                                width: "100%",
-                                background: "#0b1120",
-                                border: "1px solid rgba(255,255,255,0.08)",
-                                borderRadius: "14px",
-                                padding: "0.9rem 1rem",
-                                color: "#e2e8f0",
-                                fontSize: 15
-                            }}
-                        />
+        <div className="admin-auth-shell">
+            <main className="admin-auth-main">
+                <section className="admin-auth-card">
+                    <div className="admin-auth-card-head">
+                        <h2>Sign in</h2>
                     </div>
 
-                    <div>
-                        <label htmlFor="password" style={{ display: "block", marginBottom: 8, color: "#cbd5f5", fontSize: 14 }}>
-                            Password
-                        </label>
-                        <input
-                            id="password"
-                            type="password"
-                            placeholder="******"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            style={{
-                                width: "100%",
-                                background: "#0b1120",
-                                border: "1px solid rgba(255,255,255,0.08)",
-                                borderRadius: "14px",
-                                padding: "0.9rem 1rem",
-                                color: "#e2e8f0",
-                                fontSize: 15
-                            }}
-                        />
-                    </div>
+                    {error && <div className="notice-error">{error}</div>}
 
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        style={{
-                            width: "100%",
-                            background: "linear-gradient(135deg,#38bdf8,#6366f1)",
-                            color: "#fff",
-                            border: "none",
-                            borderRadius: "14px",
-                            padding: "0.95rem 1rem",
-                            fontSize: 16,
-                            fontWeight: 600,
-                            cursor: loading ? "not-allowed" : "pointer",
-                            opacity: loading ? 0.7 : 1,
-                            boxShadow: "0 10px 30px rgba(56,189,248,0.35)"
-                        }}
-                    >
-                        {loading ? "Signing in..." : "Login"}
-                    </button>
-                </form>
-            </div>
+                    <form className="admin-auth-form" onSubmit={handleLogin}>
+                        <div className="admin-auth-field">
+                            <label htmlFor="phone">Phone number</label>
+                            <input
+                                id="phone"
+                                placeholder="98XXXXXXXX"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <div className="admin-auth-field">
+                            <label htmlFor="password">Password</label>
+                            <input
+                                id="password"
+                                type="password"
+                                placeholder="Enter password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+
+                        <button className="admin-auth-submit" type="submit" disabled={loading}>
+                            {loading ? "Signing in..." : "Enter dashboard"}
+                        </button>
+                    </form>
+
+                    {/*<div className="admin-auth-meta">*/}
+                    {/*    <Link className="admin-auth-link" href="/register">*/}
+                    {/*        Register*/}
+                    {/*    </Link>*/}
+                    {/*</div>*/}
+                </section>
+            </main>
         </div>
     );
 }

@@ -68,35 +68,7 @@ public class HomeController {
     @GetMapping({"/blog", "/blog.html"})
     public String blog(Model model) {
         BlogSetupResponse blogSetup = blogSetupService.getBlogSetup();
-        List<BlogPostCard> blogPosts = List.of(
-                new BlogPostCard(
-                        blogSetup.getBlogPostOneTitle(),
-                        blogSetup.getBlogPostOneExcerpt(),
-                        blogSetup.getBlogPostOneCategory(),
-                        blogSetup.getBlogPostOneAuthor(),
-                        blogSetup.getBlogPostOneDate(),
-                        blogSetup.getBlogPostOneComments(),
-                        blogSetup.getBlogPostOneImage()
-                ),
-                new BlogPostCard(
-                        blogSetup.getBlogPostTwoTitle(),
-                        blogSetup.getBlogPostTwoExcerpt(),
-                        blogSetup.getBlogPostTwoCategory(),
-                        blogSetup.getBlogPostTwoAuthor(),
-                        blogSetup.getBlogPostTwoDate(),
-                        blogSetup.getBlogPostTwoComments(),
-                        blogSetup.getBlogPostTwoImage()
-                ),
-                new BlogPostCard(
-                        blogSetup.getBlogPostThreeTitle(),
-                        blogSetup.getBlogPostThreeExcerpt(),
-                        blogSetup.getBlogPostThreeCategory(),
-                        blogSetup.getBlogPostThreeAuthor(),
-                        blogSetup.getBlogPostThreeDate(),
-                        blogSetup.getBlogPostThreeComments(),
-                        blogSetup.getBlogPostThreeImage()
-                )
-        );
+        List<BlogPostCard> blogPosts = buildBlogPosts(blogSetup);
         model.addAttribute("blogPosts", blogPosts);
         model.addAttribute("heroBlogPost", blogPosts.get(0));
         model.addAttribute("secondaryBlogPosts", blogPosts.stream().skip(1).toList());
@@ -109,7 +81,18 @@ public class HomeController {
     }
 
     @GetMapping({"/blog-detail", "/blog-detail.html"})
-    public String blogDetail() {
+    public String blogDetail(@RequestParam(value = "post", required = false) Integer postIndex, Model model) {
+        BlogSetupResponse blogSetup = blogSetupService.getBlogSetup();
+        List<BlogPostCard> blogPosts = buildBlogPosts(blogSetup);
+        int selectedIndex = postIndex == null ? 1 : Math.max(1, Math.min(postIndex, blogPosts.size()));
+        BlogPostCard selectedPost = blogPosts.get(selectedIndex - 1);
+
+        model.addAttribute("selectedBlogPost", selectedPost);
+        model.addAttribute("relatedBlogPosts", blogPosts.stream().filter(post -> post.index() != selectedPost.index()).toList());
+        model.addAttribute("blogCategories", splitCsv(blogSetup.getBlogCategories()));
+        model.addAttribute("blogTags", splitCsv(blogSetup.getBlogTags()));
+        List<ProductView> products = loadProductsWithFallback();
+        model.addAttribute("featuredProducts", products.stream().limit(3).toList());
         return "blog-detail";
     }
 
@@ -297,7 +280,43 @@ public class HomeController {
                 .toList();
     }
 
+    private List<BlogPostCard> buildBlogPosts(BlogSetupResponse blogSetup) {
+        return List.of(
+                new BlogPostCard(
+                        1,
+                        blogSetup.getBlogPostOneTitle(),
+                        blogSetup.getBlogPostOneExcerpt(),
+                        blogSetup.getBlogPostOneCategory(),
+                        blogSetup.getBlogPostOneAuthor(),
+                        blogSetup.getBlogPostOneDate(),
+                        blogSetup.getBlogPostOneComments(),
+                        blogSetup.getBlogPostOneImage()
+                ),
+                new BlogPostCard(
+                        2,
+                        blogSetup.getBlogPostTwoTitle(),
+                        blogSetup.getBlogPostTwoExcerpt(),
+                        blogSetup.getBlogPostTwoCategory(),
+                        blogSetup.getBlogPostTwoAuthor(),
+                        blogSetup.getBlogPostTwoDate(),
+                        blogSetup.getBlogPostTwoComments(),
+                        blogSetup.getBlogPostTwoImage()
+                ),
+                new BlogPostCard(
+                        3,
+                        blogSetup.getBlogPostThreeTitle(),
+                        blogSetup.getBlogPostThreeExcerpt(),
+                        blogSetup.getBlogPostThreeCategory(),
+                        blogSetup.getBlogPostThreeAuthor(),
+                        blogSetup.getBlogPostThreeDate(),
+                        blogSetup.getBlogPostThreeComments(),
+                        blogSetup.getBlogPostThreeImage()
+                )
+        );
+    }
+
     public record BlogPostCard(
+            int index,
             String title,
             String excerpt,
             String category,

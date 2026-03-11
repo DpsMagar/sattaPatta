@@ -1,5 +1,6 @@
 package com.sattaPatta.Controller;
 
+import com.sattaPatta.DTO.Admin.BlogSetupResponse;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
@@ -7,6 +8,7 @@ import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Services.CustomerItemService;
+import com.sattaPatta.Services.admin.AdminBlogSetupService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -21,6 +23,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @Controller
 @RequiredArgsConstructor
@@ -28,6 +31,7 @@ public class HomeController {
 
     private final CustomerItemService customerItemService;
     private final ItemRepository itemRepository;
+    private final AdminBlogSetupService blogSetupService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -62,7 +66,45 @@ public class HomeController {
     }
 
     @GetMapping({"/blog", "/blog.html"})
-    public String blog() {
+    public String blog(Model model) {
+        BlogSetupResponse blogSetup = blogSetupService.getBlogSetup();
+        List<BlogPostCard> blogPosts = List.of(
+                new BlogPostCard(
+                        blogSetup.getBlogPostOneTitle(),
+                        blogSetup.getBlogPostOneExcerpt(),
+                        blogSetup.getBlogPostOneCategory(),
+                        blogSetup.getBlogPostOneAuthor(),
+                        blogSetup.getBlogPostOneDate(),
+                        blogSetup.getBlogPostOneComments(),
+                        blogSetup.getBlogPostOneImage()
+                ),
+                new BlogPostCard(
+                        blogSetup.getBlogPostTwoTitle(),
+                        blogSetup.getBlogPostTwoExcerpt(),
+                        blogSetup.getBlogPostTwoCategory(),
+                        blogSetup.getBlogPostTwoAuthor(),
+                        blogSetup.getBlogPostTwoDate(),
+                        blogSetup.getBlogPostTwoComments(),
+                        blogSetup.getBlogPostTwoImage()
+                ),
+                new BlogPostCard(
+                        blogSetup.getBlogPostThreeTitle(),
+                        blogSetup.getBlogPostThreeExcerpt(),
+                        blogSetup.getBlogPostThreeCategory(),
+                        blogSetup.getBlogPostThreeAuthor(),
+                        blogSetup.getBlogPostThreeDate(),
+                        blogSetup.getBlogPostThreeComments(),
+                        blogSetup.getBlogPostThreeImage()
+                )
+        );
+        model.addAttribute("blogPosts", blogPosts);
+        model.addAttribute("heroBlogPost", blogPosts.get(0));
+        model.addAttribute("secondaryBlogPosts", blogPosts.stream().skip(1).toList());
+        model.addAttribute("blogCategories", splitCsv(blogSetup.getBlogCategories()));
+        model.addAttribute("blogTags", splitCsv(blogSetup.getBlogTags()));
+        List<ProductView> products = loadProductsWithFallback();
+        model.addAttribute("products", products);
+        model.addAttribute("featuredProducts", products.stream().limit(3).toList());
         return "blog";
     }
 
@@ -246,5 +288,23 @@ public class HomeController {
         }
 
         return liveProducts;
+    }
+
+    private List<String> splitCsv(String csv) {
+        return Stream.of(csv.split(","))
+                .map(String::trim)
+                .filter(value -> !value.isBlank())
+                .toList();
+    }
+
+    public record BlogPostCard(
+            String title,
+            String excerpt,
+            String category,
+            String author,
+            String date,
+            String comments,
+            String image
+    ) {
     }
 }

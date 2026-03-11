@@ -12,6 +12,7 @@ const labels: Record<string, string> = {
     settings: "Settings",
     setups: "Setups",
     hero: "Hero Setup",
+    blog: "Blog Setup",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

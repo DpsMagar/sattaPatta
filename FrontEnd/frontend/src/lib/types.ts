@@ -105,3 +105,29 @@ export type HeroSetup = {
     landingHeadingTwo: string;
     landingSubHeadingTwo: string;
 };
+
+export type BlogSetup = {
+    blogPostOneTitle: string;
+    blogPostOneExcerpt: string;
+    blogPostOneCategory: string;
+    blogPostOneAuthor: string;
+    blogPostOneDate: string;
+    blogPostOneComments: string;
+    blogPostOneImage?: string | null;
+    blogPostTwoTitle: string;
+    blogPostTwoExcerpt: string;
+    blogPostTwoCategory: string;
+    blogPostTwoAuthor: string;
+    blogPostTwoDate: string;
+    blogPostTwoComments: string;
+    blogPostTwoImage?: string | null;
+    blogPostThreeTitle: string;
+    blogPostThreeExcerpt: string;
+    blogPostThreeCategory: string;
+    blogPostThreeAuthor: string;
+    blogPostThreeDate: string;
+    blogPostThreeComments: string;
+    blogPostThreeImage?: string | null;
+    blogCategories: string;
+    blogTags: string;
+};

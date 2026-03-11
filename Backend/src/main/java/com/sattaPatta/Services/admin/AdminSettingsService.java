@@ -201,4 +201,5 @@ public class AdminSettingsService {
     private String valueOrDefault(String value, String defaultValue) {
         return (value == null || value.isBlank()) ? defaultValue : value;
     }
+
 }

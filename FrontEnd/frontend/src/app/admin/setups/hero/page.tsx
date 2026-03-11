@@ -69,7 +69,7 @@ export default function HeroSetupPage() {
             }
 
             const updatedSettings = await apiJson<HeroSetup>("/admin/setups/hero", {
-                method: "PUT",
+                method: "POST",
                 body: formData,
             });
             setLandingImageOneFile(null);

@@ -1,5 +1,6 @@
 package com.sattaPatta.Repositories;
 
+import com.sattaPatta.DTO.Admin.DashboardRecentOrderRow;
 import com.sattaPatta.Enums.TransactionStatus;
 import com.sattaPatta.Models.Transaction;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -21,6 +22,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findByCreatedAtGreaterThanEqualOrderByCreatedAtAsc(LocalDateTime since);
 
     List<Transaction> findTop8ByOrderByCreatedAtDesc();
+
+    @Query(
+            nativeQuery = true,
+            name = "DashboardRecentOrderNativeQuery"
+    )
+    List<DashboardRecentOrderRow> findDashboardRecentOrdersNative();
 
     @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
     List<Transaction> findAllByOrderByCreatedAtDesc();

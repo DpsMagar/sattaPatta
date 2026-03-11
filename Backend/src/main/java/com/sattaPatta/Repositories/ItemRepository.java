@@ -1,9 +1,12 @@
 package com.sattaPatta.Repositories;
 
 import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
+import com.sattaPatta.DTO.Admin.DashboardTopCategoryRow;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
+import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.ProductView;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +28,24 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             name = "AdminDashboardProductListingQuery"
     )
     List<ProductListingAdminDTO> getDashboardProductInfo();
+
+    @Query(
+            nativeQuery = true,
+            name = "StorefrontProductViewQuery"
+    )
+    List<ProductView> listStorefrontProductViews();
+
+    @Query(
+            nativeQuery = true,
+            name = "AdminProductsNativeQuery"
+    )
+    List<AdminProductResponse> listAdminProductsNative();
+
+    @Query(
+            nativeQuery = true,
+            name = "DashboardTopCategoryNativeQuery"
+    )
+    List<DashboardTopCategoryRow> listDashboardTopCategoriesNative();
 
     List<Item> findByIsDeletedFalseOrderByCreatedAtDesc();
 

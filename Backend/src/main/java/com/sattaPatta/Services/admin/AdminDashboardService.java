@@ -1,6 +1,8 @@
 package com.sattaPatta.Services.admin;
 
 import com.sattaPatta.DTO.Admin.DashboardOverviewResponse;
+import com.sattaPatta.DTO.Admin.DashboardRecentOrderRow;
+import com.sattaPatta.DTO.Admin.DashboardTopCategoryRow;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.TransactionStatus;
@@ -103,37 +105,32 @@ public class AdminDashboardService {
     }
 
     private List<DashboardOverviewResponse.TopCategory> buildTopCategories() {
-        List<Item> verifiedItems = itemRepository.findByStatusAndIsDeletedFalse(ItemStatus.VERIFIED);
-        long total = Math.max(verifiedItems.size(), 1);
+        List<DashboardTopCategoryRow> rows = itemRepository.listDashboardTopCategoriesNative();
+        long total = rows.stream().mapToLong(row -> row.listings() == null ? 0 : row.listings()).sum();
+        long safeTotal = Math.max(total, 1);
 
-        return verifiedItems.stream()
-                .collect(Collectors.groupingBy(
-                        item -> item.getCategory() == null ? "Uncategorized" : item.getCategory(),
-                        Collectors.counting()
-                ))
-                .entrySet()
-                .stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(4)
-                .map(entry -> DashboardOverviewResponse.TopCategory.builder()
-                        .name(entry.getKey())
-                        .listings(entry.getValue())
-                        .contribution(entry.getValue() / (double) total)
+        return rows.stream()
+                .map(row -> DashboardOverviewResponse.TopCategory.builder()
+                        .name(row.name())
+                        .listings(row.listings() == null ? 0 : row.listings())
+                        .contribution((row.listings() == null ? 0 : row.listings()) / (double) safeTotal)
                         .build())
                 .collect(Collectors.toList());
     }
 
     private List<DashboardOverviewResponse.RecentOrder> buildRecentOrders() {
-        return transactionRepository.findTop8ByOrderByCreatedAtDesc().stream()
-                .map(tx -> DashboardOverviewResponse.RecentOrder.builder()
-                        .orderNumber("ORD-" + tx.getId())
-                        .customerName(tx.getBuyer() != null ? tx.getBuyer().getUsername() : "Guest")
-                        .total(resolveAmount(tx))
-                        .marketplaceFee(Math.round(resolveAmount(tx) * 0.08 * 100.0) / 100.0)
-                        .status(tx.getStatus() != null ? tx.getStatus().name() : "PENDING")
-                        .orderedAt(tx.getCreatedAt())
-                        .build())
-                .limit(5)
+        return transactionRepository.findDashboardRecentOrdersNative().stream()
+                .map(row -> {
+                    double amount = row.total() != null ? row.total() : 0;
+                    return DashboardOverviewResponse.RecentOrder.builder()
+                        .orderNumber("ORD-" + row.orderId())
+                        .customerName(row.customerName())
+                        .total(amount)
+                        .marketplaceFee(Math.round(amount * 0.08 * 100.0) / 100.0)
+                        .status(row.status())
+                        .orderedAt(row.orderedAt())
+                        .build();
+                })
                 .collect(Collectors.toList());
     }
 

@@ -19,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -30,10 +29,7 @@ public class AdminProductService {
 
     @Transactional(readOnly = true)
     public List<AdminProductResponse> listProducts() {
-        return itemRepository.findByIsDeletedFalseOrderByCreatedAtDesc()
-                .stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
+        return itemRepository.listAdminProductsNative();
     }
 
     @Transactional

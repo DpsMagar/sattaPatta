@@ -1,8 +1,10 @@
 package com.sattaPatta.Models;
 
 import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
+import com.sattaPatta.DTO.Admin.DashboardTopCategoryRow;
 import com.sattaPatta.DTO.Admin.OrdersListingDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
+import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
@@ -123,6 +125,107 @@ import java.util.List;
             FROM items i
             JOIN users owner ON owner.id = i.user_id
             ORDER BY i.created_at DESC
+        """
+)
+@SqlResultSetMapping(
+        name = "StorefrontProductViewMapping",
+        classes = @ConstructorResult(
+                targetClass = ProductView.class,
+                columns = {
+                        @ColumnResult(name = "id", type = Long.class),
+                        @ColumnResult(name = "name", type = String.class),
+                        @ColumnResult(name = "slug", type = String.class),
+                        @ColumnResult(name = "priceDisplay", type = String.class),
+                        @ColumnResult(name = "primaryImage", type = String.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name = "StorefrontProductViewQuery",
+        resultSetMapping = "StorefrontProductViewMapping",
+        query = """
+            SELECT
+                i.id AS id,
+                i.title AS name,
+                CONCAT('item-', i.id) AS slug,
+                CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
+                CASE
+                    WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
+                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                END AS primaryImage
+            FROM items i
+            WHERE i.is_deleted = false
+            ORDER BY i.created_at DESC
+        """
+)
+@SqlResultSetMapping(
+        name = "AdminProductResponseMapping",
+        classes = @ConstructorResult(
+                targetClass = AdminProductResponse.class,
+                columns = {
+                        @ColumnResult(name = "id", type = Long.class),
+                        @ColumnResult(name = "title", type = String.class),
+                        @ColumnResult(name = "category", type = String.class),
+                        @ColumnResult(name = "gender", type = String.class),
+                        @ColumnResult(name = "primaryImage", type = String.class),
+                        @ColumnResult(name = "secondaryImage", type = String.class),
+                        @ColumnResult(name = "seller", type = String.class),
+                        @ColumnResult(name = "listingType", type = String.class),
+                        @ColumnResult(name = "price", type = Integer.class),
+                        @ColumnResult(name = "status", type = String.class),
+                        @ColumnResult(name = "createdAt", type = LocalDateTime.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name = "AdminProductsNativeQuery",
+        resultSetMapping = "AdminProductResponseMapping",
+        query = """
+            SELECT
+                i.id AS id,
+                i.title AS title,
+                i.category AS category,
+                i.gender AS gender,
+                i.primary_image AS primaryImage,
+                i.secondary_image AS secondaryImage,
+                COALESCE(u.username, 'Unknown') AS seller,
+                CASE
+                    WHEN i.item_type IS NOT NULL THEN i.item_type
+                    WHEN i.is_store = true THEN 'SELL'
+                    ELSE 'DONATE'
+                END AS listingType,
+                COALESCE(i.price, 0) AS price,
+                COALESCE(i.status, 'PENDING_VERIFICATION') AS status,
+                i.created_at AS createdAt
+            FROM items i
+            LEFT JOIN users u ON u.id = i.user_id
+            WHERE i.is_deleted = false
+            ORDER BY i.created_at DESC
+        """
+)
+@SqlResultSetMapping(
+        name = "DashboardTopCategoryNativeMapping",
+        classes = @ConstructorResult(
+                targetClass = DashboardTopCategoryRow.class,
+                columns = {
+                        @ColumnResult(name = "name", type = String.class),
+                        @ColumnResult(name = "listings", type = Long.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name = "DashboardTopCategoryNativeQuery",
+        resultSetMapping = "DashboardTopCategoryNativeMapping",
+        query = """
+            SELECT
+                COALESCE(i.category, 'Uncategorized') AS name,
+                COUNT(*) AS listings
+            FROM items i
+            WHERE i.status = 'VERIFIED'
+              AND i.is_deleted = false
+            GROUP BY COALESCE(i.category, 'Uncategorized')
+            ORDER BY listings DESC
+            LIMIT 4
         """
 )
 

@@ -34,22 +34,11 @@ public class CustomerCollectionService {
 
     public CollectionSummaryDto getCartSummary() {
         User user = requireCurrentUser();
-        List<CartItem> cartItems = cartItemRepository.findByUserOrderByCreatedAtDesc(user);
+        List<CollectionItemDto> items = cartItemRepository.findCollectionItemsByUserId(user.getId());
 
-        List<CollectionItemDto> items = cartItems.stream()
-                .map(ci -> new CollectionItemDto(
-                        ci.getId(),
-                        ci.getItem().getId(),
-                        ci.getItem().getTitle(),
-                        formatPrice(ci.getItem().getPrice()),
-                        resolveImage(ci.getItem()),
-                        ci.getQuantity()
-                ))
-                .toList();
-
-        int totalCount = cartItems.stream().mapToInt(ci -> ci.getQuantity() == null ? 0 : ci.getQuantity()).sum();
-        int totalAmount = cartItems.stream()
-                .mapToInt(ci -> (ci.getQuantity() == null ? 0 : ci.getQuantity()) * safePrice(ci.getItem().getPrice()))
+        int totalCount = items.stream().mapToInt(ci -> ci.quantity() == null ? 0 : ci.quantity()).sum();
+        int totalAmount = items.stream()
+                .mapToInt(ci -> (ci.quantity() == null ? 0 : ci.quantity()) * parsePrice(ci.priceDisplay()))
                 .sum();
 
         return new CollectionSummaryDto(items, totalCount, formatPrice(totalAmount));
@@ -57,18 +46,7 @@ public class CustomerCollectionService {
 
     public CollectionSummaryDto getFavoriteSummary() {
         User user = requireCurrentUser();
-        List<FavoriteItem> favorites = favoriteItemRepository.findByUserOrderByCreatedAtDesc(user);
-
-        List<CollectionItemDto> items = favorites.stream()
-                .map(fi -> new CollectionItemDto(
-                        fi.getId(),
-                        fi.getItem().getId(),
-                        fi.getItem().getTitle(),
-                        formatPrice(fi.getItem().getPrice()),
-                        resolveImage(fi.getItem()),
-                        null
-                ))
-                .toList();
+        List<CollectionItemDto> items = favoriteItemRepository.findCollectionItemsByUserId(user.getId());
 
         return new CollectionSummaryDto(items, items.size(), items.size() + " item(s)");
     }
@@ -127,15 +105,22 @@ public class CustomerCollectionService {
         return price == null ? 0 : Math.max(price, 0);
     }
 
+    private int parsePrice(String priceDisplay) {
+        if (priceDisplay == null) {
+            return 0;
+        }
+        String normalized = priceDisplay.replace("NPR", "").replaceAll("[^0-9]", "");
+        if (normalized.isBlank()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(normalized);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
     private String formatPrice(Integer price) {
         return "NPR " + safePrice(price);
     }
-
-    private String resolveImage(Item item) {
-        if (item.getPrimaryImage() == null || item.getPrimaryImage().isBlank()) {
-            return "/images/product-01.jpg";
-        }
-        return "/images/uploads/" + item.getPrimaryImage();
-    }
 }
-

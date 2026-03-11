@@ -4,7 +4,6 @@ import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
-import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Services.CustomerItemService;
@@ -236,10 +235,7 @@ public class HomeController {
     }
 
     private List<ProductView> loadProductsWithFallback() {
-        List<ProductView> liveProducts = itemRepository.findByIsDeletedFalseOrderByCreatedAtDesc()
-                .stream()
-                .map(this::mapToProductView)
-                .toList();
+        List<ProductView> liveProducts = itemRepository.listStorefrontProductViews();
 
         if (liveProducts.isEmpty()) {
             return List.of(
@@ -250,21 +246,5 @@ public class HomeController {
         }
 
         return liveProducts;
-    }
-
-    private ProductView mapToProductView(Item item) {
-        String price = item.getPrice() != null ? "NPR " + item.getPrice() : "NPR --";
-        String slug = "item-" + item.getId();
-        String primaryImage = item.getPrimaryImage() != null
-                ? "/images/uploads/" + item.getPrimaryImage()
-                : "/images/sweater.png";
-
-        ProductView view = new ProductView();
-        view.setId(item.getId());
-        view.setName(item.getTitle());
-        view.setSlug(slug);
-        view.setPriceDisplay(price);
-        view.setPrimaryImage(primaryImage);
-        return view;
     }
 }

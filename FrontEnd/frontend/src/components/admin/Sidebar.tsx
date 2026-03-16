@@ -41,6 +41,7 @@ const headerMenus: HeaderMenu[] = [
         type: "dropdown",
         items: [
             { label: "Hero Setup", href: "/admin/setups/hero" },
+            { label: "About Setup", href: "/admin/setups/about" },
             { label: "Blog Setup", href: "/admin/setups/blog" },
         ],
     },

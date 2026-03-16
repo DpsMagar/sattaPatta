@@ -4,6 +4,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Column;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,4 +46,30 @@ public class PlatformSettings {
     private String landingSubHeadingOne;
     private String landingHeadingTwo;
     private String landingSubHeadingTwo;
+
+    private String aboutStoryTitle;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String aboutStoryParagraphOne;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String aboutStoryParagraphTwo;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String aboutStoryParagraphThree;
+    private String aboutStoryImage;
+    private String aboutMissionTitle;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String aboutMissionParagraph;
+
+    @Lob
+    @Column(columnDefinition = "TEXT")
+    private String aboutMissionQuote;
+    private String aboutMissionQuoteAuthor;
+    private String aboutMissionImage;
 }

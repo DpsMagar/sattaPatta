@@ -12,6 +12,7 @@ const labels: Record<string, string> = {
     settings: "Settings",
     setups: "Setups",
     hero: "Hero Setup",
+    about: "About Setup",
     blog: "Blog Setup",
 };
 

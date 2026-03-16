@@ -1,6 +1,7 @@
 package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
+import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
@@ -9,6 +10,7 @@ import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
+import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -32,6 +34,7 @@ public class HomeController {
     private final CustomerItemService customerItemService;
     private final ItemRepository itemRepository;
     private final BlogPostService blogPostService;
+    private final AdminSettingsService settingsService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -97,7 +100,9 @@ public class HomeController {
     }
 
     @GetMapping({"/about", "/about.html"})
-    public String about() {
+    public String about(Model model) {
+        AboutSetupResponse aboutSetup = settingsService.getAboutSetup();
+        model.addAttribute("aboutSetup", aboutSetup);
         return "about";
     }
 

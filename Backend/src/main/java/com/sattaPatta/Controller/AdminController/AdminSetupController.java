@@ -2,6 +2,8 @@ package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.BlogPostsResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
+import com.sattaPatta.DTO.Admin.AboutSetupResponse;
+import com.sattaPatta.Models.AboutSetupForm;
 import com.sattaPatta.DTO.Admin.SaveBlogPostsRequest;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
@@ -30,6 +32,11 @@ public class AdminSetupController {
         return settingsService.getHeroSetup();
     }
 
+    @GetMapping("/about")
+    public AboutSetupResponse loadAboutSetup() {
+        return settingsService.getAboutSetup();
+    }
+
     @GetMapping("/blog")
     public BlogPostsResponse loadBlogSetup() {
         return blogPostService.getBlogPosts();
@@ -52,6 +59,37 @@ public class AdminSetupController {
                         landingSubHeadingTwo,
                         landingImageOne,
                         landingImageTwo
+                )
+        );
+    }
+
+    @PostMapping(value = "/about", consumes = {"multipart/form-data"})
+    public ResponseEntity<AboutSetupResponse> updateAboutSetup(
+            @RequestParam("storyTitle") String storyTitle,
+            @RequestParam("storyParagraphOne") String storyParagraphOne,
+            @RequestParam("storyParagraphTwo") String storyParagraphTwo,
+            @RequestParam("storyParagraphThree") String storyParagraphThree,
+            @RequestParam("missionTitle") String missionTitle,
+            @RequestParam("missionParagraph") String missionParagraph,
+            @RequestParam("missionQuote") String missionQuote,
+            @RequestParam("missionQuoteAuthor") String missionQuoteAuthor,
+            @RequestParam(value = "storyImage", required = false) MultipartFile storyImage,
+            @RequestParam(value = "missionImage", required = false) MultipartFile missionImage
+    ) {
+        return ResponseEntity.ok(
+                settingsService.updateAboutSetup(
+                        AboutSetupForm.builder()
+                                .storyTitle(storyTitle)
+                                .storyParagraphOne(storyParagraphOne)
+                                .storyParagraphTwo(storyParagraphTwo)
+                                .storyParagraphThree(storyParagraphThree)
+                                .missionTitle(missionTitle)
+                                .missionParagraph(missionParagraph)
+                                .missionQuote(missionQuote)
+                                .missionQuoteAuthor(missionQuoteAuthor)
+                                .build(),
+                        storyImage,
+                        missionImage
                 )
         );
     }

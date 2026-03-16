@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { API_BASE, apiJson } from "@/src/lib/api";
+import type { AboutSetup } from "@/src/lib/types";
+
+const defaultAboutSetup: AboutSetup = {
+    storyTitle: "",
+    storyParagraphOne: "",
+    storyParagraphTwo: "",
+    storyParagraphThree: "",
+    storyImage: null,
+    missionTitle: "",
+    missionParagraph: "",
+    missionQuote: "",
+    missionQuoteAuthor: "",
+    missionImage: null,
+};
+
+const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
+
+const imageUrl = (value?: string | null) => {
+    if (!value) return "";
+    if (value.startsWith("http://") || value.startsWith("https://")) return value;
+    if (value.startsWith("/")) return `${backendOrigin}${value}`;
+    return `${backendOrigin}/images/uploads/${value}`;
+};
+
+export default function AboutSetupPage() {
+    const [settings, setSettings] = useState<AboutSetup>(defaultAboutSetup);
+    const [storyImageFile, setStoryImageFile] = useState<File | null>(null);
+    const [missionImageFile, setMissionImageFile] = useState<File | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
+
+    useEffect(() => {
+        const load = async () => {
+            setLoading(true);
+            setError(null);
+            try {
+                const payload = await apiJson<AboutSetup>("/admin/setups/about");
+                setSettings(payload);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Unable to load about setup");
+            } finally {
+                setLoading(false);
+            }
+        };
+        void load();
+    }, []);
+
+    const updateField = (key: keyof AboutSetup, value: string | null) => {
+        setSettings((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const handleSave = async () => {
+        setSaving(true);
+        setError(null);
+        setSuccess(null);
+
+        try {
+            const formData = new FormData();
+            formData.append("storyTitle", settings.storyTitle);
+            formData.append("storyParagraphOne", settings.storyParagraphOne);
+            formData.append("storyParagraphTwo", settings.storyParagraphTwo);
+            formData.append("storyParagraphThree", settings.storyParagraphThree);
+            formData.append("missionTitle", settings.missionTitle);
+            formData.append("missionParagraph", settings.missionParagraph);
+            formData.append("missionQuote", settings.missionQuote);
+            formData.append("missionQuoteAuthor", settings.missionQuoteAuthor);
+            if (storyImageFile) {
+                formData.append("storyImage", storyImageFile);
+            }
+            if (missionImageFile) {
+                formData.append("missionImage", missionImageFile);
+            }
+
+            const updated = await apiJson<AboutSetup>("/admin/setups/about", {
+                method: "POST",
+                body: formData,
+            });
+
+            setSettings(updated);
+            setStoryImageFile(null);
+            setMissionImageFile(null);
+            setSuccess("About setup saved successfully.");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Unable to save about setup");
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <>
+            <div className="panel-head">
+                <div>
+                    <h1>About Setup</h1>
+                    <p className="panel-sub">Manage the public about page story, mission, quote, and images.</p>
+                </div>
+                <div className="panel-tools">
+                    <button className="ops-btn" onClick={handleSave} disabled={saving || loading}>
+                        {saving ? "Saving..." : "Save About Setup"}
+                    </button>
+                </div>
+            </div>
+
+            {error && <div className="notice-error">{error}</div>}
+            {success && <div className="notice-success">{success}</div>}
+
+            <section className="form-grid">
+                <article className="settings-card">
+                    <h2>Story Section</h2>
+                    <div className="field-row">
+                        <label>Story Title</label>
+                        <input value={settings.storyTitle} onChange={(e) => updateField("storyTitle", e.target.value)} disabled={loading} />
+                    </div>
+                    <div className="field-row">
+                        <label>Story Paragraph 1</label>
+                        <textarea value={settings.storyParagraphOne} onChange={(e) => updateField("storyParagraphOne", e.target.value)} disabled={loading} rows={4} />
+                    </div>
+                    <div className="field-row">
+                        <label>Story Paragraph 2</label>
+                        <textarea value={settings.storyParagraphTwo} onChange={(e) => updateField("storyParagraphTwo", e.target.value)} disabled={loading} rows={4} />
+                    </div>
+                    <div className="field-row">
+                        <label>Story Paragraph 3</label>
+                        <textarea value={settings.storyParagraphThree} onChange={(e) => updateField("storyParagraphThree", e.target.value)} disabled={loading} rows={4} />
+                    </div>
+                    <div className="field-row">
+                        <label>Story Image</label>
+                        <input type="file" accept="image/*" onChange={(e) => setStoryImageFile(e.target.files?.[0] ?? null)} disabled={loading} />
+                        {storyImageFile && <span className="file-note">Selected: {storyImageFile.name}</span>}
+                        {settings.storyImage && <img className="landing-preview" src={imageUrl(settings.storyImage)} alt="Story preview" />}
+                    </div>
+                </article>
+
+                <article className="settings-card">
+                    <h2>Mission Section</h2>
+                    <div className="field-row">
+                        <label>Mission Title</label>
+                        <input value={settings.missionTitle} onChange={(e) => updateField("missionTitle", e.target.value)} disabled={loading} />
+                    </div>
+                    <div className="field-row">
+                        <label>Mission Paragraph</label>
+                        <textarea value={settings.missionParagraph} onChange={(e) => updateField("missionParagraph", e.target.value)} disabled={loading} rows={5} />
+                    </div>
+                    <div className="field-row">
+                        <label>Quote</label>
+                        <textarea value={settings.missionQuote} onChange={(e) => updateField("missionQuote", e.target.value)} disabled={loading} rows={3} />
+                    </div>
+                    <div className="field-row">
+                        <label>Quote Author</label>
+                        <input value={settings.missionQuoteAuthor} onChange={(e) => updateField("missionQuoteAuthor", e.target.value)} disabled={loading} />
+                    </div>
+                    <div className="field-row">
+                        <label>Mission Image</label>
+                        <input type="file" accept="image/*" onChange={(e) => setMissionImageFile(e.target.files?.[0] ?? null)} disabled={loading} />
+                        {missionImageFile && <span className="file-note">Selected: {missionImageFile.name}</span>}
+                        {settings.missionImage && <img className="landing-preview" src={imageUrl(settings.missionImage)} alt="Mission preview" />}
+                    </div>
+                </article>
+            </section>
+        </>
+    );
+}

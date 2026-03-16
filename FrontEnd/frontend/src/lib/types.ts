@@ -106,6 +106,19 @@ export type HeroSetup = {
     landingSubHeadingTwo: string;
 };
 
+export type AboutSetup = {
+    storyTitle: string;
+    storyParagraphOne: string;
+    storyParagraphTwo: string;
+    storyParagraphThree: string;
+    storyImage?: string | null;
+    missionTitle: string;
+    missionParagraph: string;
+    missionQuote: string;
+    missionQuoteAuthor: string;
+    missionImage?: string | null;
+};
+
 export type BlogPostItem = {
     id?: number | null;
     title: string;

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { API_BASE, apiJson } from "@/src/lib/api";
-import type { HeroSetup } from "@/src/lib/types";
+import type { HeroSetup, HeroSetupRequest } from "@/src/lib/types";
 
 const defaultHeroSetup: HeroSetup = {
     landingImageOne: null,
@@ -56,16 +56,24 @@ export default function HeroSetupPage() {
         setSuccess(null);
 
         try {
+            const payload: HeroSetupRequest = {
+                landingHeadingOne: settings.landingHeadingOne,
+                landingSubHeadingOne: settings.landingSubHeadingOne,
+                landingHeadingTwo: settings.landingHeadingTwo,
+                landingSubHeadingTwo: settings.landingSubHeadingTwo,
+                landingImageOne: landingImageOneFile,
+                landingImageTwo: landingImageTwoFile,
+            };
             const formData = new FormData();
-            formData.append("landingHeadingOne", settings.landingHeadingOne);
-            formData.append("landingSubHeadingOne", settings.landingSubHeadingOne);
-            formData.append("landingHeadingTwo", settings.landingHeadingTwo);
-            formData.append("landingSubHeadingTwo", settings.landingSubHeadingTwo);
-            if (landingImageOneFile) {
-                formData.append("landingImageOne", landingImageOneFile);
+            formData.append("landingHeadingOne", payload.landingHeadingOne);
+            formData.append("landingSubHeadingOne", payload.landingSubHeadingOne);
+            formData.append("landingHeadingTwo", payload.landingHeadingTwo);
+            formData.append("landingSubHeadingTwo", payload.landingSubHeadingTwo);
+            if (payload.landingImageOne) {
+                formData.append("landingImageOne", payload.landingImageOne);
             }
-            if (landingImageTwoFile) {
-                formData.append("landingImageTwo", landingImageTwoFile);
+            if (payload.landingImageTwo) {
+                formData.append("landingImageTwo", payload.landingImageTwo);
             }
 
             const updatedSettings = await apiJson<HeroSetup>("/admin/setups/hero", {

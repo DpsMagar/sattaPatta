@@ -3,8 +3,9 @@ package com.sattaPatta.Services.admin;
 import com.sattaPatta.DTO.Admin.AdminSettingsRequest;
 import com.sattaPatta.DTO.Admin.AdminSettingsResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupResponse;
+import com.sattaPatta.DTO.Admin.AboutSetupRequest;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
-import com.sattaPatta.Models.AboutSetupForm;
+import com.sattaPatta.DTO.Admin.HeroSetupRequest;
 import com.sattaPatta.Models.PlatformSettings;
 import com.sattaPatta.Repositories.PlatformSettingsRepository;
 import lombok.RequiredArgsConstructor;
@@ -76,35 +77,15 @@ public class AdminSettingsService {
     }
 
     @Transactional
-    public HeroSetupResponse updateHeroSetup(
-            String landingHeadingOne,
-            String landingSubHeadingOne,
-            String landingHeadingTwo,
-            String landingSubHeadingTwo,
-            MultipartFile imageOne,
-            MultipartFile imageTwo
-    ) {
-        if (landingHeadingOne == null || landingHeadingOne.isBlank()) {
-            throw new IllegalArgumentException("landingHeadingOne is required");
-        }
-        if (landingSubHeadingOne == null || landingSubHeadingOne.isBlank()) {
-            throw new IllegalArgumentException("landingSubHeadingOne is required");
-        }
-        if (landingHeadingTwo == null || landingHeadingTwo.isBlank()) {
-            throw new IllegalArgumentException("landingHeadingTwo is required");
-        }
-        if (landingSubHeadingTwo == null || landingSubHeadingTwo.isBlank()) {
-            throw new IllegalArgumentException("landingSubHeadingTwo is required");
-        }
-
+    public HeroSetupResponse updateHeroSetup(HeroSetupRequest request) {
         PlatformSettings settings = loadOrCreate();
-        settings.setLandingHeadingOne(landingHeadingOne);
-        settings.setLandingSubHeadingOne(landingSubHeadingOne);
-        settings.setLandingHeadingTwo(landingHeadingTwo);
-        settings.setLandingSubHeadingTwo(landingSubHeadingTwo);
+        settings.setLandingHeadingOne(request.getLandingHeadingOne());
+        settings.setLandingSubHeadingOne(request.getLandingSubHeadingOne());
+        settings.setLandingHeadingTwo(request.getLandingHeadingTwo());
+        settings.setLandingSubHeadingTwo(request.getLandingSubHeadingTwo());
 
-        String newImageOne = storeImage(imageOne, "LandingImage1");
-        String newImageTwo = storeImage(imageTwo, "LandingImage2");
+        String newImageOne = storeImage(request.getLandingImageOne(), "LandingImage1");
+        String newImageTwo = storeImage(request.getLandingImageTwo(), "LandingImage2");
 
         if (newImageOne != null) {
             deletePreviousIfDifferent(settings.getLandingImageOne(), newImageOne);
@@ -120,32 +101,19 @@ public class AdminSettingsService {
     }
 
     @Transactional
-    public AboutSetupResponse updateAboutSetup(
-            AboutSetupForm form,
-            MultipartFile storyImage,
-            MultipartFile missionImage
-    ) {
-        requireText(form.getStoryTitle(), "storyTitle");
-        requireText(form.getStoryParagraphOne(), "storyParagraphOne");
-        requireText(form.getStoryParagraphTwo(), "storyParagraphTwo");
-        requireText(form.getStoryParagraphThree(), "storyParagraphThree");
-        requireText(form.getMissionTitle(), "missionTitle");
-        requireText(form.getMissionParagraph(), "missionParagraph");
-        requireText(form.getMissionQuote(), "missionQuote");
-        requireText(form.getMissionQuoteAuthor(), "missionQuoteAuthor");
-
+    public AboutSetupResponse updateAboutSetup(AboutSetupRequest request) {
         PlatformSettings settings = loadOrCreate();
-        settings.setAboutStoryTitle(form.getStoryTitle());
-        settings.setAboutStoryParagraphOne(form.getStoryParagraphOne());
-        settings.setAboutStoryParagraphTwo(form.getStoryParagraphTwo());
-        settings.setAboutStoryParagraphThree(form.getStoryParagraphThree());
-        settings.setAboutMissionTitle(form.getMissionTitle());
-        settings.setAboutMissionParagraph(form.getMissionParagraph());
-        settings.setAboutMissionQuote(form.getMissionQuote());
-        settings.setAboutMissionQuoteAuthor(form.getMissionQuoteAuthor());
+        settings.setAboutStoryTitle(request.getStoryTitle());
+        settings.setAboutStoryParagraphOne(request.getStoryParagraphOne());
+        settings.setAboutStoryParagraphTwo(request.getStoryParagraphTwo());
+        settings.setAboutStoryParagraphThree(request.getStoryParagraphThree());
+        settings.setAboutMissionTitle(request.getMissionTitle());
+        settings.setAboutMissionParagraph(request.getMissionParagraph());
+        settings.setAboutMissionQuote(request.getMissionQuote());
+        settings.setAboutMissionQuoteAuthor(request.getMissionQuoteAuthor());
 
-        String newStoryImage = storeImage(storyImage, "AboutStoryImage");
-        String newMissionImage = storeImage(missionImage, "AboutMissionImage");
+        String newStoryImage = storeImage(request.getStoryImage(), "AboutStoryImage");
+        String newMissionImage = storeImage(request.getMissionImage(), "AboutMissionImage");
 
         if (newStoryImage != null) {
             deletePreviousIfDifferent(settings.getAboutStoryImage(), newStoryImage);
@@ -275,12 +243,6 @@ public class AdminSettingsService {
             Files.deleteIfExists(uploadPath.resolve(previousFileName));
         } catch (IOException ignored) {
             // keep update flow non-blocking if cleanup fails
-        }
-    }
-
-    private void requireText(String value, String fieldName) {
-        if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException(fieldName + " is required");
         }
     }
 

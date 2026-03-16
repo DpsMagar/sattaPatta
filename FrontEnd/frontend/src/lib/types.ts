@@ -106,6 +106,15 @@ export type HeroSetup = {
     landingSubHeadingTwo: string;
 };
 
+export type HeroSetupRequest = {
+    landingImageOne?: File | null;
+    landingImageTwo?: File | null;
+    landingHeadingOne: string;
+    landingSubHeadingOne: string;
+    landingHeadingTwo: string;
+    landingSubHeadingTwo: string;
+};
+
 export type AboutSetup = {
     storyTitle: string;
     storyParagraphOne: string;
@@ -117,6 +126,19 @@ export type AboutSetup = {
     missionQuote: string;
     missionQuoteAuthor: string;
     missionImage?: string | null;
+};
+
+export type AboutSetupRequest = {
+    storyTitle: string;
+    storyParagraphOne: string;
+    storyParagraphTwo: string;
+    storyParagraphThree: string;
+    storyImage?: File | null;
+    missionTitle: string;
+    missionParagraph: string;
+    missionQuote: string;
+    missionQuoteAuthor: string;
+    missionImage?: File | null;
 };
 
 export type BlogPostItem = {

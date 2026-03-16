@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { API_BASE, apiJson } from "@/src/lib/api";
-import type { AboutSetup } from "@/src/lib/types";
+import type { AboutSetup, AboutSetupRequest } from "@/src/lib/types";
 
 const defaultAboutSetup: AboutSetup = {
     storyTitle: "",
@@ -61,20 +61,32 @@ export default function AboutSetupPage() {
         setSuccess(null);
 
         try {
+            const payload: AboutSetupRequest = {
+                storyTitle: settings.storyTitle,
+                storyParagraphOne: settings.storyParagraphOne,
+                storyParagraphTwo: settings.storyParagraphTwo,
+                storyParagraphThree: settings.storyParagraphThree,
+                missionTitle: settings.missionTitle,
+                missionParagraph: settings.missionParagraph,
+                missionQuote: settings.missionQuote,
+                missionQuoteAuthor: settings.missionQuoteAuthor,
+                storyImage: storyImageFile,
+                missionImage: missionImageFile,
+            };
             const formData = new FormData();
-            formData.append("storyTitle", settings.storyTitle);
-            formData.append("storyParagraphOne", settings.storyParagraphOne);
-            formData.append("storyParagraphTwo", settings.storyParagraphTwo);
-            formData.append("storyParagraphThree", settings.storyParagraphThree);
-            formData.append("missionTitle", settings.missionTitle);
-            formData.append("missionParagraph", settings.missionParagraph);
-            formData.append("missionQuote", settings.missionQuote);
-            formData.append("missionQuoteAuthor", settings.missionQuoteAuthor);
-            if (storyImageFile) {
-                formData.append("storyImage", storyImageFile);
+            formData.append("storyTitle", payload.storyTitle);
+            formData.append("storyParagraphOne", payload.storyParagraphOne);
+            formData.append("storyParagraphTwo", payload.storyParagraphTwo);
+            formData.append("storyParagraphThree", payload.storyParagraphThree);
+            formData.append("missionTitle", payload.missionTitle);
+            formData.append("missionParagraph", payload.missionParagraph);
+            formData.append("missionQuote", payload.missionQuote);
+            formData.append("missionQuoteAuthor", payload.missionQuoteAuthor);
+            if (payload.storyImage) {
+                formData.append("storyImage", payload.storyImage);
             }
-            if (missionImageFile) {
-                formData.append("missionImage", missionImageFile);
+            if (payload.missionImage) {
+                formData.append("missionImage", payload.missionImage);
             }
 
             const updated = await apiJson<AboutSetup>("/admin/setups/about", {

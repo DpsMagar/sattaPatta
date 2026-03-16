@@ -161,7 +161,7 @@
 		}
 	</style>
 
-	<section class="blog-detail-hero">
+	<section class="blog-detail-hero" th:if="${selectedBlogPost != null}">
 		<div class="container">
 			<div class="bread-crumb flex-w p-b-24">
 				<a href="/" th:href="@{/}" class="stext-109 cl8 hov-cl1 trans-04">
@@ -197,26 +197,23 @@
 		</div>
 	</section>
 
-	<section class="blog-detail-body">
+	<section class="blog-detail-body" th:if="${selectedBlogPost != null}">
 		<div class="container">
 			<div class="row">
 				<div class="col-lg-8 p-b-30">
 					<div class="blog-body-panel">
 						<div class="blog-section-title">Article</div>
-						<p th:text="${selectedBlogPost.excerpt}">
-							Excerpt
+						<p th:text="${selectedBlogPost.detailParagraphOne}">
+							Detail paragraph one
 						</p>
-						<p th:text="'The strongest ' + ${selectedBlogPost.category} + ' advice usually comes down to better selection, sharper styling, and making second-hand pieces feel intentional inside a modern wardrobe.'">
-							Body paragraph
-						</p>
-						<div class="blog-quote" th:text="'&quot;' + ${selectedBlogPost.title} + '&quot; is really about choosing pieces with character, then building cleaner outfits around them.'">
+						<div class="blog-quote" th:text="${selectedBlogPost.detailQuote}">
 							Quote
 						</div>
-						<p th:text="'By ' + ${selectedBlogPost.author} + ', this story focuses on practical resale and thrift decisions: what to keep, what to tailor, and how to make older clothes feel current without losing their personality.'">
-							Body paragraph
+						<p th:text="${selectedBlogPost.detailParagraphTwo}">
+							Detail paragraph two
 						</p>
-						<p th:text="'Use this as a quick field guide for ' + ${selectedBlogPost.category} + ': start with fabric and fit, look for layering potential, and avoid buying pieces that only work in one outfit.'">
-							Body paragraph
+						<p th:text="${selectedBlogPost.detailParagraphThree}">
+							Detail paragraph three
 						</p>
 					</div>
 				</div>
@@ -225,7 +222,7 @@
 					<div class="blog-aside-panel">
 						<div class="blog-section-title">More Stories</div>
 						<div class="blog-related-list">
-							<a href="/blog-detail" th:each="post : ${relatedBlogPosts}" th:href="@{/blog-detail(post=${post.index})}" class="blog-related-item">
+							<a href="/blog-detail" th:each="post : ${relatedBlogPosts}" th:href="@{/blog-detail(post=${post.id})}" class="blog-related-item">
 								<strong th:text="${post.title}">Related title</strong>
 								<span th:text="${post.category + ' | ' + post.date}">Meta</span>
 							</a>
@@ -260,6 +257,16 @@
 							</a>
 						</div>
 					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="blog-detail-hero" th:if="${selectedBlogPost == null}">
+		<div class="container">
+			<div class="blog-detail-card">
+				<div class="blog-detail-copy">
+					<h1 class="blog-detail-title">Blog Post Not Found</h1>
+					<p class="blog-detail-lead">Create a post from the admin panel or choose another story from the blog page.</p>
 				</div>
 			</div>
 		</div>

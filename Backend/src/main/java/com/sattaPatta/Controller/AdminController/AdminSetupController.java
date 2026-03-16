@@ -1,9 +1,9 @@
 package com.sattaPatta.Controller.AdminController;
 
-import com.sattaPatta.DTO.Admin.AddBlogSetupRequest;
-import com.sattaPatta.DTO.Admin.BlogSetupResponse;
+import com.sattaPatta.DTO.Admin.BlogPostsResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
-import com.sattaPatta.Services.admin.AdminBlogSetupService;
+import com.sattaPatta.DTO.Admin.SaveBlogPostsRequest;
+import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ import org.springframework.web.multipart.MultipartFile;
 public class AdminSetupController {
 
     private final AdminSettingsService settingsService;
-    private final AdminBlogSetupService blogSetupService;
+    private final BlogPostService blogPostService;
 
     @GetMapping("/hero")
     public HeroSetupResponse loadHeroSetup() {
@@ -31,8 +31,8 @@ public class AdminSetupController {
     }
 
     @GetMapping("/blog")
-    public BlogSetupResponse loadBlogSetup() {
-        return blogSetupService.getBlogSetup();
+    public BlogPostsResponse loadBlogSetup() {
+        return blogPostService.getBlogPosts();
     }
 
     @PostMapping(value = "/hero", consumes = {"multipart/form-data"})
@@ -57,17 +57,17 @@ public class AdminSetupController {
     }
 
     @PostMapping(value = "/blog", consumes = {"application/json"})
-    public ResponseEntity<BlogSetupResponse> updateBlogSetup(
-            @Valid @RequestBody AddBlogSetupRequest request
+    public ResponseEntity<BlogPostsResponse> updateBlogSetup(
+            @Valid @RequestBody SaveBlogPostsRequest request
     ) {
-        return ResponseEntity.ok(blogSetupService.updateBlogSetup(request));
+        return ResponseEntity.ok(blogPostService.saveBlogPosts(request));
     }
 
-    @PostMapping(value = "/blog/images/{slot}", consumes = {"multipart/form-data"})
-    public ResponseEntity<BlogSetupResponse> updateBlogImage(
-            @PathVariable int slot,
+    @PostMapping(value = "/blog/images/{postId}", consumes = {"multipart/form-data"})
+    public ResponseEntity<BlogPostsResponse> updateBlogImage(
+            @PathVariable Long postId,
             @RequestParam("image") MultipartFile image
     ) {
-        return ResponseEntity.ok(blogSetupService.updateBlogImage(slot, image));
+        return ResponseEntity.ok(blogPostService.updateBlogImage(postId, image));
     }
 }

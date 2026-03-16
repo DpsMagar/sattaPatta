@@ -92,7 +92,7 @@ public class SecurityConfig {
                                 "/", "/login", "/register",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
                                 "/product", "/product/**", "/product-detail", "/product-detail/**",
-                                "/blog", "/blog/**",
+                                "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
                                 "/shoping-cart", "/shoping-cart/**"

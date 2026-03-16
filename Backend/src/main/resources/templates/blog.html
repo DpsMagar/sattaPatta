@@ -261,13 +261,9 @@
 
 	<section class="blog-hero">
 		<div class="container">
-			<span class="blog-kicker">Thrift Journal</span>
-			<h1 class="blog-heading">Second-hand stories with cleaner styling, smarter buying, and better resale instincts.</h1>
-			<p class="blog-dek">Use the admin blog setup to shape this page, then let these editorial blocks spotlight vintage finds, upcycling ideas, and outfit-building advice that actually fits the SattaPatta marketplace.</p>
-
-			<div class="blog-spotlight row">
+			<div class="blog-spotlight row" th:if="${heroBlogPost != null}">
 				<div class="col-lg-8 p-b-30">
-					<a href="/blog-detail" th:href="@{/blog-detail(post=${heroBlogPost.index})}" class="blog-feature-card">
+					<a href="/blog-detail" th:href="@{/blog-detail(post=${heroBlogPost.id})}" class="blog-feature-card">
 						<div class="blog-feature-media" th:style="'background-image:url(' + ${heroBlogPost.image} + ');'">
 							<div class="blog-feature-overlay">
 								<div class="blog-feature-copy">
@@ -289,7 +285,7 @@
 
 				<div class="col-lg-4 p-b-30">
 					<div class="blog-side-stack">
-						<a href="/blog-detail" th:each="post : ${secondaryBlogPosts}" th:href="@{/blog-detail(post=${post.index})}" class="blog-side-card">
+						<a href="/blog-detail" th:each="post : ${secondaryBlogPosts}" th:href="@{/blog-detail(post=${post.id})}" class="blog-side-card">
 							<img th:src="${post.image}" src="/images/blog-05.jpg" alt="Blog image">
 							<div class="blog-side-copy">
 								<span class="blog-chip" th:text="${post.category}">Vintage Finds</span>
@@ -299,6 +295,10 @@
 						</a>
 					</div>
 				</div>
+			</div>
+			<div class="blog-panel" th:if="${heroBlogPost == null}">
+				<div class="blog-panel-title">No Blog Posts Yet</div>
+				<p class="stext-111 cl6">Create blog posts from the admin panel to populate this page.</p>
 			</div>
 		</div>
 	</section>
@@ -311,7 +311,7 @@
 						<div class="blog-panel-title">Latest Stories</div>
 						<div class="blog-story-list">
 							<article class="blog-story-item" th:each="post : ${blogPosts}">
-								<a href="/blog-detail" th:href="@{/blog-detail(post=${post.index})}">
+									<a href="/blog-detail" th:href="@{/blog-detail(post=${post.id})}">
 									<img th:src="${post.image}" src="/images/blog-04.jpg" alt="Story image">
 								</a>
 								<div class="blog-story-body">
@@ -320,7 +320,7 @@
 										<span class="blog-chip" th:text="${post.date}">12 Mar 2026</span>
 									</div>
 									<h3>
-										<a href="/blog-detail" th:href="@{/blog-detail(post=${post.index})}" th:text="${post.title}" class="ltext-108 cl2 hov-cl1 trans-04">Story title</a>
+										<a href="/blog-detail" th:href="@{/blog-detail(post=${post.id})}" th:text="${post.title}" class="ltext-108 cl2 hov-cl1 trans-04">Story title</a>
 									</h3>
 									<p th:text="${post.excerpt}">Story excerpt</p>
 									<div class="blog-story-meta">

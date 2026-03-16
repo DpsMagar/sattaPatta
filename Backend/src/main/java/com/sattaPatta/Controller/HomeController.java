@@ -1,14 +1,14 @@
 package com.sattaPatta.Controller;
 
-import com.sattaPatta.DTO.Admin.BlogSetupResponse;
+import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
-import com.sattaPatta.Services.admin.AdminBlogSetupService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -31,7 +31,7 @@ public class HomeController {
 
     private final CustomerItemService customerItemService;
     private final ItemRepository itemRepository;
-    private final AdminBlogSetupService blogSetupService;
+    private final BlogPostService blogPostService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -67,13 +67,12 @@ public class HomeController {
 
     @GetMapping({"/blog", "/blog.html"})
     public String blog(Model model) {
-        BlogSetupResponse blogSetup = blogSetupService.getBlogSetup();
-        List<BlogPostCard> blogPosts = buildBlogPosts(blogSetup);
+        List<BlogPostCard> blogPosts = buildBlogPosts(blogPostService.loadBlogPosts());
         model.addAttribute("blogPosts", blogPosts);
-        model.addAttribute("heroBlogPost", blogPosts.get(0));
+        model.addAttribute("heroBlogPost", blogPosts.isEmpty() ? null : blogPosts.get(0));
         model.addAttribute("secondaryBlogPosts", blogPosts.stream().skip(1).toList());
-        model.addAttribute("blogCategories", splitCsv(blogSetup.getBlogCategories()));
-        model.addAttribute("blogTags", splitCsv(blogSetup.getBlogTags()));
+        model.addAttribute("blogCategories", blogPosts.stream().map(BlogPostCard::category).filter(value -> value != null && !value.isBlank()).distinct().toList());
+        model.addAttribute("blogTags", blogPosts.stream().flatMap(post -> splitCsv(post.tags()).stream()).distinct().toList());
         List<ProductView> products = loadProductsWithFallback();
         model.addAttribute("products", products);
         model.addAttribute("featuredProducts", products.stream().limit(3).toList());
@@ -81,16 +80,17 @@ public class HomeController {
     }
 
     @GetMapping({"/blog-detail", "/blog-detail.html"})
-    public String blogDetail(@RequestParam(value = "post", required = false) Integer postIndex, Model model) {
-        BlogSetupResponse blogSetup = blogSetupService.getBlogSetup();
-        List<BlogPostCard> blogPosts = buildBlogPosts(blogSetup);
-        int selectedIndex = postIndex == null ? 1 : Math.max(1, Math.min(postIndex, blogPosts.size()));
-        BlogPostCard selectedPost = blogPosts.get(selectedIndex - 1);
+    public String blogDetail(@RequestParam(value = "post", required = false) Long postId, Model model) {
+        List<BlogPostCard> blogPosts = buildBlogPosts(blogPostService.loadBlogPosts());
+        BlogPostCard selectedPost = blogPosts.stream()
+                .filter(post -> post.id().equals(postId))
+                .findFirst()
+                .orElse(blogPosts.stream().findFirst().orElse(null));
 
         model.addAttribute("selectedBlogPost", selectedPost);
-        model.addAttribute("relatedBlogPosts", blogPosts.stream().filter(post -> post.index() != selectedPost.index()).toList());
-        model.addAttribute("blogCategories", splitCsv(blogSetup.getBlogCategories()));
-        model.addAttribute("blogTags", splitCsv(blogSetup.getBlogTags()));
+        model.addAttribute("relatedBlogPosts", selectedPost == null ? List.of() : blogPosts.stream().filter(post -> !post.id().equals(selectedPost.id())).toList());
+        model.addAttribute("blogCategories", blogPosts.stream().map(BlogPostCard::category).filter(value -> value != null && !value.isBlank()).distinct().toList());
+        model.addAttribute("blogTags", blogPosts.stream().flatMap(post -> splitCsv(post.tags()).stream()).distinct().toList());
         List<ProductView> products = loadProductsWithFallback();
         model.addAttribute("featuredProducts", products.stream().limit(3).toList());
         return "blog-detail";
@@ -274,56 +274,49 @@ public class HomeController {
     }
 
     private List<String> splitCsv(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return List.of();
+        }
         return Stream.of(csv.split(","))
                 .map(String::trim)
                 .filter(value -> !value.isBlank())
                 .toList();
     }
 
-    private List<BlogPostCard> buildBlogPosts(BlogSetupResponse blogSetup) {
-        return List.of(
-                new BlogPostCard(
-                        1,
-                        blogSetup.getBlogPostOneTitle(),
-                        blogSetup.getBlogPostOneExcerpt(),
-                        blogSetup.getBlogPostOneCategory(),
-                        blogSetup.getBlogPostOneAuthor(),
-                        blogSetup.getBlogPostOneDate(),
-                        blogSetup.getBlogPostOneComments(),
-                        blogSetup.getBlogPostOneImage()
-                ),
-                new BlogPostCard(
-                        2,
-                        blogSetup.getBlogPostTwoTitle(),
-                        blogSetup.getBlogPostTwoExcerpt(),
-                        blogSetup.getBlogPostTwoCategory(),
-                        blogSetup.getBlogPostTwoAuthor(),
-                        blogSetup.getBlogPostTwoDate(),
-                        blogSetup.getBlogPostTwoComments(),
-                        blogSetup.getBlogPostTwoImage()
-                ),
-                new BlogPostCard(
-                        3,
-                        blogSetup.getBlogPostThreeTitle(),
-                        blogSetup.getBlogPostThreeExcerpt(),
-                        blogSetup.getBlogPostThreeCategory(),
-                        blogSetup.getBlogPostThreeAuthor(),
-                        blogSetup.getBlogPostThreeDate(),
-                        blogSetup.getBlogPostThreeComments(),
-                        blogSetup.getBlogPostThreeImage()
-                )
-        );
+    private List<BlogPostCard> buildBlogPosts(List<BlogPostItemResponse> posts) {
+        return posts.stream()
+                .map(post -> new BlogPostCard(
+                        post.getId(),
+                        post.getTitle(),
+                        post.getExcerpt(),
+                        post.getCategory(),
+                        post.getAuthor(),
+                        post.getPublishDate(),
+                        post.getCommentsLabel(),
+                        post.getImage(),
+                        post.getDetailParagraphOne(),
+                        post.getDetailQuote(),
+                        post.getDetailParagraphTwo(),
+                        post.getDetailParagraphThree(),
+                        post.getTags()
+                ))
+                .toList();
     }
 
     public record BlogPostCard(
-            int index,
+            Long id,
             String title,
             String excerpt,
             String category,
             String author,
             String date,
             String comments,
-            String image
+            String image,
+            String detailParagraphOne,
+            String detailQuote,
+            String detailParagraphTwo,
+            String detailParagraphThree,
+            String tags
     ) {
     }
 }

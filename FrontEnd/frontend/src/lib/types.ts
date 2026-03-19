@@ -54,6 +54,9 @@ export type AdminProduct = {
     price: number;
     status: string;
     createdAt: string;
+    verificationNotes?: string | null;
+    reviewedBy?: string | null;
+    reviewedAt?: string | null;
 };
 
 export type AdminOrder = {

@@ -55,7 +55,7 @@ public class DashboardController {
             @PathVariable Long id,
             @Valid @RequestBody ProductActionRequest request
     ) {
-        return ResponseEntity.ok(productService.handleAction(id, request.getAction()));
+        return ResponseEntity.ok(productService.handleAction(id, request.getAction(), request.getNotes()));
     }
 
     @GetMapping("/orders")

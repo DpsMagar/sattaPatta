@@ -271,17 +271,7 @@ public class HomeController {
     }
 
     private List<ProductView> loadProductsWithFallback() {
-        List<ProductView> liveProducts = itemRepository.listStorefrontProductViews();
-
-        if (liveProducts.isEmpty()) {
-            return List.of(
-                    new ProductView(1L, "Sweater", "minimal-chair", "NPR 1200", "/images/sweater.png"),
-                    new ProductView(2L, "Jeans", "modern-lamp", "NPR 800", "/images/jeans.png"),
-                    new ProductView(3L, "Jacket", "wooden-table", "NPR 2500", "/images/jacket.png")
-            );
-        }
-
-        return liveProducts;
+        return itemRepository.listStorefrontProductViews();
     }
 
     private List<String> splitCsv(String csv) {

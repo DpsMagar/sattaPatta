@@ -23,5 +23,8 @@ public class AdminProductResponse {
     private Integer price;
     private String status;
     private LocalDateTime createdAt;
+    private String verificationNotes;
+    private String reviewedBy;
+    private LocalDateTime reviewedAt;
 }
 

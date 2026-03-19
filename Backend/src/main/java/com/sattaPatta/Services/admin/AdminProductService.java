@@ -8,8 +8,10 @@ import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.ProductAction;
 import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.ItemVerification;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Repositories.ItemVerificationRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -25,6 +27,7 @@ import java.util.Optional;
 public class AdminProductService {
 
     private final ItemRepository itemRepository;
+    private final ItemVerificationRepository itemVerificationRepository;
     private final UserRepository userRepository;
 
     @Transactional(readOnly = true)
@@ -57,24 +60,40 @@ public class AdminProductService {
     }
 
     @Transactional
-    public AdminProductResponse handleAction(Long id, ProductAction action) {
-        Item item = itemRepository.findById(id)
+    public AdminProductResponse handleAction(Long id, ProductAction action, String notes) {
+        Item item = itemRepository.findByIdAndIsDeletedFalse(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+        User admin = resolveCurrentUser();
+        if (admin.getRole() != Role.ADMIN && admin.getRole() != Role.SUPER_ADMIN) {
+            throw new IllegalStateException("Only administrators can moderate listings");
+        }
+
+        ItemStatus currentStatus = item.getStatus() != null ? item.getStatus() : ItemStatus.PENDING_VERIFICATION;
+        validateModerationAction(currentStatus, action);
 
         switch (action) {
             case APPROVE -> item.setStatus(ItemStatus.VERIFIED);
-            case REJECT -> {
-                item.setStatus(ItemStatus.REMOVED);
-                item.setIsDeleted(true);
-            }
+            case REJECT -> item.setStatus(ItemStatus.REMOVED);
             default -> throw new IllegalArgumentException("Unsupported action");
         }
+        item.setIsDeleted(false);
 
         Item updated = itemRepository.save(item);
-        return toResponse(updated);
+        ItemVerification verification = itemVerificationRepository.save(ItemVerification.builder()
+                .item(updated)
+                .admin(admin)
+                .approved(ProductAction.APPROVE.equals(action))
+                .remarks(resolveVerificationNotes(action, notes))
+                .build());
+
+        return toResponse(updated, verification);
     }
 
     private AdminProductResponse toResponse(Item item) {
+        return toResponse(item, null);
+    }
+
+    private AdminProductResponse toResponse(Item item, ItemVerification verification) {
         return AdminProductResponse.builder()
                 .id(item.getId())
                 .title(item.getTitle())
@@ -87,7 +106,30 @@ public class AdminProductService {
                 .price(item.getPrice())
                 .status(item.getStatus() != null ? item.getStatus().name() : ItemStatus.PENDING_VERIFICATION.name())
                 .createdAt(item.getCreatedAt())
+                .verificationNotes(verification != null ? verification.getRemarks() : null)
+                .reviewedBy(verification != null && verification.getAdmin() != null ? verification.getAdmin().getUsername() : null)
+                .reviewedAt(verification != null ? verification.getCreatedAt() : null)
                 .build();
+    }
+
+    private void validateModerationAction(ItemStatus currentStatus, ProductAction action) {
+        if (!ItemStatus.PENDING_VERIFICATION.equals(currentStatus)) {
+            throw new IllegalStateException("Only pending listings can be moderated");
+        }
+    }
+
+    private String resolveVerificationNotes(ProductAction action, String notes) {
+        String normalizedNotes = notes == null ? null : notes.trim();
+        if (ProductAction.REJECT.equals(action)) {
+            if (normalizedNotes == null || normalizedNotes.isBlank()) {
+                throw new IllegalArgumentException("Rejection notes are required");
+            }
+            return normalizedNotes;
+        }
+        if (normalizedNotes == null || normalizedNotes.isBlank()) {
+            return "Approved for storefront";
+        }
+        return normalizedNotes;
     }
 
     private String resolveListingType(Item item) {

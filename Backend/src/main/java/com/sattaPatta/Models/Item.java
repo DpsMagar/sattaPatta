@@ -155,6 +155,7 @@ import java.util.List;
                 END AS primaryImage
             FROM items i
             WHERE i.is_deleted = false
+              AND i.status = 'VERIFIED'
             ORDER BY i.created_at DESC
         """
 )
@@ -173,7 +174,10 @@ import java.util.List;
                         @ColumnResult(name = "listingType", type = String.class),
                         @ColumnResult(name = "price", type = Integer.class),
                         @ColumnResult(name = "status", type = String.class),
-                        @ColumnResult(name = "createdAt", type = LocalDateTime.class)
+                        @ColumnResult(name = "createdAt", type = LocalDateTime.class),
+                        @ColumnResult(name = "verificationNotes", type = String.class),
+                        @ColumnResult(name = "reviewedBy", type = String.class),
+                        @ColumnResult(name = "reviewedAt", type = LocalDateTime.class)
                 }
         )
 )
@@ -196,9 +200,20 @@ import java.util.List;
                 END AS listingType,
                 COALESCE(i.price, 0) AS price,
                 COALESCE(i.status, 'PENDING_VERIFICATION') AS status,
-                i.created_at AS createdAt
+                i.created_at AS createdAt,
+                latest_iv.remarks AS verificationNotes,
+                verifier.username AS reviewedBy,
+                latest_iv.created_at AS reviewedAt
             FROM items i
             LEFT JOIN users u ON u.id = i.user_id
+            LEFT JOIN item_verifications latest_iv ON latest_iv.id = (
+                SELECT iv2.id
+                FROM item_verifications iv2
+                WHERE iv2.item_id = i.id
+                ORDER BY iv2.created_at DESC, iv2.id DESC
+                LIMIT 1
+            )
+            LEFT JOIN users verifier ON verifier.id = latest_iv.admin_id
             WHERE i.is_deleted = false
             ORDER BY i.created_at DESC
         """

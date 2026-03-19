@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiFetch, apiJson, API_BASE } from "@/src/lib/api";
+import { apiJson, API_BASE } from "@/src/lib/api";
 import type { AdminProduct, ProductAction } from "@/src/lib/types";
 
 const humanize = (value: string) =>
@@ -47,11 +47,18 @@ const initialFilters: ProductFilters = {
 
 const FILTER_DEBOUNCE_MS = 300;
 
+type ModerationDialogState = {
+    row: AdminProduct;
+    action: ProductAction;
+};
+
 export default function ProductsPage() {
     const [rows, setRows] = useState<AdminProduct[]>([]);
     const [loading, setLoading] = useState(true);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
     const [viewTarget, setViewTarget] = useState<AdminProduct | null>(null);
+    const [moderationTarget, setModerationTarget] = useState<ModerationDialogState | null>(null);
+    const [moderationNotes, setModerationNotes] = useState("");
     const [error, setError] = useState<string | null>(null);
     const [draftFilters, setDraftFilters] = useState<ProductFilters>(initialFilters);
     const [appliedFilters, setAppliedFilters] = useState<ProductFilters>(initialFilters);
@@ -80,21 +87,47 @@ export default function ProductsPage() {
         return () => clearTimeout(timeout);
     }, [draftFilters]);
 
-    const handleAction = useCallback(async (id: number, action: ProductAction) => {
-        setActionTarget(id);
+    const openModerationDialog = useCallback((row: AdminProduct, action: ProductAction) => {
         setError(null);
+        setModerationTarget({ row, action });
+        setModerationNotes(action === "APPROVE" ? "Approved for storefront" : "");
+    }, []);
+
+    const closeModerationDialog = useCallback(() => {
+        if (actionTarget != null) {
+            return;
+        }
+        setModerationTarget(null);
+        setModerationNotes("");
+    }, [actionTarget]);
+
+    const handleAction = useCallback(async () => {
+        if (!moderationTarget) {
+            return;
+        }
+        const { row, action } = moderationTarget;
+        const notes = moderationNotes.trim();
+        if (action === "REJECT" && !notes) {
+            setError("Rejection reason is required");
+            return;
+        }
         try {
-            await apiFetch(`/admin/products/${id}`, {
+            setActionTarget(row.id);
+            setError(null);
+            const response = await apiJson<AdminProduct>(`/admin/products/${row.id}`, {
                 method: "PATCH",
-                body: JSON.stringify({ action }),
+                body: JSON.stringify({ action, notes }),
             });
             await loadProducts();
+            setViewTarget((current) => (current?.id === row.id ? response : current));
+            setModerationTarget(null);
+            setModerationNotes("");
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to update product");
         } finally {
             setActionTarget(null);
         }
-    }, [loadProducts]);
+    }, [loadProducts, moderationNotes, moderationTarget]);
 
     const filteredRows = useMemo(() => {
         return rows.filter((row) => {
@@ -171,6 +204,18 @@ export default function ProductsPage() {
                                     <label>Created</label>
                                     <p>{new Date(viewTarget.createdAt).toLocaleString("en-IN")}</p>
                                 </div>
+                                <div>
+                                    <label>Reviewed By</label>
+                                    <p>{viewTarget.reviewedBy ?? "-"}</p>
+                                </div>
+                                <div>
+                                    <label>Reviewed At</label>
+                                    <p>{viewTarget.reviewedAt ? new Date(viewTarget.reviewedAt).toLocaleString("en-IN") : "-"}</p>
+                                </div>
+                                <div style={{ gridColumn: "1 / -1" }}>
+                                    <label>Verification Notes</label>
+                                    <p>{viewTarget.verificationNotes ?? "-"}</p>
+                                </div>
                             </div>
                         </div>
                         <div className="modal-footer">
@@ -180,7 +225,7 @@ export default function ProductsPage() {
                                         className="btn btn-primary"
                                         type="button"
                                         disabled={actionTarget === viewTarget.id}
-                                        onClick={() => void handleAction(viewTarget.id, "APPROVE")}
+                                        onClick={() => openModerationDialog(viewTarget, "APPROVE")}
                                     >
                                         {actionTarget === viewTarget.id ? "Approving..." : "Approve"}
                                     </button>
@@ -188,7 +233,7 @@ export default function ProductsPage() {
                                         className="btn btn-danger"
                                         type="button"
                                         disabled={actionTarget === viewTarget.id}
-                                        onClick={() => void handleAction(viewTarget.id, "REJECT")}
+                                        onClick={() => openModerationDialog(viewTarget, "REJECT")}
                                     >
                                         {actionTarget === viewTarget.id ? "Rejecting..." : "Reject"}
                                     </button>
@@ -196,6 +241,62 @@ export default function ProductsPage() {
                             )}
                             <button className="btn btn-cancel" type="button" onClick={() => setViewTarget(null)}>
                                 Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {moderationTarget && (
+                <div className="modal-overlay">
+                    <div className="modal modal-sm">
+                        <div className="modal-header">
+                            <div>
+                                <p className="eyebrow">Confirmation</p>
+                                <h2>{moderationTarget.action === "APPROVE" ? "Approve listing" : "Reject listing"}</h2>
+                            </div>
+                            <button
+                                className="close-btn"
+                                onClick={closeModerationDialog}
+                                disabled={actionTarget === moderationTarget.row.id}
+                            >
+                                ×
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <p className="modal-copy">
+                                {moderationTarget.action === "APPROVE"
+                                    ? `Approve "${moderationTarget.row.title}" and publish it to the storefront?`
+                                    : `Reject "${moderationTarget.row.title}" and keep it hidden from the storefront.`}
+                            </p>
+                            <div className="form-field">
+                                <label>{moderationTarget.action === "APPROVE" ? "Approval Note" : "Rejection Reason"}</label>
+                                <textarea
+                                    value={moderationNotes}
+                                    onChange={(e) => setModerationNotes(e.target.value)}
+                                    placeholder={moderationTarget.action === "APPROVE" ? "Approved for storefront" : "Explain why this listing was rejected"}
+                                    rows={4}
+                                />
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button
+                                className="btn btn-cancel"
+                                type="button"
+                                onClick={closeModerationDialog}
+                                disabled={actionTarget === moderationTarget.row.id}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className={`btn ${moderationTarget.action === "APPROVE" ? "btn-primary" : "btn-danger"}`}
+                                type="button"
+                                disabled={actionTarget === moderationTarget.row.id}
+                                onClick={() => void handleAction()}
+                            >
+                                {actionTarget === moderationTarget.row.id
+                                    ? moderationTarget.action === "APPROVE" ? "Approving..." : "Rejecting..."
+                                    : moderationTarget.action === "APPROVE" ? "Confirm Approve" : "Confirm Reject"}
                             </button>
                         </div>
                     </div>
@@ -359,7 +460,7 @@ export default function ProductsPage() {
                                                     className="link-action"
                                                     type="button"
                                                     disabled={actionTarget === row.id}
-                                                    onClick={() => void handleAction(row.id, "APPROVE")}
+                                                    onClick={() => openModerationDialog(row, "APPROVE")}
                                                 >
                                                     Approve
                                                 </button>
@@ -367,7 +468,7 @@ export default function ProductsPage() {
                                                     className="link-action danger"
                                                     type="button"
                                                     disabled={actionTarget === row.id}
-                                                    onClick={() => void handleAction(row.id, "REJECT")}
+                                                    onClick={() => openModerationDialog(row, "REJECT")}
                                                 >
                                                     Reject
                                                 </button>
@@ -403,6 +504,9 @@ export default function ProductsPage() {
           border: 1px solid #e5e7eb;
           box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
         }
+        .modal-sm {
+          width: min(520px, 92vw);
+        }
         .modal-header {
           display: flex;
           justify-content: space-between;
@@ -420,6 +524,10 @@ export default function ProductsPage() {
           margin: 4px 0 14px;
           font-size: 15px;
           color: #0f172a;
+        }
+        .modal-copy {
+          margin-bottom: 18px;
+          line-height: 1.6;
         }
                         .image-strip {
           display: grid;
@@ -456,6 +564,29 @@ export default function ProductsPage() {
           justify-content: flex-end;
           gap: 10px;
           margin-top: 10px;
+        }
+        .form-field label {
+          display: block;
+          margin-bottom: 8px;
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #64748b;
+        }
+        .form-field textarea {
+          width: 100%;
+          border: 1px solid #dbe3ef;
+          border-radius: 12px;
+          padding: 12px 14px;
+          font-size: 14px;
+          color: #0f172a;
+          resize: vertical;
+          min-height: 110px;
+          outline: none;
+        }
+        .form-field textarea:focus {
+          border-color: #94a3b8;
+          box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
         }
         .btn {
           padding: 10px 16px;

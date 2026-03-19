@@ -25,10 +25,12 @@ public class AdminSettingsService {
 
     private final PlatformSettingsRepository settingsRepository;
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
-    private static final String DEFAULT_HEADING_ONE = "Discover Something New";
-    private static final String DEFAULT_SUB_HEADING_ONE = "Find quality picks from trusted local sellers.";
-    private static final String DEFAULT_HEADING_TWO = "Sell With Confidence";
-    private static final String DEFAULT_SUB_HEADING_TWO = "List your product in minutes and reach verified buyers.";
+    private static final String DEFAULT_LANDING_IMAGE_ONE = "/images/slide-01.jpg";
+    private static final String DEFAULT_LANDING_IMAGE_TWO = "/images/slide-02.jpg";
+    private static final String DEFAULT_HEADING_ONE = "NEW SEASON";
+    private static final String DEFAULT_SUB_HEADING_ONE = "Women Collection 2018";
+    private static final String DEFAULT_HEADING_TWO = "Jackets & Coats";
+    private static final String DEFAULT_SUB_HEADING_TWO = "Men New-Season";
     private static final String DEFAULT_ABOUT_STORY_TITLE = "Our Story";
     private static final String DEFAULT_ABOUT_STORY_PARAGRAPH_ONE = "SattaPatta is built for local discovery, trusted resale, and cleaner everyday commerce. We want buyers to find worthwhile products faster and sellers to present them with confidence.";
     private static final String DEFAULT_ABOUT_STORY_PARAGRAPH_TWO = "The platform focuses on practical listings, approachable design, and a marketplace experience that feels local instead of anonymous. Better structure leads to better buying decisions.";
@@ -181,8 +183,8 @@ public class AdminSettingsService {
 
     private HeroSetupResponse toHeroResponse(PlatformSettings settings) {
         return HeroSetupResponse.builder()
-                .landingImageOne(settings.getLandingImageOne())
-                .landingImageTwo(settings.getLandingImageTwo())
+                .landingImageOne(resolvePublicImage(settings.getLandingImageOne(), DEFAULT_LANDING_IMAGE_ONE))
+                .landingImageTwo(resolvePublicImage(settings.getLandingImageTwo(), DEFAULT_LANDING_IMAGE_TWO))
                 .landingHeadingOne(valueOrDefault(settings.getLandingHeadingOne(), DEFAULT_HEADING_ONE))
                 .landingSubHeadingOne(valueOrDefault(settings.getLandingSubHeadingOne(), DEFAULT_SUB_HEADING_ONE))
                 .landingHeadingTwo(valueOrDefault(settings.getLandingHeadingTwo(), DEFAULT_HEADING_TWO))

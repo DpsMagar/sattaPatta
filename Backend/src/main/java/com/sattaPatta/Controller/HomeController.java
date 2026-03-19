@@ -2,6 +2,7 @@ package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupResponse;
+import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
@@ -38,16 +39,21 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
+        HeroSetupResponse heroSetup = settingsService.getHeroSetup();
         model.addAttribute("title", "Featured Products");
         model.addAttribute("description", "Handpicked favorites");
         model.addAttribute("products", loadProductsWithFallback());
+        model.addAttribute("heroSlides", List.of(
+                new HeroSlide(heroSetup.getLandingImageOne(), heroSetup.getLandingSubHeadingOne(), heroSetup.getLandingHeadingOne()),
+                new HeroSlide(heroSetup.getLandingImageTwo(), heroSetup.getLandingSubHeadingTwo(), heroSetup.getLandingHeadingTwo())
+        ));
 
         return "index";
     }
 
     @GetMapping({"/index.html"})
     public String indexAlias() {
-        return "index";
+        return "redirect:/";
     }
 
     @GetMapping({"/product", "/product.html"})
@@ -322,6 +328,13 @@ public class HomeController {
             String detailParagraphTwo,
             String detailParagraphThree,
             String tags
+    ) {
+    }
+
+    public record HeroSlide(
+            String image,
+            String subHeading,
+            String heading
     ) {
     }
 }

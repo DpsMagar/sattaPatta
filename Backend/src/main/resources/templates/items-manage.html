@@ -6,7 +6,16 @@
         <div class="manage-shell">
 
             <div class="manage-card p-b-5">
-                <h3 class="mtext-109 cl2 p-b-15">Add New Item</h3>
+                <div class="manage-header p-b-15">
+                    <h3 class="mtext-109 cl2">Add New Item</h3>
+                    <div class="token-actions">
+                        <div class="token-summary">
+                            <span class="token-summary-label">Total tokens:</span>
+                            <span class="token-summary-value" th:text="${totalTokens}">0</span>
+                        </div>
+                        <a class="token-load-btn" th:href="@{/wallet/tokens/load}">Load Tokens</a>
+                    </div>
+                </div>
 
                 <div class="p-b-12" th:if="${successMessage}">
                     <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">Item submitted for verification!</div>
@@ -137,6 +146,21 @@
     <style>
         .manage-shell { width: min(96vw, 1480px); margin: 0 auto; }
         .manage-card { background: #fff; border: 1px solid #eceef5; border-radius: 14px; padding: 18px 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.03); margin-bottom: 16px; }
+        .manage-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .token-actions { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; }
+        .token-summary {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            min-height: 38px; text-align: right; line-height: 1;
+        }
+        .token-summary-label { font-size: 13px; color: #55607a; font-weight: 600; line-height: 1; }
+        .token-summary-value { font-size: 18px; color: #1f2937; font-weight: 700; line-height: 1; }
+        .token-load-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #111827;
+            background: #111827; color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .token-load-btn:hover { background: #fff; color: #111827; border-color: #111827; }
         .listing-form-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 10px 12px; }
         .field-group { display: flex; flex-direction: column; gap: 6px; }
         .field-group label { font-size: 12px; color: #55607a; font-weight: 600; }
@@ -159,6 +183,9 @@
             .field-wide { grid-column: span 2; }
         }
         @media (max-width: 640px) {
+            .manage-header { flex-direction: column; align-items: flex-start; }
+            .token-actions { margin-left: 0; flex-wrap: wrap; }
+            .token-summary { margin-left: 0; text-align: left; }
             .listing-form-grid { grid-template-columns: 1fr; }
             .field-wide { grid-column: span 1; }
         }

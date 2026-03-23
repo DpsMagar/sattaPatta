@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
@@ -31,5 +32,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
     List<Transaction> findAllByOrderByCreatedAtDesc();
+
+    Optional<Transaction> findByMerchantTransactionUuid(String merchantTransactionUuid);
 }
 

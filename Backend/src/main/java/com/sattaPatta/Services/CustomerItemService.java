@@ -6,6 +6,7 @@ import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Repositories.TokenWalletRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -26,6 +27,7 @@ import java.util.UUID;
 public class CustomerItemService {
 
     private final ItemRepository itemRepository;
+    private final TokenWalletRepository tokenWalletRepository;
     private final UserRepository userRepository;
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
 
@@ -61,6 +63,13 @@ public class CustomerItemService {
     public List<Item> getMyItems() {
         User user = resolveCurrentUser();
         return itemRepository.findByUserOrderByCreatedAtDesc(user);
+    }
+
+    public int getMyTokenBalance() {
+        User user = resolveCurrentUser();
+        return tokenWalletRepository.findByUser(user)
+                .map(wallet -> wallet.getBalance())
+                .orElse(0);
     }
 
     private User resolveCurrentUser() {

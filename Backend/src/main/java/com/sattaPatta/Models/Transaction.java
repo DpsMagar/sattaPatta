@@ -63,6 +63,11 @@ public class Transaction extends BaseEntity {
     @Column(nullable = false)
     private Integer amount;
 
+    @Column(unique = true)
+    private String merchantTransactionUuid;
+
+    private String gatewayReferenceId;
+
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 

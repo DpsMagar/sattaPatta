@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Load Tokens')">
+<body>
+<main>
+    <section class="bg0 p-t-80 p-b-70">
+        <div class="token-page-shell">
+            <div class="token-page-card">
+                <div class="token-page-head">
+                    <div>
+                        <h3 class="mtext-109 cl2">Load Tokens</h3>
+                        <p class="stext-111 cl6">Top up your wallet using the pricing configured in platform settings.</p>
+                    </div>
+                    <div class="token-page-balance">
+                        <span>Current balance</span>
+                        <strong th:text="${totalTokens}">0</strong>
+                    </div>
+                </div>
+
+                <div class="token-meta">
+                    <div class="token-meta-card">
+                        <span>Price per token</span>
+                        <strong>Rs <span th:text="${tokenPrice}">100</span></strong>
+                    </div>
+                    <div class="token-meta-card">
+                        <span>Tokens per listing</span>
+                        <strong th:text="${tokensPerListing}">1</strong>
+                    </div>
+                    <div class="token-meta-card">
+                        <span>eSewa status</span>
+                        <strong th:text="${esewaEnabled} ? 'Enabled' : 'Disabled'">Enabled</strong>
+                    </div>
+                </div>
+
+                <div class="p-b-12" th:if="${successMessage}">
+                    <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">Tokens loaded successfully.</div>
+                </div>
+                <div class="p-b-12" th:if="${errorMessage}">
+                    <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">Unable to initiate eSewa payment.</div>
+                </div>
+
+                <form th:action="@{/wallet/tokens/esewa/initiate}" method="post" class="token-page-form" th:if="${esewaEnabled}">
+                    <div class="field-group">
+                        <label>Select a token pack</label>
+                        <div class="token-pack-grid">
+                            <label class="token-pack-card" th:each="pack, iter : ${suggestedPacks}">
+                                <input
+                                        type="radio"
+                                        name="tokenCount"
+                                        th:value="${pack.tokenCount}"
+                                        th:checked="${iter.index == 0}"
+                                        th:attr="data-total=${pack.totalAmount}">
+                                <span class="token-pack-chip" th:text="${pack.tokenCount} + ' tokens'">1 token</span>
+                                <strong>Rs <span th:text="${pack.totalAmount}">100</span></strong>
+                                <small>
+                                    Covers
+                                    <span th:text="${pack.tokenCount / tokensPerListing}">1</span>
+                                    listing<span th:text="${pack.tokenCount / tokensPerListing > 1} ? 's' : ''"></span>
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="tokenCountCustom">Custom token quantity</label>
+                        <input id="tokenCountCustom" type="number" min="1" th:value="${tokensPerListing}" class="stext-111 cl2">
+                        <p class="token-page-note">Changing this updates the purchase total using the token price from platform settings.</p>
+                    </div>
+
+                    <input id="tokenCount" name="tokenCount" type="hidden" th:value="${tokensPerListing}">
+
+                    <div class="token-summary-bar">
+                        <span>You are loading <strong id="selectedTokenCount" th:text="${tokensPerListing}">1</strong> tokens</span>
+                        <span>Total: <strong id="selectedTotalAmount">Rs 0</strong></span>
+                    </div>
+
+                    <div class="token-page-actions">
+                        <button type="submit" class="token-page-btn">Continue with eSewa</button>
+                        <a th:href="@{/items/manage}" class="token-page-link">Back to listings</a>
+                    </div>
+                </form>
+
+                <div class="token-page-disabled" th:if="${!esewaEnabled}">
+                    <p class="stext-111 cl6">eSewa is currently disabled in platform settings. Enable it from admin settings before accepting token top-ups.</p>
+                    <a th:href="@{/items/manage}" class="token-page-link">Back to listings</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .token-page-shell { width: min(92vw, 760px); margin: 0 auto; }
+        .token-page-card { background: #fff; border: 1px solid #eceef5; border-radius: 18px; padding: 24px; box-shadow: 0 10px 24px rgba(0,0,0,0.04); }
+        .token-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+        .token-page-balance { min-width: 170px; padding: 14px 16px; border-radius: 16px; background: #f7f8ff; text-align: right; }
+        .token-page-balance span { display: block; font-size: 12px; color: #6b7280; font-weight: 600; }
+        .token-page-balance strong { display: block; margin-top: 6px; font-size: 28px; color: #111827; }
+        .token-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .token-meta-card { padding: 14px 16px; border: 1px solid #e6eaf5; border-radius: 14px; background: #fbfcff; }
+        .token-meta-card span { display: block; font-size: 12px; color: #64748b; font-weight: 600; }
+        .token-meta-card strong { display: block; margin-top: 6px; font-size: 18px; color: #111827; }
+        .token-page-form { display: grid; gap: 18px; }
+        .field-group { display: flex; flex-direction: column; gap: 8px; }
+        .field-group label { font-size: 13px; color: #55607a; font-weight: 600; }
+        .field-group input { width: 100%; border: 1px solid #d6dcea; border-radius: 10px; padding: 12px 14px; font-size: 14px; background: #fff; }
+        .token-pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .token-pack-card {
+            position: relative; display: grid; gap: 8px; padding: 16px; border: 1px solid #d9dfef; border-radius: 16px;
+            background: #fff; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .token-pack-card:hover { border-color: #111827; transform: translateY(-1px); }
+        .token-pack-card input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .token-pack-card.is-selected { border-color: #111827; box-shadow: 0 10px 24px rgba(17,24,39,0.10); }
+        .token-pack-chip {
+            display: inline-flex; width: fit-content; min-height: 28px; align-items: center; padding: 0 10px;
+            border-radius: 999px; background: #eef2ff; color: #334155; font-size: 12px; font-weight: 700;
+        }
+        .token-pack-card strong { font-size: 22px; color: #111827; }
+        .token-pack-card small { font-size: 12px; color: #64748b; }
+        .token-summary-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+            padding: 14px 16px; border-radius: 14px; background: #111827; color: #fff; font-size: 14px;
+        }
+        .token-page-note { font-size: 12px; color: #64748b; margin: 0; }
+        .token-page-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .token-page-btn {
+            min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #111827;
+            color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+        }
+        .token-page-link { font-size: 13px; font-weight: 600; color: #475569; }
+        .token-page-disabled { display: grid; gap: 10px; }
+        @media (max-width: 640px) {
+            .token-page-card { padding: 18px; }
+            .token-page-head { flex-direction: column; }
+            .token-page-balance { width: 100%; text-align: left; }
+            .token-meta { grid-template-columns: 1fr; }
+            .token-pack-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        (function () {
+            const tokenPrice = Number([[${tokenPrice}]]);
+            const tokensPerListing = Number([[${tokensPerListing}]]);
+            const hiddenInput = document.getElementById("tokenCount");
+            const customInput = document.getElementById("tokenCountCustom");
+            const selectedTokenCount = document.getElementById("selectedTokenCount");
+            const selectedTotalAmount = document.getElementById("selectedTotalAmount");
+            const radioInputs = document.querySelectorAll('input[type="radio"][name="tokenCount"]');
+
+            if (!hiddenInput || !customInput || !selectedTokenCount || !selectedTotalAmount) {
+                return;
+            }
+
+            const syncSummary = (tokenCount) => {
+                const normalized = Math.max(1, Number(tokenCount) || tokensPerListing || 1);
+                hiddenInput.value = String(normalized);
+                customInput.value = String(normalized);
+                selectedTokenCount.textContent = String(normalized);
+                selectedTotalAmount.textContent = "Rs " + (normalized * tokenPrice);
+            };
+
+            radioInputs.forEach((input) => {
+                input.addEventListener("change", () => {
+                    if (input.checked) {
+                        syncSummary(input.value);
+                        syncSelectedCard();
+                    }
+                });
+            });
+
+            const syncSelectedCard = () => {
+                radioInputs.forEach((input) => {
+                    const card = input.closest(".token-pack-card");
+                    if (!card) {
+                        return;
+                    }
+                    card.classList.toggle("is-selected", input.checked);
+                });
+            };
+
+            customInput.addEventListener("input", () => {
+                const normalized = Math.max(1, Number(customInput.value) || 1);
+                radioInputs.forEach((input) => {
+                    input.checked = Number(input.value) === normalized;
+                });
+                syncSummary(normalized);
+                syncSelectedCard();
+            });
+
+            const initiallyChecked = Array.from(radioInputs).find((input) => input.checked);
+            syncSummary(initiallyChecked ? initiallyChecked.value : customInput.value);
+            syncSelectedCard();
+        })();
+    </script>
+</main>
+</body>
+</html>

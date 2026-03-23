@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Redirecting to eSewa</title>
+</head>
+<body onload="document.getElementById('esewaRedirectForm').submit()">
+<form id="esewaRedirectForm" th:action="${formData.formUrl}" method="post">
+    <input type="hidden" name="amount" th:value="${formData.fields['amount']}">
+    <input type="hidden" name="tax_amount" th:value="${formData.fields['tax_amount']}">
+    <input type="hidden" name="total_amount" th:value="${formData.fields['total_amount']}">
+    <input type="hidden" name="transaction_uuid" th:value="${formData.fields['transaction_uuid']}">
+    <input type="hidden" name="product_code" th:value="${formData.fields['product_code']}">
+    <input type="hidden" name="product_service_charge" th:value="${formData.fields['product_service_charge']}">
+    <input type="hidden" name="product_delivery_charge" th:value="${formData.fields['product_delivery_charge']}">
+    <input type="hidden" name="success_url" th:value="${formData.fields['success_url']}">
+    <input type="hidden" name="failure_url" th:value="${formData.fields['failure_url']}">
+    <input type="hidden" name="signed_field_names" th:value="${formData.fields['signed_field_names']}">
+    <input type="hidden" name="signature" th:value="${formData.fields['signature']}">
+    <noscript>
+        <p>Redirecting to eSewa. JavaScript is disabled, so use the button below.</p>
+        <button type="submit">Continue</button>
+    </noscript>
+</form>
+</body>
+</html>

@@ -165,6 +165,7 @@ public class HomeController {
         model.addAttribute("itemGenders", ItemGender.values());
         model.addAttribute("itemTypes", ItemType.values());
         model.addAttribute("items", customerItemService.getMyItems());
+        model.addAttribute("totalTokens", customerItemService.getMyTokenBalance());
         return "items-manage";
     }
 

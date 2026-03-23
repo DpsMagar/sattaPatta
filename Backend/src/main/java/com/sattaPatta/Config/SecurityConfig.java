@@ -87,7 +87,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
-                .authorizeHttpRequests(auth -> auth
+                        .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/", "/login", "/register",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
@@ -95,7 +95,8 @@ public class SecurityConfig {
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
-                                "/shoping-cart", "/shoping-cart/**"
+                                "/shoping-cart", "/shoping-cart/**",
+                                "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

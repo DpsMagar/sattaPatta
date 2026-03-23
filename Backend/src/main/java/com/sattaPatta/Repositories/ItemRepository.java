@@ -4,6 +4,7 @@ import com.sattaPatta.DTO.Admin.DashboardResponseDTO;
 import com.sattaPatta.DTO.Admin.DashboardTopCategoryRow;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.ProductView;
@@ -34,6 +35,12 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
             name = "StorefrontProductViewQuery"
     )
     List<ProductView> listStorefrontProductViews();
+
+    @Query(
+            nativeQuery = true,
+            name = "StorefrontQuickViewByIdQuery"
+    )
+    StorefrontQuickViewDto findStorefrontQuickViewById(@Param("itemId") Long itemId);
 
     @Query(
             nativeQuery = true,

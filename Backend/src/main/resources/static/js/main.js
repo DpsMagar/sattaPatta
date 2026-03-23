@@ -288,9 +288,9 @@
     
     /*==================================================================
     [ Show modal1 ]*/
-    $('.js-show-modal1').on('click',function(e){
+    $('.js-show-modal1').on('click',async function(e){
         e.preventDefault();
-        bindSelectedProductToModal($(this));
+        await bindSelectedProductToModal($(this));
         $('.js-modal1').addClass('show-modal1');
     });
 
@@ -448,27 +448,109 @@
             || 'Item';
     }
 
-    function bindSelectedProductToModal($trigger) {
-        const itemId = Number($trigger.data('itemId') || $trigger.closest('.js-product-card').data('itemId'));
-        const itemName = $trigger.data('itemName') || $trigger.closest('.js-product-card').data('itemName');
-        const itemPrice = $trigger.data('itemPrice') || $trigger.closest('.js-product-card').data('itemPrice');
-        const itemImage = $trigger.data('itemImage') || $trigger.closest('.js-product-card').data('itemImage');
+    function updateQuickViewState(message, isError) {
+        const $state = $('.js-quick-view-loading').first();
+        if ($state.length === 0) return;
+
+        if (!message) {
+            $state.removeClass('is-visible is-error').text('');
+            return;
+        }
+
+        $state
+            .toggleClass('is-error', !!isError)
+            .addClass('is-visible')
+            .text(message);
+    }
+
+    function normalizeText(value, fallback) {
+        const text = String(value == null ? '' : value).trim();
+        return text || fallback;
+    }
+
+    function bindQuickViewImages(primaryImage, secondaryImage) {
+        const images = [primaryImage, secondaryImage || primaryImage, primaryImage];
+        $('.js-modal1 .slick3 .item-slick3').each(function (index) {
+            const image = images[index] || primaryImage || '/images/product-01.jpg';
+            $(this).attr('data-thumb', image);
+            $(this).find('img').attr('src', image);
+            $(this).find('a').attr('href', image);
+        });
+
+        const $slider = $('.js-modal1 .slick3');
+        if ($slider.hasClass('slick-initialized')) {
+            $slider.slick('setPosition');
+        }
+    }
+
+    function renderQuickView(data, fallback) {
+        const itemId = Number(data && data.id ? data.id : fallback.itemId);
+        const itemName = normalizeText(data && data.name, fallback.itemName || 'Item');
+        const itemPrice = normalizeText(data && data.priceDisplay, fallback.itemPrice || 'NPR 0');
+        const primaryImage = normalizeText(data && data.primaryImage, fallback.itemImage || '/images/product-01.jpg');
+        const secondaryImage = normalizeText(data && data.secondaryImage, primaryImage);
+        const description = normalizeText(data && data.description, 'This pre-loved item is available now in our thrift collection.');
+        const category = normalizeText(data && data.category, 'Thrift Find');
+        const gender = normalizeText(data && data.gender, 'Unisex');
+        const listingType = normalizeText(data && data.listingType, 'SELL');
+        const age = normalizeText(data && data.itemAgeLabel, 'Age not specified');
+        const seller = normalizeText(data && data.sellerName, 'Community Seller');
+        const detailUrl = normalizeText(data && data.detailUrl, itemId ? '/product-detail?id=' + encodeURIComponent(itemId) : '/product-detail');
 
         if (itemId) {
             $('.js-modal1').data('selectedItemId', itemId);
             $('.js-addcart-detail, .js-addwish-detail').attr('data-item-id', itemId);
         }
-        if (itemName) {
-            $('.js-modal1').data('selectedItemName', itemName);
-            $('.js-modal1 .js-name-detail').first().text(itemName);
+
+        $('.js-modal1').data('selectedItemName', itemName);
+        $('.js-addcart-detail, .js-addwish-detail').attr('data-item-name', itemName);
+        $('.js-modal1 .js-name-detail').first().text(itemName);
+        $('.js-modal1 .mtext-106').first().text(itemPrice);
+        $('.js-quick-view-description').first().text(description);
+        $('.js-quick-view-listing-type').first().text(listingType);
+        $('.js-quick-view-category').first().text(category);
+        $('.js-quick-view-category-text').first().text(category);
+        $('.js-quick-view-gender').first().text(gender);
+        $('.js-quick-view-age').first().text(age);
+        $('.js-quick-view-seller').first().text(seller);
+        $('.js-quick-view-link').attr('href', detailUrl);
+
+        bindQuickViewImages(primaryImage, secondaryImage);
+        updateQuickViewState('', false);
+    }
+
+    async function bindSelectedProductToModal($trigger) {
+        const itemId = Number($trigger.data('itemId') || $trigger.closest('.js-product-card').data('itemId'));
+        const fallback = {
+            itemId: itemId,
+            itemName: $trigger.data('itemName') || $trigger.closest('.js-product-card').data('itemName'),
+            itemPrice: $trigger.data('itemPrice') || $trigger.closest('.js-product-card').data('itemPrice'),
+            itemImage: $trigger.data('itemImage') || $trigger.closest('.js-product-card').data('itemImage')
+        };
+
+        renderQuickView({}, fallback);
+        updateQuickViewState('Loading item details...', false);
+
+        if (!itemId) {
+            updateQuickViewState('Full item details are not available for this product.', true);
+            return;
         }
-        if (itemPrice) {
-            $('.js-modal1 .mtext-106').first().text(itemPrice);
-        }
-        if (itemImage) {
-            $('.js-modal1 .slick3 .item-slick3 img').attr('src', itemImage);
-            $('.js-modal1 .slick3 .item-slick3 a').attr('href', itemImage);
-            $('.js-modal1 .slick3 .item-slick3').attr('data-thumb', itemImage);
+
+        try {
+            const response = await fetch('/api/items/' + encodeURIComponent(itemId) + '/quick-view', {
+                method: 'GET',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('Quick view request failed');
+            }
+
+            const data = await response.json();
+            renderQuickView(data, fallback);
+        } catch (error) {
+            console.error(error);
+            updateQuickViewState('Unable to load the full quick-view details right now.', true);
         }
     }
 

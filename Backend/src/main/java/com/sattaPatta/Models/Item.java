@@ -5,6 +5,7 @@ import com.sattaPatta.DTO.Admin.DashboardTopCategoryRow;
 import com.sattaPatta.DTO.Admin.OrdersListingDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
@@ -157,6 +158,72 @@ import java.util.List;
             WHERE i.is_deleted = false
               AND i.status = 'VERIFIED'
             ORDER BY i.created_at DESC
+        """
+)
+@SqlResultSetMapping(
+        name = "StorefrontQuickViewMapping",
+        classes = @ConstructorResult(
+                targetClass = StorefrontQuickViewDto.class,
+                columns = {
+                        @ColumnResult(name = "id", type = Long.class),
+                        @ColumnResult(name = "name", type = String.class),
+                        @ColumnResult(name = "slug", type = String.class),
+                        @ColumnResult(name = "priceDisplay", type = String.class),
+                        @ColumnResult(name = "primaryImage", type = String.class),
+                        @ColumnResult(name = "secondaryImage", type = String.class),
+                        @ColumnResult(name = "description", type = String.class),
+                        @ColumnResult(name = "category", type = String.class),
+                        @ColumnResult(name = "gender", type = String.class),
+                        @ColumnResult(name = "listingType", type = String.class),
+                        @ColumnResult(name = "itemAgeLabel", type = String.class),
+                        @ColumnResult(name = "sellerName", type = String.class),
+                        @ColumnResult(name = "detailUrl", type = String.class)
+                }
+        )
+)
+@NamedNativeQuery(
+        name = "StorefrontQuickViewByIdQuery",
+        resultSetMapping = "StorefrontQuickViewMapping",
+        query = """
+            SELECT
+                i.id AS id,
+                i.title AS name,
+                CONCAT('item-', i.id) AS slug,
+                CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
+                CASE
+                    WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
+                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                END AS primaryImage,
+                CASE
+                    WHEN i.secondary_image IS NULL OR i.secondary_image = '' THEN
+                        CASE
+                            WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
+                            ELSE CONCAT('/images/uploads/', i.primary_image)
+                        END
+                    ELSE CONCAT('/images/uploads/', i.secondary_image)
+                END AS secondaryImage,
+                COALESCE(NULLIF(i.description, ''), 'This pre-loved item is available now in our thrift collection.') AS description,
+                COALESCE(NULLIF(i.category, ''), 'Thrift Find') AS category,
+                COALESCE(CAST(i.gender AS CHAR), 'Unisex') AS gender,
+                CASE
+                    WHEN i.item_type IS NOT NULL THEN CAST(i.item_type AS CHAR)
+                    WHEN i.is_store = true THEN 'SELL'
+                    ELSE 'DONATE'
+                END AS listingType,
+                CASE
+                    WHEN i.item_age IS NULL THEN 'Age not specified'
+                    WHEN i.item_age = 0 THEN 'Recently listed'
+                    WHEN i.item_age = 1 THEN '1 year old'
+                    ELSE CONCAT(i.item_age, ' years old')
+                END AS itemAgeLabel,
+                COALESCE(NULLIF(u.username, ''), 'Community Seller') AS sellerName,
+                CONCAT('/product-detail?id=', i.id) AS detailUrl
+            FROM items i
+            LEFT JOIN users u ON u.id = i.user_id
+            WHERE i.id = :itemId
+              AND i.is_deleted = false
+              AND i.status = 'VERIFIED'
+            LIMIT 1
         """
 )
 @SqlResultSetMapping(

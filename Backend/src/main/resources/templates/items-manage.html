@@ -144,36 +144,43 @@
     </section>
 
     <style>
-        .manage-shell { width: min(96vw, 1480px); margin: 0 auto; }
-        .manage-card { background: #fff; border: 1px solid #eceef5; border-radius: 14px; padding: 18px 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.03); margin-bottom: 16px; }
+        .manage-shell { width: min(95vw, 1400px); margin: 0 auto; }
+        .manage-card { background: #fff; border: 1px solid #eceef5; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.03); margin-bottom: 14px; }
         .manage-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
         .token-actions { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; }
         .token-summary {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            min-height: 38px; text-align: right; line-height: 1;
+            min-height: 34px; text-align: right; line-height: 1;
         }
         .token-summary-label { font-size: 13px; color: #55607a; font-weight: 600; line-height: 1; }
-        .token-summary-value { font-size: 18px; color: #1f2937; font-weight: 700; line-height: 1; }
+        .token-summary-value { font-size: 17px; color: #1f2937; font-weight: 700; line-height: 1; }
         .token-load-btn {
             display: inline-flex; align-items: center; justify-content: center;
-            min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid #111827;
+            min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #111827;
             background: #111827; color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
             transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .token-load-btn:hover { background: #fff; color: #111827; border-color: #111827; }
-        .listing-form-grid { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 10px 12px; }
-        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .listing-form-grid { display: grid; grid-template-columns: repeat(4, minmax(165px, 1fr)); gap: 8px 10px; }
+        .field-group { display: flex; flex-direction: column; gap: 4px; }
         .field-group label { font-size: 12px; color: #55607a; font-weight: 600; }
         .field-group input, .field-group select, .field-group textarea {
-            width: 100%; border: 1px solid #d6dcea; border-radius: 8px; padding: 8px 10px; font-size: 13px; background: #fff;
+            width: 100%; border: 1px solid #d6dcea; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; line-height: 1.35;
         }
-        .field-group textarea { min-height: 72px; resize: vertical; }
+        .field-group textarea { min-height: 60px; resize: vertical; }
         .field-wide { grid-column: span 4; }
         .error-chip { color: #b42318; font-size: 11px; }
-        .manage-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 10px; max-height: 340px; }
-        .compact-table th, .compact-table td { padding-top: 8px !important; padding-bottom: 8px !important; font-size: 12px; }
-        .status-pill { background:#f2f3f5; padding:3px 9px; border-radius:12px; display:inline-block; font-size: 11px; }
-        .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 18px; text-align: center; background: #fafbff; }
+        .manage-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 10px; max-height: 300px; }
+        .compact-table { margin-bottom: 0; }
+        .compact-table th, .compact-table td { padding-top: 6px !important; padding-bottom: 6px !important; font-size: 12px; vertical-align: middle; }
+        .compact-table .table_head th { font-size: 11px; letter-spacing: 0.02em; }
+        .compact-table .column-1 { width: 88px; }
+        .compact-table .column-2 { min-width: 180px; }
+        .compact-table .column-3, .compact-table .column-4, .compact-table .column-5, .compact-table .column-6, .compact-table .column-7 { white-space: nowrap; }
+        .compact-table .how-itemcart1 { width: 56px; height: 68px; }
+        .compact-table .how-itemcart1 img { object-fit: cover; }
+        .status-pill { background:#f2f3f5; padding:2px 8px; border-radius:12px; display:inline-block; font-size: 10px; }
+        .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 14px; text-align: center; background: #fafbff; }
         @media (max-width: 1220px) {
             .listing-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
             .field-wide { grid-column: span 3; }

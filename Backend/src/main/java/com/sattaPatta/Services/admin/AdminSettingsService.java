@@ -72,8 +72,12 @@ public class AdminSettingsService {
         settings.setEnableKhalti(request.isEnableKhalti());
         settings.setEnableBankTransfer(request.isEnableBankTransfer());
         settings.setDefaultTimezone(request.getDefaultTimezone());
-        settings.setLogRetentionDays(request.getLogRetentionDays());
-        settings.setEmailErrorAlerts(request.isEmailErrorAlerts());
+        settings.setContactPhonePrimary(request.getContactPhonePrimary());
+        settings.setContactPhoneSecondary(request.getContactPhoneSecondary());
+        settings.setContactAddress(request.getContactAddress());
+        settings.setFacebookUrl(request.getFacebookUrl());
+        settings.setInstagramUrl(request.getInstagramUrl());
+        settings.setTiktokUrl(request.getTiktokUrl());
         PlatformSettings saved = settingsRepository.save(settings);
         return toResponse(saved);
     }
@@ -149,6 +153,12 @@ public class AdminSettingsService {
                 .defaultTimezone("Asia/Kathmandu")
                 .logRetentionDays(45)
                 .emailErrorAlerts(true)
+                .contactPhonePrimary("+977 98XXXXXXXX")
+                .contactPhoneSecondary("")
+                .contactAddress("Kathmandu, Nepal")
+                .facebookUrl("")
+                .instagramUrl("")
+                .tiktokUrl("")
                 .landingHeadingOne(DEFAULT_HEADING_ONE)
                 .landingSubHeadingOne(DEFAULT_SUB_HEADING_ONE)
                 .landingHeadingTwo(DEFAULT_HEADING_TWO)
@@ -176,8 +186,12 @@ public class AdminSettingsService {
                 .enableKhalti(settings.isEnableKhalti())
                 .enableBankTransfer(settings.isEnableBankTransfer())
                 .defaultTimezone(settings.getDefaultTimezone())
-                .logRetentionDays(settings.getLogRetentionDays())
-                .emailErrorAlerts(settings.isEmailErrorAlerts())
+                .contactPhonePrimary(settings.getContactPhonePrimary())
+                .contactPhoneSecondary(settings.getContactPhoneSecondary())
+                .contactAddress(settings.getContactAddress())
+                .facebookUrl(settings.getFacebookUrl())
+                .instagramUrl(settings.getInstagramUrl())
+                .tiktokUrl(settings.getTiktokUrl())
                 .build();
     }
 

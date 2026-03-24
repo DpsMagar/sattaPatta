@@ -16,6 +16,10 @@ public class AdminSettingsResponse {
     private boolean enableKhalti;
     private boolean enableBankTransfer;
     private String defaultTimezone;
-    private int logRetentionDays;
-    private boolean emailErrorAlerts;
+    private String contactPhonePrimary;
+    private String contactPhoneSecondary;
+    private String contactAddress;
+    private String facebookUrl;
+    private String instagramUrl;
+    private String tiktokUrl;
 }

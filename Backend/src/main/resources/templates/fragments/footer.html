@@ -2,146 +2,137 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="footer">
-<!-- Footer -->
-	<footer class="bg3 p-t-75 p-b-32">
+	<style>
+		.site-footer {
+			background: #111827;
+			color: #e5e7eb;
+		}
+		.site-footer a { color: #cbd5e1; }
+		.site-footer a:hover { color: #ffffff; }
+		.footer-brand {
+			font-size: 24px;
+			font-weight: 700;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: #ffffff;
+			margin-bottom: 10px;
+			display: inline-block;
+		}
+		.footer-copy {
+			border-top: 1px solid rgba(255,255,255,0.08);
+			margin-top: 10px;
+			padding-top: 24px;
+		}
+		.footer-social {
+			display: flex;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 14px;
+		}
+		.footer-social a {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 34px;
+			border: 1px solid rgba(255,255,255,0.16);
+			border-radius: 999px;
+		}
+		.footer-contact-list li,
+		.footer-link-list li { margin-bottom: 10px; }
+	</style>
+
+	<footer class="site-footer p-t-75 p-b-32">
 		<div class="container">
 			<div class="row">
 				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						Categories
-					</h4>
-
-					<ul>
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Women
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Men
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Shoes
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Watches
-							</a>
-						</li>
-					</ul>
-				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						Help
-					</h4>
-
-					<ul>
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Track Order
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Returns 
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								Shipping
-							</a>
-						</li>
-
-						<li class="p-b-10">
-							<a href="/" th:href="@{/}" class="stext-107 cl7 hov-cl1 trans-04">
-								FAQs
-							</a>
-						</li>
-					</ul>
-				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						GET IN TOUCH
-					</h4>
-
+					<a href="/" th:href="@{/}" class="footer-brand" th:text="${platformSettings.platformName}">SattaPatta</a>
 					<p class="stext-107 cl7 size-201">
-						Any questions? Let us know in store at 8th floor, 379 Hudson St, New York, NY 10018 or call us on (+1) 96 716 6879
+						Pre-loved fashion, local resale, and practical listings built for everyday buyers and sellers.
 					</p>
+				</div>
 
-					<div class="p-t-27">
-						<a href="/" th:href="@{/}" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
+				<div class="col-sm-6 col-lg-3 p-b-50">
+					<h4 class="stext-301 cl0 p-b-30">Categories</h4>
+
+					<ul class="footer-link-list">
+						<li class="p-b-10">
+							<a href="/product" th:href="@{/product}" class="stext-107 cl7 hov-cl1 trans-04">Men</a>
+						</li>
+
+						<li class="p-b-10">
+							<a href="/product" th:href="@{/product}" class="stext-107 cl7 hov-cl1 trans-04">Women</a>
+						</li>
+
+						<li class="p-b-10">
+							<a href="/product" th:href="@{/product}" class="stext-107 cl7 hov-cl1 trans-04">Other Items</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="col-sm-6 col-lg-3 p-b-50">
+					<h4 class="stext-301 cl0 p-b-30">Help</h4>
+
+					<ul class="footer-link-list">
+						<li class="p-b-10">
+							<a href="/product" th:href="@{/product}" class="stext-107 cl7 hov-cl1 trans-04">Shop</a>
+						</li>
+						<li class="p-b-10">
+							<a href="/items/manage" th:href="@{/items/manage}" class="stext-107 cl7 hov-cl1 trans-04">List an Item</a>
+						</li>
+						<li class="p-b-10">
+							<a href="/contact" th:href="@{/contact}" class="stext-107 cl7 hov-cl1 trans-04">FAQs</a>
+						</li>
+						<li class="p-b-10">
+							<a href="/contact" th:href="@{/contact}" class="stext-107 cl7 hov-cl1 trans-04">Contact</a>
+						</li>
+					</ul>
+				</div>
+
+				<div class="col-sm-6 col-lg-3 p-b-50">
+					<h4 class="stext-301 cl0 p-b-30">Get In Touch</h4>
+
+					<ul class="footer-contact-list">
+						<li class="stext-107 cl7" th:if="${platformSettings.contactAddress != null and !#strings.isEmpty(#strings.trim(platformSettings.contactAddress))}" th:text="${platformSettings.contactAddress}">
+							Kathmandu, Nepal
+						</li>
+						<li class="stext-107 cl7">
+							<a href="mailto:support@sattapatta.com"
+							   th:href="${'mailto:' + platformSettings.supportEmail}"
+							   th:text="${platformSettings.supportEmail}">support@sattapatta.com</a>
+						</li>
+						<li class="stext-107 cl7" th:if="${platformSettings.contactPhonePrimary != null and !#strings.isEmpty(#strings.trim(platformSettings.contactPhonePrimary))}" th:text="${platformSettings.contactPhonePrimary}">
+							+977 98XXXXXXXX
+						</li>
+						<li class="stext-107 cl7" th:if="${platformSettings.contactPhoneSecondary != null and !#strings.isEmpty(#strings.trim(platformSettings.contactPhoneSecondary))}" th:text="${platformSettings.contactPhoneSecondary}">
+							+977 97XXXXXXXX
+						</li>
+					</ul>
+
+					<div class="footer-social p-t-10">
+						<a th:if="${platformSettings.facebookUrl != null and !#strings.isEmpty(#strings.trim(platformSettings.facebookUrl))}"
+						   th:href="${platformSettings.facebookUrl}"
+						   target="_blank" rel="noopener noreferrer" aria-label="Facebook">
 							<i class="fa fa-facebook"></i>
 						</a>
-
-						<a href="/" th:href="@{/}" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
+						<a th:if="${platformSettings.instagramUrl != null and !#strings.isEmpty(#strings.trim(platformSettings.instagramUrl))}"
+						   th:href="${platformSettings.instagramUrl}"
+						   target="_blank" rel="noopener noreferrer" aria-label="Instagram">
 							<i class="fa fa-instagram"></i>
 						</a>
-
-						<a href="/" th:href="@{/}" class="fs-18 cl7 hov-cl1 trans-04 m-r-16">
-							<i class="fa fa-pinterest-p"></i>
+						<a th:if="${platformSettings.tiktokUrl != null and !#strings.isEmpty(#strings.trim(platformSettings.tiktokUrl))}"
+						   th:href="${platformSettings.tiktokUrl}"
+						   target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+							<i class="fa fa-music"></i>
 						</a>
 					</div>
 				</div>
-
-				<div class="col-sm-6 col-lg-3 p-b-50">
-					<h4 class="stext-301 cl0 p-b-30">
-						Newsletter
-					</h4>
-
-					<form>
-						<div class="wrap-input1 w-full p-b-4">
-							<input class="input1 bg-none plh1 stext-107 cl7" type="text" name="email" placeholder="email@example.com">
-							<div class="focus-input1 trans-04"></div>
-						</div>
-
-						<div class="p-t-18">
-							<button class="flex-c-m stext-101 cl0 size-103 bg1 bor1 hov-btn2 p-lr-15 trans-04">
-								Subscribe
-							</button>
-						</div>
-					</form>
-				</div>
 			</div>
 
-			<div class="p-t-40">
-				<div class="flex-c-m flex-w p-b-18">
-					<a href="/" th:href="@{/}" class="m-all-1">
-						<img src="/images/icons/icon-pay-01.png" alt="ICON-PAY">
-					</a>
-
-					<a href="/" th:href="@{/}" class="m-all-1">
-						<img src="/images/icons/icon-pay-02.png" alt="ICON-PAY">
-					</a>
-
-					<a href="/" th:href="@{/}" class="m-all-1">
-						<img src="/images/icons/icon-pay-03.png" alt="ICON-PAY">
-					</a>
-
-					<a href="/" th:href="@{/}" class="m-all-1">
-						<img src="/images/icons/icon-pay-04.png" alt="ICON-PAY">
-					</a>
-
-					<a href="/" th:href="@{/}" class="m-all-1">
-						<img src="/images/icons/icon-pay-05.png" alt="ICON-PAY">
-					</a>
-				</div>
-
+			<div class="footer-copy p-t-40">
 				<p class="stext-107 cl6 txt-center">
-					<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | Made with <i class="fa fa-heart-o" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a> &amp; distributed by <a href="https://themewagon.com" target="_blank">ThemeWagon</a>
-<!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-
+					Copyright &copy;<script>document.write(new Date().getFullYear());</script>
+					<span th:text="${platformSettings.platformName}">SattaPatta</span>. All rights reserved.
 				</p>
 			</div>
 		</div>

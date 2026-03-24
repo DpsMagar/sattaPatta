@@ -700,13 +700,20 @@ a {
 }
 
 .field-row input,
-.field-row select {
+.field-row select,
+.field-row textarea {
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
     min-height: 40px;
     padding: 0 10px;
     font-size: 14px;
     background: #fff;
+}
+
+.field-row textarea {
+    min-height: 110px;
+    padding: 10px;
+    resize: vertical;
 }
 
 .landing-preview {

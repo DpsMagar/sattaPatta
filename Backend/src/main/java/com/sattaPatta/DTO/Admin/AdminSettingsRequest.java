@@ -31,8 +31,10 @@ public class AdminSettingsRequest {
     @NotBlank
     private String defaultTimezone;
 
-    @Min(0)
-    private int logRetentionDays;
-
-    private boolean emailErrorAlerts;
+    private String contactPhonePrimary;
+    private String contactPhoneSecondary;
+    private String contactAddress;
+    private String facebookUrl;
+    private String instagramUrl;
+    private String tiktokUrl;
 }

@@ -96,8 +96,12 @@ export type AdminSettings = {
     enableKhalti: boolean;
     enableBankTransfer: boolean;
     defaultTimezone: string;
-    logRetentionDays: number;
-    emailErrorAlerts: boolean;
+    contactPhonePrimary: string;
+    contactPhoneSecondary: string;
+    contactAddress: string;
+    facebookUrl: string;
+    instagramUrl: string;
+    tiktokUrl: string;
 };
 
 export type HeroSetup = {

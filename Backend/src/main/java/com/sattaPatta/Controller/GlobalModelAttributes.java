@@ -1,7 +1,9 @@
 package com.sattaPatta.Controller;
 
+import com.sattaPatta.DTO.Admin.AdminSettingsResponse;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.UserRepository;
+import com.sattaPatta.Services.admin.AdminSettingsService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class GlobalModelAttributes {
 
     private final UserRepository userRepository;
+    private final AdminSettingsService adminSettingsService;
 
     @ModelAttribute("isLoggedIn")
     public boolean isLoggedIn() {
@@ -42,6 +45,11 @@ public class GlobalModelAttributes {
                 user.getPhone(),
                 user.getRole() != null ? user.getRole().name() : null
         );
+    }
+
+    @ModelAttribute("platformSettings")
+    public AdminSettingsResponse platformSettings() {
+        return adminSettingsService.getSettings();
     }
 
     private User resolveCurrentUser() {

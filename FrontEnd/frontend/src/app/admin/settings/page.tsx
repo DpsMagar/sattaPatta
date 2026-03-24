@@ -15,8 +15,12 @@ const defaultSettings: AdminSettings = {
     enableKhalti: false,
     enableBankTransfer: false,
     defaultTimezone: "Asia/Kathmandu",
-    logRetentionDays: 0,
-    emailErrorAlerts: false,
+    contactPhonePrimary: "",
+    contactPhoneSecondary: "",
+    contactAddress: "",
+    facebookUrl: "",
+    instagramUrl: "",
+    tiktokUrl: "",
 };
 
 export default function SettingsPage() {
@@ -69,7 +73,6 @@ export default function SettingsPage() {
             <div className="panel-head">
                 <div>
                     <h1>System Settings</h1>
-                    <p className="panel-sub">Control platform identity, token rules, and gateway availability.</p>
                 </div>
                 <div className="panel-tools">
                     <button className="ops-btn" onClick={handleSave} disabled={saving || loading}>
@@ -177,7 +180,7 @@ export default function SettingsPage() {
                 </article>
 
                 <article className="settings-card">
-                    <h2>Audit Controls</h2>
+                    <h2>Footer Contact</h2>
                     <div className="field-row">
                         <label>Default Timezone</label>
                         <select
@@ -191,21 +194,55 @@ export default function SettingsPage() {
                         </select>
                     </div>
                     <div className="field-row">
-                        <label>Log Retention (days)</label>
+                        <label>Primary Contact Number</label>
                         <input
-                            type="number"
-                            min={0}
-                            value={settings.logRetentionDays}
-                            onChange={(e) => updateField("logRetentionDays", Number(e.target.value))}
+                            value={settings.contactPhonePrimary}
+                            onChange={(e) => updateField("contactPhonePrimary", e.target.value)}
                             disabled={loading}
                         />
                     </div>
-                    <div className="switch-row">
-                        <span>Email Error Alerts</span>
+                    <div className="field-row">
+                        <label>Secondary Contact Number</label>
                         <input
-                            type="checkbox"
-                            checked={settings.emailErrorAlerts}
-                            onChange={(e) => updateField("emailErrorAlerts", e.target.checked)}
+                            value={settings.contactPhoneSecondary}
+                            onChange={(e) => updateField("contactPhoneSecondary", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>Address</label>
+                        <textarea
+                            value={settings.contactAddress}
+                            onChange={(e) => updateField("contactAddress", e.target.value)}
+                            disabled={loading}
+                            rows={4}
+                        />
+                    </div>
+                </article>
+
+                <article className="settings-card">
+                    <h2>Social Links</h2>
+                    <div className="field-row">
+                        <label>Facebook URL</label>
+                        <input
+                            value={settings.facebookUrl}
+                            onChange={(e) => updateField("facebookUrl", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>Instagram URL</label>
+                        <input
+                            value={settings.instagramUrl}
+                            onChange={(e) => updateField("instagramUrl", e.target.value)}
+                            disabled={loading}
+                        />
+                    </div>
+                    <div className="field-row">
+                        <label>TikTok URL</label>
+                        <input
+                            value={settings.tiktokUrl}
+                            onChange={(e) => updateField("tiktokUrl", e.target.value)}
                             disabled={loading}
                         />
                     </div>

@@ -118,8 +118,8 @@
                 </div>
             </div>
 
-            <div class="manage-card p-t-22">
-                <div class="p-b-12">
+            <div class="manage-card manage-listings-card p-t-22">
+                <div class="manage-listings-head p-b-12">
                     <h3 class="mtext-109 cl2">My Listings</h3>
                     <p class="stext-111 cl6">Latest statuses and listing timeline.</p>
                 </div>
@@ -129,7 +129,7 @@
                 </div>
 
                 <div th:if="${!#lists.isEmpty(items)}" class="manage-table-wrap">
-                    <table class="table-shopping-cart compact-table">
+                    <table class="manage-list-table">
                         <tr class="table_head">
                             <th class="column-1">Item</th>
                             <th class="column-2">Title</th>
@@ -142,15 +142,24 @@
 
                         <tr class="table_row" th:each="item : ${items}">
                             <td class="column-1">
-                                <div class="how-itemcart1">
+                                <div class="listing-thumb">
                                     <img th:if="${item.primaryImage != null}" th:src="@{/images/uploads/{img}(img=${item.primaryImage})}" alt="Item image">
                                     <img th:if="${item.primaryImage == null}" th:src="@{/images/product-01.jpg}" alt="Item image">
                                 </div>
                             </td>
-                            <td class="column-2" th:text="${item.title}">Item title</td>
-                            <td class="column-3" th:text="${item.category}">JACKET</td>
-                            <td class="column-4" th:text="${item.itemType}">SELL</td>
-                            <td class="column-5" th:text="${item.itemType != null && item.itemType.name() == 'DONATE'} ? 'Free' : 'NPR ' + item.price">NPR 0</td>
+                            <td class="column-2">
+                                <span class="listing-title" th:text="${item.title}">Item title</span>
+                            </td>
+                            <td class="column-3">
+                                <span class="listing-meta" th:text="${item.category != null ? #strings.capitalize(#strings.replace(item.category.toString().toLowerCase(), '_', ' ')) : ''}">Jacket</span>
+                            </td>
+                            <td class="column-4">
+                                <span class="listing-meta" th:text="${item.itemType}">SELL</span>
+                            </td>
+                            <td class="column-5">
+                                <span th:if="${item.itemType != null and item.itemType.name() == 'DONATE'}">Free</span>
+                                <span th:if="${item.itemType == null or item.itemType.name() != 'DONATE'}" th:text="|NPR ${item.price}|">NPR 0</span>
+                            </td>
                             <td class="column-6"><span class="status-pill" th:text="${item.status}">PENDING</span></td>
                             <td class="column-7" th:text="${#temporals.format(item.createdAt, 'dd MMM yyyy')}">12 Mar 2026</td>
                         </tr>
@@ -199,17 +208,59 @@
         .field-group textarea { min-height: 60px; resize: vertical; }
         .field-wide { grid-column: span 4; }
         .error-chip { color: #b42318; font-size: 11px; }
-        .manage-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 10px; max-height: 300px; }
-        .compact-table { margin-bottom: 0; }
-        .compact-table th, .compact-table td { padding-top: 6px !important; padding-bottom: 6px !important; font-size: 12px; vertical-align: middle; }
-        .compact-table .table_head th { font-size: 11px; letter-spacing: 0.02em; }
-        .compact-table .column-1 { width: 88px; }
-        .compact-table .column-2 { min-width: 180px; }
-        .compact-table .column-3, .compact-table .column-4, .compact-table .column-5, .compact-table .column-6, .compact-table .column-7 { white-space: nowrap; }
-        .compact-table .how-itemcart1 { width: 56px; height: 68px; }
-        .compact-table .how-itemcart1 img { object-fit: cover; }
-        .status-pill { background:#f2f3f5; padding:2px 8px; border-radius:12px; display:inline-block; font-size: 10px; }
-        .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 14px; text-align: center; background: #fafbff; }
+        .manage-listings-card { padding-bottom: 16px; }
+        .manage-listings-head { display: flex; flex-direction: column; gap: 2px; }
+        .manage-listings-head p { margin: 0; }
+        .manage-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 12px; }
+        .manage-list-table { width: 100%; border-collapse: collapse; min-width: 760px; margin: 0; }
+        .manage-list-table th,
+        .manage-list-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf0f8;
+            font-size: 13px;
+            color: #1f2937;
+            vertical-align: middle;
+            text-align: left;
+        }
+        .manage-list-table .table_head th {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #64748b;
+            background: #fbfcfe;
+        }
+        .manage-list-table .table_row:last-child td { border-bottom: none; }
+        .manage-list-table .column-1 { width: 92px; }
+        .manage-list-table .column-2 { min-width: 220px; }
+        .manage-list-table .column-3,
+        .manage-list-table .column-4,
+        .manage-list-table .column-5,
+        .manage-list-table .column-6,
+        .manage-list-table .column-7 { white-space: nowrap; }
+        .listing-thumb {
+            width: 54px;
+            height: 66px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #edf0f8;
+        }
+        .listing-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .listing-title { font-size: 16px; font-weight: 600; color: #1f2937; }
+        .listing-meta { color: #475569; }
+        .status-pill {
+            background: #f3f4f6;
+            color: #475569;
+            padding: 4px 9px;
+            border-radius: 999px;
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 18px 14px; text-align: center; background: #fafbff; }
         @media (max-width: 1220px) {
             .listing-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
             .field-wide { grid-column: span 3; }

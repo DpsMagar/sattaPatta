@@ -469,18 +469,49 @@
     }
 
     function bindQuickViewImages(primaryImage, secondaryImage) {
-        const images = [primaryImage, secondaryImage || primaryImage, primaryImage];
-        $('.js-modal1 .slick3 .item-slick3').each(function (index) {
-            const image = images[index] || primaryImage || '/images/product-01.jpg';
-            $(this).attr('data-thumb', image);
-            $(this).find('img').attr('src', image);
-            $(this).find('a').attr('href', image);
+        const fallbackImage = primaryImage || '/images/product-01.jpg';
+        const images = [];
+
+        [primaryImage, secondaryImage].forEach(function (image) {
+            const normalized = normalizeText(image, '');
+            if (normalized && images.indexOf(normalized) === -1) {
+                images.push(normalized);
+            }
         });
 
-        const $slider = $('.js-modal1 .slick3');
-        if ($slider.hasClass('slick-initialized')) {
-            $slider.slick('setPosition');
+        if (images.length === 0) {
+            images.push(fallbackImage);
         }
+
+        const $mainImage = $('.js-quick-view-main-image').first();
+        const $mainLink = $('.js-quick-view-main-link').first();
+        const $thumbs = $('.js-quick-view-thumbs').first();
+
+        const setActiveImage = function (image, button) {
+            $mainImage.attr('src', image);
+            $mainLink.attr('href', image);
+            $thumbs.find('.quick-view-thumb').removeClass('is-active');
+            if (button) {
+                $(button).addClass('is-active');
+            } else {
+                $thumbs.find('.quick-view-thumb').first().addClass('is-active');
+            }
+        };
+
+        const thumbsHtml = images.map(function (image, index) {
+            return '<button type="button" class="quick-view-thumb' + (index === 0 ? ' is-active' : '') + '" data-image="' + image + '">' +
+                '<img src="' + image + '" alt="Item image">' +
+                '</button>';
+        }).join('');
+
+        $thumbs.html(thumbsHtml);
+        setActiveImage(images[0]);
+
+        $thumbs.find('.quick-view-thumb').on('click', function () {
+            const image = $(this).data('image');
+            if (!image) return;
+            setActiveImage(String(image), this);
+        });
     }
 
     function renderQuickView(data, fallback) {
@@ -488,14 +519,14 @@
         const itemName = normalizeText(data && data.name, fallback.itemName || 'Item');
         const itemPrice = normalizeText(data && data.priceDisplay, fallback.itemPrice || 'NPR 0');
         const primaryImage = normalizeText(data && data.primaryImage, fallback.itemImage || '/images/product-01.jpg');
-        const secondaryImage = normalizeText(data && data.secondaryImage, primaryImage);
-        const description = normalizeText(data && data.description, 'This pre-loved item is available now in our thrift collection.');
-        const category = normalizeText(data && data.category, 'Thrift Find');
-        const gender = normalizeText(data && data.gender, 'Unisex');
-        const listingType = normalizeText(data && data.listingType, 'SELL');
-        const age = normalizeText(data && data.itemAgeLabel, 'Age not specified');
-        const seller = normalizeText(data && data.sellerName, 'Community Seller');
-        const detailUrl = normalizeText(data && data.detailUrl, itemId ? '/product-detail?id=' + encodeURIComponent(itemId) : '/product-detail');
+        const secondaryImage = normalizeText(data && data.secondaryImage, fallback.itemImageSecondary || primaryImage);
+        const description = normalizeText(data && data.description, fallback.itemDescription || 'Pre-loved piece ready for a new owner.');
+        const category = normalizeText(data && data.category, fallback.itemCategory || 'Other Items');
+        const gender = normalizeText(data && data.gender, fallback.itemGender || 'Unisex');
+        const listingType = normalizeText(data && data.listingType, fallback.itemType || 'SELL');
+        const age = normalizeText(data && data.itemAgeLabel, fallback.itemAge || 'Age not specified');
+        const seller = normalizeText(data && data.sellerName, fallback.itemSeller || 'Community Seller');
+        const detailUrl = normalizeText(data && data.detailUrl, fallback.itemDetailUrl || (itemId ? '/product-detail?id=' + encodeURIComponent(itemId) : '/product-detail'));
 
         if (itemId) {
             $('.js-modal1').data('selectedItemId', itemId);
@@ -520,16 +551,37 @@
     }
 
     async function bindSelectedProductToModal($trigger) {
-        const itemId = Number($trigger.data('itemId') || $trigger.closest('.js-product-card').data('itemId'));
+        const $card = $trigger.closest('.js-product-card');
+        const itemId = Number($trigger.data('itemId') || $card.data('itemId'));
         const fallback = {
             itemId: itemId,
-            itemName: $trigger.data('itemName') || $trigger.closest('.js-product-card').data('itemName'),
-            itemPrice: $trigger.data('itemPrice') || $trigger.closest('.js-product-card').data('itemPrice'),
-            itemImage: $trigger.data('itemImage') || $trigger.closest('.js-product-card').data('itemImage')
+            itemName: $trigger.data('itemName') || $card.data('itemName'),
+            itemPrice: $trigger.data('itemPrice') || $card.data('itemPrice'),
+            itemImage: $trigger.data('itemImage') || $card.data('itemImage'),
+            itemImageSecondary: $trigger.data('itemImageSecondary') || $card.data('itemImageSecondary'),
+            itemDescription: $trigger.data('itemDescription') || $card.data('itemDescription'),
+            itemCategory: $trigger.data('itemCategory') || $card.data('itemCategory'),
+            itemGender: $trigger.data('itemGender') || $card.data('itemGender'),
+            itemType: $trigger.data('itemType') || $card.data('itemType'),
+            itemAge: $trigger.data('itemAge') || $card.data('itemAge'),
+            itemSeller: $trigger.data('itemSeller') || $card.data('itemSeller'),
+            itemDetailUrl: $trigger.data('itemDetailUrl') || $card.data('itemDetailUrl')
         };
 
-        renderQuickView({}, fallback);
-        updateQuickViewState('Loading item details...', false);
+        renderQuickView({
+            id: fallback.itemId,
+            name: fallback.itemName,
+            priceDisplay: fallback.itemPrice,
+            primaryImage: fallback.itemImage,
+            secondaryImage: fallback.itemImageSecondary,
+            description: fallback.itemDescription,
+            category: fallback.itemCategory,
+            gender: fallback.itemGender,
+            listingType: fallback.itemType,
+            itemAgeLabel: fallback.itemAge,
+            sellerName: fallback.itemSeller,
+            detailUrl: fallback.itemDetailUrl
+        }, fallback);
 
         if (!itemId) {
             updateQuickViewState('Full item details are not available for this product.', true);
@@ -537,6 +589,7 @@
         }
 
         try {
+            updateQuickViewState('Loading item details...', false);
             const response = await fetch('/api/items/' + encodeURIComponent(itemId) + '/quick-view', {
                 method: 'GET',
                 credentials: 'same-origin'
@@ -550,7 +603,7 @@
             renderQuickView(data, fallback);
         } catch (error) {
             console.error(error);
-            updateQuickViewState('Unable to load the full quick-view details right now.', true);
+            updateQuickViewState('', false);
         }
     }
 

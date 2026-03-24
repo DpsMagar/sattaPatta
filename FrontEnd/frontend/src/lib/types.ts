@@ -71,6 +71,16 @@ export type AdminOrder = {
     orderedAt: string;
 };
 
+export type AdminTokenReport = {
+    id: number;
+    buyer: string;
+    totalAmount: number;
+    tokenCount: number;
+    paymentMethod: string;
+    paymentStatus: string;
+    orderedAt: string;
+};
+
 export type AdminUser = {
     id: number;
     name: string;

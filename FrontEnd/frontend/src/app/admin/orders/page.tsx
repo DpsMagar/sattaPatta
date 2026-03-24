@@ -209,7 +209,9 @@ export default function OrdersPage() {
                             onChange={(e) => setDraftFilters((prev) => ({ ...prev, paymentStatus: e.target.value }))}
                         >
                             <option value="">All payments</option>
+                            <option value="SUCCESS">Success</option>
                             <option value="PAID">Paid</option>
+                            <option value="REQUESTED">Requested</option>
                             <option value="PENDING">Pending</option>
                             <option value="FAILED">Failed</option>
                         </select>

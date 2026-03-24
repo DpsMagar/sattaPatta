@@ -34,6 +34,7 @@ import lombok.NoArgsConstructor;
                 t.created_at AS orderedAt
             FROM transactions t
             LEFT JOIN users u ON u.id = t.user_id
+            WHERE t.item_id IS NOT NULL
             ORDER BY t.created_at DESC
             LIMIT 5
         """

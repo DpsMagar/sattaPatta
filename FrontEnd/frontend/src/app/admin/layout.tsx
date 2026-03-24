@@ -8,6 +8,7 @@ const labels: Record<string, string> = {
     admin: "Home",
     products: "Products",
     orders: "Orders",
+    "token-report": "Token Report",
     users: "Users",
     settings: "Settings",
     setups: "Setups",

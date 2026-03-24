@@ -58,12 +58,12 @@ public class AdminDashboardService {
     private DashboardOverviewResponse.DashboardSummary buildSummary() {
         long totalProducts = itemRepository.countByIsDeletedFalse();
         long liveListings = itemRepository.countByStatusAndIsDeletedFalse(ItemStatus.VERIFIED);
-        long pendingOrders = transactionRepository.countByStatusIn(OPEN_STATUSES);
+        long pendingOrders = transactionRepository.countByItemIsNotNullAndStatusIn(OPEN_STATUSES);
 
         LocalDateTime oneWeekAgo = LocalDateTime.now().minusDays(7);
-        long weeklyRevenue = transactionRepository.sumAmountSince(oneWeekAgo, COMPLETED_STATUSES);
+        long weeklyRevenue = transactionRepository.sumItemOrderAmountSince(oneWeekAgo, COMPLETED_STATUSES);
 
-        long completedOrders = transactionRepository.countByStatusIn(COMPLETED_STATUSES);
+        long completedOrders = transactionRepository.countByItemIsNotNullAndStatusIn(COMPLETED_STATUSES);
         double averageOrderValue = completedOrders == 0 ? 0 : (double) weeklyRevenue / completedOrders;
         long activeSellers = itemRepository.countDistinctSellersByStatus(ItemStatus.VERIFIED);
 
@@ -87,7 +87,7 @@ public class AdminDashboardService {
             totals.put(ym, 0d);
         }
 
-        transactionRepository.findByCreatedAtGreaterThanEqualOrderByCreatedAtAsc(since).stream()
+        transactionRepository.findByItemIsNotNullAndCreatedAtGreaterThanEqualOrderByCreatedAtAsc(since).stream()
                 .filter(tx -> COMPLETED_STATUSES.contains(tx.getStatus()))
                 .forEach(tx -> {
                     YearMonth month = YearMonth.from(tx.getCreatedAt());
@@ -138,7 +138,7 @@ public class AdminDashboardService {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.ENGLISH);
         List<ActivityEntry> entries = new ArrayList<>();
 
-        transactionRepository.findTop8ByOrderByCreatedAtDesc().forEach(tx -> {
+        transactionRepository.findTop8ByItemIsNotNullOrderByCreatedAtDesc().forEach(tx -> {
             String title = "Order #" + tx.getId();
             String description = tx.getBuyer() != null
                     ? tx.getBuyer().getUsername() + " purchased " + resolveItemTitle(tx.getItem())

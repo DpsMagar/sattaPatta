@@ -24,7 +24,7 @@ public class AdminOrderService {
 
     @Transactional(readOnly = true)
     public List<AdminOrderResponse> listOrders() {
-        return transactionRepository.findAllByOrderByCreatedAtDesc()
+        return transactionRepository.findAllByItemIsNotNullOrderByCreatedAtDesc()
                 .stream()
                 .map(this::toResponse)
                 .collect(Collectors.toList());

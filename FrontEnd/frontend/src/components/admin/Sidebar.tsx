@@ -33,7 +33,10 @@ const headerMenus: HeaderMenu[] = [
         id: "transactions",
         label: "Transactions",
         type: "dropdown",
-        items: [{ label: "Orders", href: "/admin/orders" }],
+        items: [
+            { label: "Orders", href: "/admin/orders" },
+            { label: "Token Report", href: "/admin/token-report" },
+        ],
     },
     {
         id: "setups",

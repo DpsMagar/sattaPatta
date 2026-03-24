@@ -16,13 +16,19 @@ import java.util.Optional;
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
     long countByStatusIn(Collection<TransactionStatus> statuses);
+    long countByItemIsNotNullAndStatusIn(Collection<TransactionStatus> statuses);
 
     @Query("SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t WHERE t.createdAt >= :since AND t.status IN :statuses")
     long sumAmountSince(@Param("since") LocalDateTime since, @Param("statuses") Collection<TransactionStatus> statuses);
 
+    @Query("SELECT COALESCE(SUM(t.amount), 0) FROM Transaction t WHERE t.item IS NOT NULL AND t.createdAt >= :since AND t.status IN :statuses")
+    long sumItemOrderAmountSince(@Param("since") LocalDateTime since, @Param("statuses") Collection<TransactionStatus> statuses);
+
     List<Transaction> findByCreatedAtGreaterThanEqualOrderByCreatedAtAsc(LocalDateTime since);
+    List<Transaction> findByItemIsNotNullAndCreatedAtGreaterThanEqualOrderByCreatedAtAsc(LocalDateTime since);
 
     List<Transaction> findTop8ByOrderByCreatedAtDesc();
+    List<Transaction> findTop8ByItemIsNotNullOrderByCreatedAtDesc();
 
     @Query(
             nativeQuery = true,
@@ -32,6 +38,12 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
     List<Transaction> findAllByOrderByCreatedAtDesc();
+
+    @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
+    List<Transaction> findAllByItemIsNotNullOrderByCreatedAtDesc();
+
+    @EntityGraph(attributePaths = {"buyer"})
+    List<Transaction> findAllByItemIsNullOrderByCreatedAtDesc();
 
     Optional<Transaction> findByMerchantTransactionUuid(String merchantTransactionUuid);
 }

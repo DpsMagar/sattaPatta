@@ -3,6 +3,7 @@ package com.sattaPatta.Controller.AdminController;
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
 import com.sattaPatta.DTO.Admin.AdminOrderResponse;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.DTO.Admin.AdminTokenReportResponse;
 import com.sattaPatta.DTO.Admin.AdminUserResponse;
 import com.sattaPatta.DTO.Admin.DashboardOverviewResponse;
 import com.sattaPatta.DTO.Admin.OrderActionRequest;
@@ -11,6 +12,7 @@ import com.sattaPatta.DTO.Admin.UserStatusUpdateRequest;
 import com.sattaPatta.Services.admin.AdminDashboardService;
 import com.sattaPatta.Services.admin.AdminOrderService;
 import com.sattaPatta.Services.admin.AdminProductService;
+import com.sattaPatta.Services.admin.AdminTokenReportService;
 import com.sattaPatta.Services.admin.AdminUserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +35,7 @@ public class DashboardController {
     private final AdminDashboardService dashboardService;
     private final AdminProductService productService;
     private final AdminOrderService orderService;
+    private final AdminTokenReportService tokenReportService;
     private final AdminUserService userService;
 
     @GetMapping("/dashboard/overview")
@@ -61,6 +64,11 @@ public class DashboardController {
     @GetMapping("/orders")
     public List<AdminOrderResponse> listOrders() {
         return orderService.listOrders();
+    }
+
+    @GetMapping("/token-reports")
+    public List<AdminTokenReportResponse> listTokenReports() {
+        return tokenReportService.listTokenReports();
     }
 
     @PatchMapping("/orders/{id}")

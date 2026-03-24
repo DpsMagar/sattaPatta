@@ -7,8 +7,19 @@
 
             <div class="manage-card p-b-5">
                 <div class="manage-header p-b-15">
-                    <h3 class="mtext-109 cl2">Add New Item</h3>
+                    <div class="manage-title-stack">
+                        <h3 class="mtext-109 cl2">Item Listings</h3>
+                        <p class="stext-111 cl6 manage-subtitle">Create a new listing only when you need it.</p>
+                    </div>
                     <div class="token-actions">
+                        <button
+                                type="button"
+                                id="toggleItemForm"
+                                class="toggle-form-btn"
+                                aria-expanded="false"
+                                aria-controls="itemFormPanel">
+                            Add New Item
+                        </button>
                         <div class="token-summary">
                             <span class="token-summary-label">Total tokens:</span>
                             <span class="token-summary-value" th:text="${totalTokens}">0</span>
@@ -17,88 +28,94 @@
                     </div>
                 </div>
 
-                <div class="p-b-12" th:if="${successMessage}">
-                    <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">Item submitted for verification!</div>
-                </div>
-                <div class="p-b-12" th:if="${errorMessage}">
-                    <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">Unable to submit item</div>
-                </div>
-
-                <form th:action="@{/items}" method="post" enctype="multipart/form-data" th:object="${itemForm}">
-                    <div class="listing-form-grid">
-                        <div class="field-group">
-                            <label>Item Title</label>
-                            <input class="stext-111 cl2" type="text" placeholder="Item Title" th:field="*{title}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Category</label>
-                            <select class="stext-111 cl2" id="categorySelect" th:field="*{category}">
-                                <option value="" disabled selected>Select category</option>
-                                <option th:each="cat : ${itemCategories}" th:value="${cat.name()}" th:text="${#strings.capitalize(#strings.replace(cat.name().toLowerCase(), '_', ' '))}">Jacket</option>
-                            </select>
-                            <span class="error-chip" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Category error</span>
-                        </div>
-
-                        <div class="field-group" id="customCategoryWrap" style="display:none;">
-                            <label>Custom Category</label>
-                            <input class="stext-111 cl2" type="text" placeholder="Specify category" th:field="*{customCategory}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('customCategory')}" th:errors="*{customCategory}">Custom category error</span>
-                        </div>
-
-                        <div class="field-group field-wide">
-                            <label>Description</label>
-                            <textarea class="stext-111 cl2" placeholder="Describe your item" th:field="*{description}"></textarea>
-                            <span class="error-chip" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Gender</label>
-                            <select class="stext-111 cl2" th:field="*{gender}">
-                                <option value="" disabled selected>Select gender</option>
-                                <option th:each="gender : ${itemGenders}" th:value="${gender}" th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
-                            </select>
-                            <span class="error-chip" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}">Gender error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Listing Type</label>
-                            <select class="stext-111 cl2" id="itemType" th:field="*{itemType}">
-                                <option th:each="type : ${itemTypes}" th:value="${type}" th:text="${type}">SELL</option>
-                            </select>
-                            <span class="error-chip" th:if="${#fields.hasErrors('itemType')}" th:errors="*{itemType}">Type error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Price (NPR)</label>
-                            <input class="stext-111 cl2" id="price" type="number" min="0" placeholder="Price" th:field="*{price}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Price error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Item Age (months)</label>
-                            <input class="stext-111 cl2" type="number" min="0" placeholder="Item age" th:field="*{itemAge}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('itemAge')}" th:errors="*{itemAge}">Item age error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Primary Image</label>
-                            <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{primaryImageFile}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('primaryImageFile')}" th:errors="*{primaryImageFile}">Primary image error</span>
-                        </div>
-
-                        <div class="field-group">
-                            <label>Secondary Image</label>
-                            <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{secondaryImageFile}">
-                            <span class="error-chip" th:if="${#fields.hasErrors('secondaryImageFile')}" th:errors="*{secondaryImageFile}">Secondary image error</span>
-                        </div>
+                <div
+                        id="itemFormPanel"
+                        class="item-form-panel"
+                        th:classappend="${successMessage != null or errorMessage != null} ? ' is-open' : ''"
+                        th:attr="data-start-open=${successMessage != null or errorMessage != null}">
+                    <div class="p-b-12" th:if="${successMessage}">
+                        <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">Item submitted for verification!</div>
+                    </div>
+                    <div class="p-b-12" th:if="${errorMessage}">
+                        <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">Unable to submit item</div>
                     </div>
 
-                    <div class="p-t-8">
-                        <button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">Submit for Verification</button>
-                    </div>
-                </form>
+                    <form th:action="@{/items}" method="post" enctype="multipart/form-data" th:object="${itemForm}">
+                        <div class="listing-form-grid">
+                            <div class="field-group">
+                                <label>Item Title</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Item Title" th:field="*{title}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Category</label>
+                                <select class="stext-111 cl2" id="categorySelect" th:field="*{category}">
+                                    <option value="" disabled selected>Select category</option>
+                                    <option th:each="cat : ${itemCategories}" th:value="${cat.name()}" th:text="${#strings.capitalize(#strings.replace(cat.name().toLowerCase(), '_', ' '))}">Jacket</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Category error</span>
+                            </div>
+
+                            <div class="field-group" id="customCategoryWrap" style="display:none;">
+                                <label>Custom Category</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Specify category" th:field="*{customCategory}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('customCategory')}" th:errors="*{customCategory}">Custom category error</span>
+                            </div>
+
+                            <div class="field-group field-wide">
+                                <label>Description</label>
+                                <textarea class="stext-111 cl2" placeholder="Describe your item" th:field="*{description}"></textarea>
+                                <span class="error-chip" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Gender</label>
+                                <select class="stext-111 cl2" th:field="*{gender}">
+                                    <option value="" disabled selected>Select gender</option>
+                                    <option th:each="gender : ${itemGenders}" th:value="${gender}" th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}">Gender error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Listing Type</label>
+                                <select class="stext-111 cl2" id="itemType" th:field="*{itemType}">
+                                    <option th:each="type : ${itemTypes}" th:value="${type}" th:text="${type}">SELL</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('itemType')}" th:errors="*{itemType}">Type error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Price (NPR)</label>
+                                <input class="stext-111 cl2" id="price" type="number" min="0" placeholder="Price" th:field="*{price}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Price error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Item Age (months)</label>
+                                <input class="stext-111 cl2" type="number" min="0" placeholder="Item age" th:field="*{itemAge}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('itemAge')}" th:errors="*{itemAge}">Item age error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Primary Image</label>
+                                <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{primaryImageFile}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('primaryImageFile')}" th:errors="*{primaryImageFile}">Primary image error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Secondary Image</label>
+                                <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{secondaryImageFile}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('secondaryImageFile')}" th:errors="*{secondaryImageFile}">Secondary image error</span>
+                            </div>
+                        </div>
+
+                        <div class="p-t-8">
+                            <button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">Submit for Verification</button>
+                        </div>
+                    </form>
+                </div>
             </div>
 
             <div class="manage-card p-t-22">
@@ -108,7 +125,7 @@
                 </div>
 
                 <div th:if="${#lists.isEmpty(items)}" class="empty-state">
-                    <p class="stext-111 cl6">You have not listed any items yet.</p>
+                    <p class="stext-111 cl6">List your first item.</p>
                 </div>
 
                 <div th:if="${!#lists.isEmpty(items)}" class="manage-table-wrap">
@@ -147,7 +164,17 @@
         .manage-shell { width: min(95vw, 1400px); margin: 0 auto; }
         .manage-card { background: #fff; border: 1px solid #eceef5; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.03); margin-bottom: 14px; }
         .manage-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .manage-title-stack { display: flex; flex-direction: column; gap: 2px; }
+        .manage-subtitle { margin: 0; }
         .token-actions { display: inline-flex; align-items: center; gap: 12px; margin-left: auto; }
+        .toggle-form-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #111827;
+            background: #fff; color: #111827; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+        .toggle-form-btn:hover,
+        .toggle-form-btn.is-open { background: #111827; color: #fff; }
         .token-summary {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             min-height: 34px; text-align: right; line-height: 1;
@@ -157,10 +184,12 @@
         .token-load-btn {
             display: inline-flex; align-items: center; justify-content: center;
             min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #111827;
-            background: #111827; color: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+            background: #fff; color: #111827; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
             transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
-        .token-load-btn:hover { background: #fff; color: #111827; border-color: #111827; }
+        .token-load-btn:hover { background: #111827; color: #fff; border-color: #111827; }
+        .item-form-panel { display: none; border-top: 1px solid #edf0f8; padding-top: 12px; margin-top: 2px; }
+        .item-form-panel.is-open { display: block; }
         .listing-form-grid { display: grid; grid-template-columns: repeat(4, minmax(165px, 1fr)); gap: 8px 10px; }
         .field-group { display: flex; flex-direction: column; gap: 4px; }
         .field-group label { font-size: 12px; color: #55607a; font-weight: 600; }
@@ -191,8 +220,9 @@
         }
         @media (max-width: 640px) {
             .manage-header { flex-direction: column; align-items: flex-start; }
-            .token-actions { margin-left: 0; flex-wrap: wrap; }
+            .token-actions { margin-left: 0; flex-wrap: wrap; width: 100%; }
             .token-summary { margin-left: 0; text-align: left; }
+            .toggle-form-btn { width: 100%; }
             .listing-form-grid { grid-template-columns: 1fr; }
             .field-wide { grid-column: span 1; }
         }
@@ -200,10 +230,28 @@
 
     <script>
         (function () {
+            const toggleFormButton = document.getElementById("toggleItemForm");
+            const itemFormPanel = document.getElementById("itemFormPanel");
             const typeSelect = document.getElementById("itemType");
             const categorySelect = document.getElementById("categorySelect");
             const customCategoryWrap = document.getElementById("customCategoryWrap");
             const priceInput = document.getElementById("price");
+
+            const syncFormPanel = (open) => {
+                if (!toggleFormButton || !itemFormPanel) return;
+                itemFormPanel.classList.toggle("is-open", open);
+                toggleFormButton.classList.toggle("is-open", open);
+                toggleFormButton.setAttribute("aria-expanded", open ? "true" : "false");
+            };
+
+            if (toggleFormButton && itemFormPanel) {
+                const startOpen = itemFormPanel.dataset.startOpen === "true";
+                syncFormPanel(startOpen);
+                toggleFormButton.addEventListener("click", () => {
+                    syncFormPanel(!itemFormPanel.classList.contains("is-open"));
+                });
+            }
+
             if (!typeSelect || !priceInput) return;
 
             const syncPrice = () => {

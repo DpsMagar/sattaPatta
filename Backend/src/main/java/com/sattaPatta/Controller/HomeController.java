@@ -31,6 +31,7 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Stream;
 
 import static org.springframework.http.HttpStatus.NOT_FOUND;
@@ -64,8 +65,14 @@ public class HomeController {
     }
 
     @GetMapping({"/product", "/product.html"})
-    public String product(Model model) {
-        model.addAttribute("products", loadProductsWithFallback());
+    public String product(
+            @RequestParam(value = "collection", required = false) String collection,
+            Model model
+    ) {
+        String normalizedCollection = normalizeCollection(collection);
+        List<ProductView> products = filterProductsByCollection(normalizedCollection, loadProductsWithFallback());
+        model.addAttribute("products", products);
+        model.addAttribute("selectedCollection", normalizedCollection);
         return "product";
     }
 
@@ -276,6 +283,40 @@ public class HomeController {
 
     private List<ProductView> loadProductsWithFallback() {
         return itemRepository.listStorefrontProductViews();
+    }
+
+    private String normalizeCollection(String collection) {
+        if (collection == null || collection.isBlank()) {
+            return "all";
+        }
+        String normalized = collection.trim().toLowerCase(Locale.ROOT);
+        return switch (normalized) {
+            case "men", "women", "accessories", "all" -> normalized;
+            default -> "all";
+        };
+    }
+
+    private List<ProductView> filterProductsByCollection(String collection, List<ProductView> products) {
+        return products.stream()
+                .filter(product -> matchesCollection(product, collection))
+                .toList();
+    }
+
+    private boolean matchesCollection(ProductView product, String collection) {
+        if ("all".equals(collection)) {
+            return true;
+        }
+
+        String category = product.getCategory() == null ? "" : product.getCategory().trim().toUpperCase(Locale.ROOT);
+        String gender = product.getGender() == null ? "" : product.getGender().trim().toUpperCase(Locale.ROOT);
+        boolean accessory = "ACCESSORY".equals(category);
+
+        return switch (collection) {
+            case "accessories" -> accessory;
+            case "men" -> !accessory && ("MALE".equals(gender) || "UNISEX".equals(gender));
+            case "women" -> !accessory && ("FEMALE".equals(gender) || "UNISEX".equals(gender));
+            default -> true;
+        };
     }
 
     private List<String> splitCsv(String csv) {

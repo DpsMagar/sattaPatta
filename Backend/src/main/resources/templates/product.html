@@ -93,28 +93,20 @@
 		<div class="container">
 			<div class="flex-w flex-sb-m p-b-52">
 				<div class="flex-w flex-l-m filter-tope-group m-tb-10">
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5 how-active1" data-filter="*">
+					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" th:classappend="${selectedCollection == 'all'} ? ' how-active1' : ''" data-filter="*">
 						All Products
 					</button>
 
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" data-filter=".women">
+					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" th:classappend="${selectedCollection == 'women'} ? ' how-active1' : ''" data-filter=".women">
 						Women
 					</button>
 
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" data-filter=".men">
+					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" th:classappend="${selectedCollection == 'men'} ? ' how-active1' : ''" data-filter=".men">
 						Men
 					</button>
 
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" data-filter=".bag">
-						Bag
-					</button>
-
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" data-filter=".shoes">
-						Shoes
-					</button>
-
-					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" data-filter=".watches">
-						Watches
+					<button class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5" th:classappend="${selectedCollection == 'accessories'} ? ' how-active1' : ''" data-filter=".accessories">
+						Accessories
 					</button>
 				</div>
 
@@ -334,7 +326,8 @@
 			</div>
 
 			<div class="row isotope-grid">
-				<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item women js-product-card" th:each="product : ${products}"
+				<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item js-product-card" th:each="product : ${products}"
+					 th:classappend="' ' + ${product.collectionClasses}"
 					 th:attr="data-item-id=${product.id},data-item-name=${product.name},data-item-price=${product.priceDisplay},data-item-image=${product.primaryImage},data-item-image-secondary=${product.secondaryImage},data-item-description=${product.description},data-item-category=${product.category},data-item-gender=${product.gender},data-item-type=${product.listingType},data-item-age=${product.itemAgeLabel},data-item-seller=${product.sellerName},data-item-detail-url=${product.detailUrl}">
 					<div class="block2">
 						<div class="block2-pic hov-img0">

@@ -3,6 +3,8 @@ package com.sattaPatta.Models;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.Locale;
+
 @Data
 @NoArgsConstructor
 public class ProductView {
@@ -37,5 +39,23 @@ public class ProductView {
         this.itemAgeLabel = itemAgeLabel;
         this.sellerName = sellerName;
         this.detailUrl = detailUrl;
+    }
+
+    public String getCollectionClasses() {
+        String normalizedCategory = category == null ? "" : category.trim().toUpperCase(Locale.ROOT);
+        String normalizedGender = gender == null ? "" : gender.trim().toUpperCase(Locale.ROOT);
+
+        if ("ACCESSORY".equals(normalizedCategory)) {
+            return "accessories";
+        }
+
+        StringBuilder classes = new StringBuilder();
+        if ("MALE".equals(normalizedGender) || "UNISEX".equals(normalizedGender)) {
+            classes.append("men ");
+        }
+        if ("FEMALE".equals(normalizedGender) || "UNISEX".equals(normalizedGender)) {
+            classes.append("women ");
+        }
+        return classes.toString().trim();
     }
 }

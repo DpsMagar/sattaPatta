@@ -1,6 +1,7 @@
 package com.sattaPatta.Services.admin;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
@@ -45,6 +46,7 @@ public class AdminProductService {
                 .user(owner)
                 .title(request.getName())
                 .category(request.getCategory())
+                .customCategory(resolveCustomCategory(request.getCategory(), request.getCustomCategory()))
                 .gender(request.getGender() != null ? request.getGender() : ItemGender.UNISEX)
                 .description(request.getDescription())
                 .price(normalizedPrice)
@@ -97,7 +99,7 @@ public class AdminProductService {
         return AdminProductResponse.builder()
                 .id(item.getId())
                 .title(item.getTitle())
-                .category(item.getCategory())
+                .category(item.getCategoryDisplay())
                 .gender(item.getGender() != null ? item.getGender().name() : null)
                 .primaryImage(item.getPrimaryImage())
                 .secondaryImage(item.getSecondaryImage())
@@ -137,6 +139,14 @@ public class AdminProductService {
             return item.getItemType().name();
         }
         return Boolean.TRUE.equals(item.getIsStore()) ? ItemType.SELL.name() : ItemType.DONATE.name();
+    }
+
+    private String resolveCustomCategory(ItemCategory category, String customCategory) {
+        if (!ItemCategory.OTHER.equals(category) || customCategory == null) {
+            return null;
+        }
+        String normalized = customCategory.trim();
+        return normalized.isEmpty() ? null : normalized;
     }
 
     private User resolveOwner(String sellerPhone) {

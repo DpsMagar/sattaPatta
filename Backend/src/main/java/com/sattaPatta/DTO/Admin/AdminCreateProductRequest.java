@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Admin;
 
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import jakarta.validation.constraints.Min;
@@ -15,8 +16,11 @@ public class AdminCreateProductRequest {
     @Size(max = 120)
     private String name;
 
-    @NotBlank
-    private String category;
+    @NotNull
+    private ItemCategory category;
+
+    @Size(max = 100)
+    private String customCategory;
 
     @NotBlank
     @Size(max = 1000)

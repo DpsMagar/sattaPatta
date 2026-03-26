@@ -5,6 +5,7 @@ import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
@@ -161,7 +162,7 @@ public class HomeController {
         if (!model.containsAttribute("itemForm")) {
             model.addAttribute("itemForm", new AddItemRequest());
         }
-        model.addAttribute("itemCategories", com.sattaPatta.Enums.ItemCategory.values());
+        model.addAttribute("itemCategories", ItemCategory.values());
         model.addAttribute("itemGenders", ItemGender.values());
         model.addAttribute("itemTypes", ItemType.values());
         model.addAttribute("items", customerItemService.getMyItems());
@@ -261,26 +262,12 @@ public class HomeController {
     }
 
     private void validateCategory(AddItemRequest itemForm, BindingResult bindingResult) {
-        if (itemForm.getCategory() == null || itemForm.getCategory().isBlank()) {
+        if (itemForm.getCategory() == null) {
             bindingResult.addError(new FieldError("itemForm", "category", "Category is required"));
             return;
         }
 
-        String category = itemForm.getCategory().trim();
-        boolean known = false;
-        for (com.sattaPatta.Enums.ItemCategory c : com.sattaPatta.Enums.ItemCategory.values()) {
-            if (c.name().equalsIgnoreCase(category)) {
-                known = true;
-                break;
-            }
-        }
-
-        if (!known) {
-            bindingResult.addError(new FieldError("itemForm", "category", "Please choose a valid category"));
-            return;
-        }
-
-        if ("OTHER".equalsIgnoreCase(category)) {
+        if (ItemCategory.OTHER.equals(itemForm.getCategory())) {
             if (itemForm.getCustomCategory() == null || itemForm.getCustomCategory().isBlank()) {
                 bindingResult.addError(new FieldError("itemForm", "customCategory", "Please specify the category"));
             }

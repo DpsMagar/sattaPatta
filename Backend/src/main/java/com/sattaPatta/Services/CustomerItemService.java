@@ -1,6 +1,7 @@
 package com.sattaPatta.Services;
 
 import com.sattaPatta.DTO.Item.AddItemRequest;
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.Item;
@@ -39,14 +40,13 @@ public class CustomerItemService {
 
         Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
 
-        String resolvedCategory = resolveCategory(request.getCategory(), request.getCustomCategory());
-
         Item item = Item.builder()
                 .user(user)
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .price(normalizedPrice)
-                .category(resolvedCategory)
+                .category(request.getCategory())
+                .customCategory(resolveCustomCategory(request.getCategory(), request.getCustomCategory()))
                 .gender(request.getGender())
                 .itemAge(request.getItemAge())
                 .itemType(request.getItemType())
@@ -113,13 +113,11 @@ public class CustomerItemService {
         }
     }
 
-    private String resolveCategory(String category, String customCategory) {
-        if (category == null || category.isBlank()) {
+    private String resolveCustomCategory(ItemCategory category, String customCategory) {
+        if (!ItemCategory.OTHER.equals(category) || customCategory == null) {
             return null;
         }
-        if ("OTHER".equalsIgnoreCase(category)) {
-            return customCategory != null ? customCategory.trim() : null;
-        }
-        return category.trim();
+        String normalized = customCategory.trim();
+        return normalized.isEmpty() ? null : normalized;
     }
 }

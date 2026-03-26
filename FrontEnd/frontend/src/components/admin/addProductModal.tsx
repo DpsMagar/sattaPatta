@@ -63,14 +63,10 @@ export default function AddProductModal({
             }
 
             const normalizedPrice = form.listingType === "DONATE" ? 0 : Number(form.price || 0);
-            const resolvedCategory =
-                form.category === "OTHER"
-                    ? form.customCategory.trim()
-                    : form.category;
-
             const payload = {
                 name: form.name,
-                category: resolvedCategory,
+                category: form.category,
+                customCategory: form.category === "OTHER" ? form.customCategory.trim() : undefined,
                 gender: form.gender || undefined,
                 description: form.description,
                 price: normalizedPrice,

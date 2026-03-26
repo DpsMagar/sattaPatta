@@ -6,6 +6,7 @@ import com.sattaPatta.DTO.Admin.OrdersListingDTO;
 import com.sattaPatta.DTO.Admin.ProductListingAdminDTO;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
@@ -114,7 +115,19 @@ import java.util.List;
             SELECT
                 i.id AS orderId,
                 i.title AS title,
-                i.category AS category,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Other'
+                END AS category,
                 owner.username AS sellerName,
                 CASE 
                     WHEN i.is_store = true THEN 'SELL'
@@ -171,7 +184,19 @@ import java.util.List;
                     ELSE CONCAT('/images/uploads/', i.secondary_image)
                 END AS secondaryImage,
                 COALESCE(NULLIF(i.description, ''), 'Pre-loved piece ready for a new owner.') AS description,
-                COALESCE(NULLIF(i.category, ''), 'Other Items') AS category,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other Items')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Other Items'
+                END AS category,
                 COALESCE(CAST(i.gender AS CHAR), 'Unisex') AS gender,
                 CASE
                     WHEN i.item_type IS NOT NULL THEN CAST(i.item_type AS CHAR)
@@ -236,7 +261,19 @@ import java.util.List;
                     ELSE CONCAT('/images/uploads/', i.secondary_image)
                 END AS secondaryImage,
                 COALESCE(NULLIF(i.description, ''), 'This pre-loved item is available now in our thrift collection.') AS description,
-                COALESCE(NULLIF(i.category, ''), 'Thrift Find') AS category,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Thrift Find')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Thrift Find'
+                END AS category,
                 COALESCE(CAST(i.gender AS CHAR), 'Unisex') AS gender,
                 CASE
                     WHEN i.item_type IS NOT NULL THEN CAST(i.item_type AS CHAR)
@@ -288,7 +325,19 @@ import java.util.List;
             SELECT
                 i.id AS id,
                 i.title AS title,
-                i.category AS category,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Other'
+                END AS category,
                 i.gender AS gender,
                 i.primary_image AS primaryImage,
                 i.secondary_image AS secondaryImage,
@@ -333,12 +382,37 @@ import java.util.List;
         resultSetMapping = "DashboardTopCategoryNativeMapping",
         query = """
             SELECT
-                COALESCE(i.category, 'Uncategorized') AS name,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Uncategorized'
+                END AS name,
                 COUNT(*) AS listings
             FROM items i
             WHERE i.status = 'VERIFIED'
               AND i.is_deleted = false
-            GROUP BY COALESCE(i.category, 'Uncategorized')
+            GROUP BY
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Uncategorized'
+                END
             ORDER BY listings DESC
             LIMIT 4
         """
@@ -373,7 +447,10 @@ public class Item extends BaseEntity {
     @Column(nullable = false)
     private Integer price;
 
-    private String category;
+    @Enumerated(EnumType.STRING)
+    private ItemCategory category;
+
+    private String customCategory;
 
     @Enumerated(EnumType.STRING)
     private ItemGender gender;
@@ -393,5 +470,12 @@ public class Item extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private ItemType itemType;
+
+    public String getCategoryDisplay() {
+        if (ItemCategory.OTHER.equals(category)) {
+            return customCategory != null && !customCategory.isBlank() ? customCategory : ItemCategory.OTHER.getLabel();
+        }
+        return category != null ? category.getLabel() : null;
+    }
 }
 

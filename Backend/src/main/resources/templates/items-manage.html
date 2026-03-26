@@ -51,8 +51,8 @@
                             <div class="field-group">
                                 <label>Category</label>
                                 <select class="stext-111 cl2" id="categorySelect" th:field="*{category}">
-                                    <option value="" disabled selected>Select category</option>
-                                    <option th:each="cat : ${itemCategories}" th:value="${cat.name()}" th:text="${#strings.capitalize(#strings.replace(cat.name().toLowerCase(), '_', ' '))}">Jacket</option>
+                                    <option value="">Select category</option>
+                                    <option th:each="cat : ${itemCategories}" th:value="${cat}" th:text="${cat.label}">Jacket</option>
                                 </select>
                                 <span class="error-chip" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Category error</span>
                             </div>
@@ -151,7 +151,7 @@
                                 <span class="listing-title" th:text="${item.title}">Item title</span>
                             </td>
                             <td class="column-3">
-                                <span class="listing-meta" th:text="${item.category != null ? #strings.capitalize(#strings.replace(item.category.toString().toLowerCase(), '_', ' ')) : ''}">Jacket</span>
+                                <span class="listing-meta" th:text="${item.categoryDisplay}">Jacket</span>
                             </td>
                             <td class="column-4">
                                 <span class="listing-meta" th:text="${item.itemType}">SELL</span>

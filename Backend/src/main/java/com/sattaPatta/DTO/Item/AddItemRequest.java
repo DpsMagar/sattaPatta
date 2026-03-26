@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Item;
 
+import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemType;
 import jakarta.validation.constraints.Min;
@@ -16,9 +17,10 @@ public class AddItemRequest {
     @Size(max = 120, message = "Title must be shorter than 120 characters")
     private String title;
 
-    @NotBlank(message = "Category is required")
-    private String category;
+    @NotNull(message = "Category is required")
+    private ItemCategory category;
 
+    @Size(max = 100, message = "Custom category must be under 100 characters")
     private String customCategory;
 
     @NotBlank(message = "Description is required")

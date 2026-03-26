@@ -355,9 +355,10 @@
 									Add to cart
 								</button>
 
-								<a href="/product-detail" th:href="@{/product-detail}" class="flex-c-m stext-101 cl2 size-101 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-quick-view-link">
-									View full details
-								</a>
+								<button class="flex-c-m stext-101 cl2 size-101 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-proceed-checkout"
+										th:attr="data-item-id=${selectedProduct != null ? selectedProduct.id : null},data-item-name=${selectedProduct != null ? selectedProduct.name : null}">
+									Proceed to checkout
+								</button>
 							</div>
 
 							<div class="flex-w flex-m p-t-10 respon7 quick-view-extra">

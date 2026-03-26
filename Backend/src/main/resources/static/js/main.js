@@ -526,8 +526,6 @@
         const listingType = normalizeText(data && data.listingType, fallback.itemType || 'SELL');
         const age = normalizeText(data && data.itemAgeLabel, fallback.itemAge || 'Age not specified');
         const seller = normalizeText(data && data.sellerName, fallback.itemSeller || 'Community Seller');
-        const detailUrl = normalizeText(data && data.detailUrl, fallback.itemDetailUrl || (itemId ? '/product-detail?id=' + encodeURIComponent(itemId) : '/product-detail'));
-
         if (itemId) {
             $('.js-modal1').data('selectedItemId', itemId);
             $('.js-addcart-detail, .js-addwish-detail').attr('data-item-id', itemId);
@@ -535,6 +533,7 @@
 
         $('.js-modal1').data('selectedItemName', itemName);
         $('.js-addcart-detail, .js-addwish-detail').attr('data-item-name', itemName);
+        $('.js-proceed-checkout').attr('data-item-id', itemId || '').attr('data-item-name', itemName);
         $('.js-modal1 .js-name-detail').first().text(itemName);
         $('.js-modal1 .mtext-106').first().text(itemPrice);
         $('.js-quick-view-description').first().text(description);
@@ -544,7 +543,6 @@
         $('.js-quick-view-gender').first().text(gender);
         $('.js-quick-view-age').first().text(age);
         $('.js-quick-view-seller').first().text(seller);
-        $('.js-quick-view-link').attr('href', detailUrl);
 
         bindQuickViewImages(primaryImage, secondaryImage);
         updateQuickViewState('', false);
@@ -629,6 +627,27 @@
         }
     }
 
+    async function proceedToCheckout($trigger) {
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+
+        const itemId = resolveItemId($trigger);
+        if (!itemId) {
+            notifyError('This item is not available for checkout right now.');
+            return;
+        }
+
+        try {
+            const summary = await requestJson('/account/cart/items/' + encodeURIComponent(itemId), 'POST');
+            renderCart(summary);
+            window.location.href = '/shoping-cart';
+        } catch (error) {
+            notifyError('Unable to proceed to checkout.');
+        }
+    }
+
     async function addToFavorite($trigger) {
         if (!isLoggedIn()) {
             redirectToLogin();
@@ -660,6 +679,11 @@
     $('.js-addcart-detail').on('click', function (e) {
         e.preventDefault();
         addToCart($(this));
+    });
+
+    $('.js-proceed-checkout').on('click', function (e) {
+        e.preventDefault();
+        proceedToCheckout($(this));
     });
 
     if (isLoggedIn()) {

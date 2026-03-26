@@ -44,6 +44,15 @@ public class CustomerCollectionService {
         return new CollectionSummaryDto(items, totalCount, formatPrice(totalAmount));
     }
 
+    public CollectionSummaryDto getCartSummaryOrEmpty() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return new CollectionSummaryDto(List.of(), 0, formatPrice(0));
+        }
+
+        return getCartSummary();
+    }
+
     public CollectionSummaryDto getFavoriteSummary() {
         User user = requireCurrentUser();
         List<CollectionItemDto> items = favoriteItemRepository.findCollectionItemsByUserId(user.getId());

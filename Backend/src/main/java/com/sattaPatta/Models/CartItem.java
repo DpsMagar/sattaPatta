@@ -17,7 +17,8 @@ import lombok.NoArgsConstructor;
                         @ColumnResult(name = "name", type = String.class),
                         @ColumnResult(name = "priceDisplay", type = String.class),
                         @ColumnResult(name = "imageUrl", type = String.class),
-                        @ColumnResult(name = "quantity", type = Integer.class)
+                        @ColumnResult(name = "quantity", type = Integer.class),
+                        @ColumnResult(name = "itemStatus", type = String.class)
                 }
         )
 )
@@ -35,6 +36,8 @@ import lombok.NoArgsConstructor;
                     ELSE CONCAT('/images/uploads/', i.primary_image)
                 END AS imageUrl,
                 COALESCE(ci.quantity, 1) AS quantity
+                ,
+                COALESCE(CAST(i.status AS CHAR), 'PENDING_VERIFICATION') AS itemStatus
             FROM cart_items ci
             JOIN items i ON i.id = ci.item_id
             WHERE ci.user_id = :userId

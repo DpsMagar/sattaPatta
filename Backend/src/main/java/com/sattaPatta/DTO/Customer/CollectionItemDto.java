@@ -6,7 +6,7 @@ public record CollectionItemDto(
         String name,
         String priceDisplay,
         String imageUrl,
-        Integer quantity
+        Integer quantity,
+        String itemStatus
 ) {
 }
-

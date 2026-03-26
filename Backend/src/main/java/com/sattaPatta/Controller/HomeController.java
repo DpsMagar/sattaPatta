@@ -3,6 +3,8 @@ package com.sattaPatta.Controller;
 import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
+import com.sattaPatta.DTO.Customer.CollectionItemDto;
+import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
 import com.sattaPatta.Enums.ItemCategory;
@@ -11,6 +13,7 @@ import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
@@ -41,6 +44,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class HomeController {
 
     private final CustomerItemService customerItemService;
+    private final CustomerCollectionService customerCollectionService;
     private final ItemRepository itemRepository;
     private final BlogPostService blogPostService;
     private final AdminSettingsService settingsService;
@@ -132,7 +136,18 @@ public class HomeController {
     }
 
     @GetMapping({"/shoping-cart", "/shoping-cart.html"})
-    public String shopingCart() {
+    public String shopingCart(Model model) {
+        CollectionSummaryDto cartSummary = customerCollectionService.getCartSummaryOrEmpty();
+        List<CartLineView> cartLines = cartSummary.items().stream()
+                .map(item -> new CartLineView(
+                        item,
+                        formatPrice(parsePrice(item.priceDisplay()) * safeQuantity(item.quantity())),
+                        isItemAvailable(item.itemStatus()) ? "Available" : "Sold"
+                ))
+                .toList();
+        model.addAttribute("cartSummary", cartSummary);
+        model.addAttribute("cartLines", cartLines);
+        model.addAttribute("hasAvailableCartItems", cartLines.stream().anyMatch(line -> "Available".equals(line.availabilityLabel())));
         return "shoping-cart";
     }
 
@@ -371,5 +386,42 @@ public class HomeController {
             String subHeading,
             String heading
     ) {
+    }
+
+    public record CartLineView(
+            CollectionItemDto item,
+            String lineTotalDisplay,
+            String availabilityLabel
+    ) {
+    }
+
+    private int safeQuantity(Integer quantity) {
+        return quantity == null || quantity < 1 ? 1 : quantity;
+    }
+
+    private int parsePrice(String priceDisplay) {
+        if (priceDisplay == null || priceDisplay.isBlank()) {
+            return 0;
+        }
+        String normalized = priceDisplay.replaceAll("[^0-9]", "");
+        if (normalized.isBlank()) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(normalized);
+        } catch (NumberFormatException ex) {
+            return 0;
+        }
+    }
+
+    private String formatPrice(int amount) {
+        return "NPR " + Math.max(amount, 0);
+    }
+
+    private boolean isItemAvailable(String itemStatus) {
+        if (itemStatus == null || itemStatus.isBlank()) {
+            return false;
+        }
+        return !"SOLD".equalsIgnoreCase(itemStatus.trim());
     }
 }

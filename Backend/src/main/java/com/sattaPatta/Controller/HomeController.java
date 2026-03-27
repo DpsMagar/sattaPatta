@@ -141,7 +141,7 @@ public class HomeController {
         List<CartLineView> cartLines = cartSummary.items().stream()
                 .map(item -> new CartLineView(
                         item,
-                        formatPrice(parsePrice(item.getPriceDisplay()) * safeQuantity(item.getQuantity())),
+                        item.getPriceDisplay(),
                         isItemAvailable(item.getItemStatus()) ? "Available" : "Sold"
                 ))
                 .toList();
@@ -393,29 +393,6 @@ public class HomeController {
             String lineTotalDisplay,
             String availabilityLabel
     ) {
-    }
-
-    private int safeQuantity(Integer quantity) {
-        return quantity == null || quantity < 1 ? 1 : quantity;
-    }
-
-    private int parsePrice(String priceDisplay) {
-        if (priceDisplay == null || priceDisplay.isBlank()) {
-            return 0;
-        }
-        String normalized = priceDisplay.replaceAll("[^0-9]", "");
-        if (normalized.isBlank()) {
-            return 0;
-        }
-        try {
-            return Integer.parseInt(normalized);
-        } catch (NumberFormatException ex) {
-            return 0;
-        }
-    }
-
-    private String formatPrice(int amount) {
-        return "NPR " + Math.max(amount, 0);
     }
 
     private boolean isItemAvailable(String itemStatus) {

@@ -68,11 +68,10 @@ public class CustomerCollectionService {
                 .orElseGet(() -> CartItem.builder()
                         .user(user)
                         .item(item)
-                        .quantity(0)
+                        .quantity(1)
                         .build());
 
-        int nextQty = (cartItem.getQuantity() == null ? 0 : cartItem.getQuantity()) + 1;
-        cartItem.setQuantity(nextQty);
+        cartItem.setQuantity(1);
         cartItemRepository.save(cartItem);
 
         return getCartSummary();

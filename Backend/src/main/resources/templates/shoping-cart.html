@@ -35,8 +35,7 @@
 									<th class="column-1">Product</th>
 									<th class="column-2"></th>
 									<th class="column-3">Price</th>
-									<th class="column-4">Quantity</th>
-									<th class="column-5">Status</th>
+									<th class="column-4">Status</th>
 									<th class="column-5">Total</th>
 								</tr>
 
@@ -53,19 +52,6 @@
 									</td>
 									<td class="column-3" th:text="${line.item.priceDisplay}">$ 0.00</td>
 									<td class="column-4">
-										<div class="wrap-num-product flex-w m-l-auto m-r-0">
-											<div class="btn-num-product-down cl8 hov-btn3 trans-04 flex-c-m">
-												<i class="fs-16 zmdi zmdi-minus"></i>
-											</div>
-
-											<input class="mtext-104 cl3 txt-center num-product" type="number" th:name="${'num-product-' + line.item.itemId}" th:value="${line.item.quantity}" readonly>
-
-											<div class="btn-num-product-up cl8 hov-btn3 trans-04 flex-c-m">
-												<i class="fs-16 zmdi zmdi-plus"></i>
-											</div>
-										</div>
-									</td>
-									<td class="column-5">
 										<span th:text="${line.availabilityLabel}"
 											  th:classappend="${line.availabilityLabel == 'Sold'} ? ' cl12' : ' cl11'">
 											Available
@@ -197,6 +183,10 @@
 		.compact-cart-page .table-shopping-cart .column-5 {
 			padding-right: 28px;
 		}
+		.compact-cart-page .table-shopping-cart .column-4,
+		.compact-cart-page .table-shopping-cart .column-5 {
+			text-align: right;
+		}
 		.compact-cart-page .table-shopping-cart .table_row {
 			height: 146px;
 		}
@@ -238,9 +228,6 @@
 		}
 		.table-shopping-cart .column-5 {
 			min-width: 130px;
-		}
-		.table-shopping-cart .column-4 .num-product[readonly] {
-			background: #ffffff;
 		}
 		@media (max-width: 991px) {
 			.compact-cart-page {

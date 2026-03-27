@@ -16,7 +16,7 @@
 		</div>
 	</div>
 
-	<form class="bg0 p-t-75 p-b-85">
+	<form class="bg0 p-t-75 p-b-85 compact-cart-page">
 		<div class="container">
 			<div th:if="${cartSummary.totalCount == 0}" class="bor10 p-lr-40 p-t-40 p-b-40 txt-center">
 				<h4 class="mtext-109 cl2 p-b-15">Your cart is empty</h4>
@@ -180,11 +180,79 @@
 		</div>
 	</form>
 	<style>
+		.compact-cart-page {
+			padding-top: 48px !important;
+			padding-bottom: 56px !important;
+		}
+		.compact-cart-page .bread-crumb,
+		.compact-cart-page .wrap-table-shopping-cart + .flex-w {
+			margin-top: 0;
+		}
+		.compact-cart-page .wrap-table-shopping-cart + .flex-w {
+			padding: 14px 24px 12px !important;
+		}
+		.compact-cart-page .table-shopping-cart .column-1 {
+			padding-left: 28px;
+		}
+		.compact-cart-page .table-shopping-cart .column-5 {
+			padding-right: 28px;
+		}
+		.compact-cart-page .table-shopping-cart .table_row {
+			height: 146px;
+		}
+		.compact-cart-page .table-shopping-cart .table_row td {
+			padding-bottom: 12px;
+		}
+		.compact-cart-page .table-shopping-cart .table_row td.column-1 {
+			padding-bottom: 16px;
+		}
+		.compact-cart-page .table-shopping-cart .table_head th {
+			padding-top: 12px;
+			padding-bottom: 12px;
+		}
+		.compact-cart-page .bor10.p-lr-40.p-t-30.p-b-40 {
+			padding: 24px 28px 28px !important;
+		}
+		.compact-cart-page .bor10.p-lr-40.p-t-40.p-b-40 {
+			padding: 28px !important;
+		}
+		.compact-cart-page .mtext-109.p-b-30 {
+			padding-bottom: 20px !important;
+		}
+		.compact-cart-page .bor12.p-t-15.p-b-30 {
+			padding-top: 12px !important;
+			padding-bottom: 22px !important;
+		}
+		.compact-cart-page .flex-w.flex-t.p-t-27.p-b-33 {
+			padding-top: 18px !important;
+			padding-bottom: 24px !important;
+		}
+		.compact-cart-page .p-t-15 {
+			padding-top: 12px !important;
+		}
+		.compact-cart-page .m-b-22 {
+			margin-bottom: 16px !important;
+		}
+		.compact-cart-page .m-b-12 {
+			margin-bottom: 10px !important;
+		}
 		.table-shopping-cart .column-5 {
 			min-width: 130px;
 		}
 		.table-shopping-cart .column-4 .num-product[readonly] {
 			background: #ffffff;
+		}
+		@media (max-width: 991px) {
+			.compact-cart-page {
+				padding-top: 38px !important;
+				padding-bottom: 46px !important;
+			}
+			.compact-cart-page .wrap-table-shopping-cart + .flex-w,
+			.compact-cart-page .bor10.p-lr-40.p-t-30.p-b-40,
+			.compact-cart-page .bor10.p-lr-40.p-t-40.p-b-40 {
+				padding-left: 18px !important;
+				padding-right: 18px !important;
+			}
 		}
 	</style>
 		</main>

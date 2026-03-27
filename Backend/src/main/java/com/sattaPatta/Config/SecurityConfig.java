@@ -88,6 +88,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
                         .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**").authenticated()
                         .requestMatchers(
                                 "/", "/login", "/register",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
@@ -95,7 +96,6 @@ public class SecurityConfig {
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
-                                "/shoping-cart", "/shoping-cart/**",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure"
                         ).permitAll()
                         .anyRequest().authenticated()

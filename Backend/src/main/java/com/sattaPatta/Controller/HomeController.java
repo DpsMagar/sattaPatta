@@ -141,8 +141,8 @@ public class HomeController {
         List<CartLineView> cartLines = cartSummary.items().stream()
                 .map(item -> new CartLineView(
                         item,
-                        formatPrice(parsePrice(item.priceDisplay()) * safeQuantity(item.quantity())),
-                        isItemAvailable(item.itemStatus()) ? "Available" : "Sold"
+                        formatPrice(parsePrice(item.getPriceDisplay()) * safeQuantity(item.getQuantity())),
+                        isItemAvailable(item.getItemStatus()) ? "Available" : "Sold"
                 ))
                 .toList();
         model.addAttribute("cartSummary", cartSummary);

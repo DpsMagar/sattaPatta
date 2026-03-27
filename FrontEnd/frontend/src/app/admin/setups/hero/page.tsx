@@ -18,6 +18,7 @@ const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
 const imageUrl = (filename?: string | null) => {
     if (!filename) return "";
     if (filename.startsWith("http://") || filename.startsWith("https://")) return filename;
+    if (filename.startsWith("/")) return `${backendOrigin}${filename}`;
     return `${backendOrigin}/images/uploads/${filename}`;
 };
 

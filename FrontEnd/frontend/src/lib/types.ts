@@ -132,6 +132,29 @@ export type HeroSetupRequest = {
     landingSubHeadingTwo: string;
 };
 
+export type HeroSetupTwoItem = {
+    id: number;
+    displayOrder: number;
+    header: string;
+    subHeader: string;
+    image?: string | null;
+};
+
+export type HeroSetupTwo = {
+    items: HeroSetupTwoItem[];
+};
+
+export type HeroSetupTwoRequestItem = {
+    id: number;
+    displayOrder: number;
+    header: string;
+    subHeader: string;
+};
+
+export type HeroSetupTwoRequest = {
+    items: HeroSetupTwoRequestItem[];
+};
+
 export type AboutSetup = {
     storyTitle: string;
     storyParagraphOne: string;

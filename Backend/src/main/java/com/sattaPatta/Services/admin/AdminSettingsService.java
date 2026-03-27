@@ -6,8 +6,14 @@ import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupRequest;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupRequest;
+import com.sattaPatta.DTO.Admin.HeroSetupTwoItemRequest;
+import com.sattaPatta.DTO.Admin.HeroSetupTwoItemResponse;
+import com.sattaPatta.DTO.Admin.HeroSetupTwoRequest;
+import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
+import com.sattaPatta.Models.HeroSetupTwoItem;
 import com.sattaPatta.Models.PlatformSettings;
 import com.sattaPatta.Repositories.PlatformSettingsRepository;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,6 +23,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 @Service
@@ -24,6 +32,7 @@ import java.util.Locale;
 public class AdminSettingsService {
 
     private final PlatformSettingsRepository settingsRepository;
+    private final EntityManager entityManager;
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
     private static final String DEFAULT_LANDING_IMAGE_ONE = "/images/slide-01.jpg";
     private static final String DEFAULT_LANDING_IMAGE_TWO = "/images/slide-02.jpg";
@@ -39,6 +48,11 @@ public class AdminSettingsService {
     private static final String DEFAULT_ABOUT_MISSION_PARAGRAPH = "Our mission is to make second-hand and local marketplace transactions feel credible, efficient, and worth returning to. That means better presentation tools for sellers and sharper filtering for buyers.";
     private static final String DEFAULT_ABOUT_MISSION_QUOTE = "Good marketplaces reduce friction, build trust, and let quality listings speak clearly.";
     private static final String DEFAULT_ABOUT_MISSION_QUOTE_AUTHOR = "SattaPatta Team";
+    private static final List<HeroSetupTwoItem> DEFAULT_HERO_SETUP_TWO_ITEMS = List.of(
+            HeroSetupTwoItem.builder().displayOrder(1).header("Women").subHeader("Spring 2018").image("/images/banner-01.jpg").build(),
+            HeroSetupTwoItem.builder().displayOrder(2).header("Men").subHeader("Spring 2018").image("/images/banner-02.jpg").build(),
+            HeroSetupTwoItem.builder().displayOrder(3).header("Accessories").subHeader("New Trend").image("/images/banner-03.jpg").build()
+    );
 
     @Transactional
     public AdminSettingsResponse getSettings() {
@@ -56,6 +70,14 @@ public class AdminSettingsService {
     public AboutSetupResponse getAboutSetup() {
         PlatformSettings settings = loadOrCreate();
         return toAboutResponse(settings);
+    }
+
+    @Transactional
+    public HeroSetupTwoResponse getHeroSetupTwo() {
+        ensureHeroSetupTwoDefaults();
+        return HeroSetupTwoResponse.builder()
+                .items(loadHeroSetupTwoItems())
+                .build();
     }
 
     @Transactional
@@ -132,6 +154,61 @@ public class AdminSettingsService {
 
         PlatformSettings saved = settingsRepository.save(settings);
         return toAboutResponse(saved);
+    }
+
+    @Transactional
+    public HeroSetupTwoResponse updateHeroSetupTwo(
+            HeroSetupTwoRequest request,
+            MultipartFile imageOne,
+            MultipartFile imageTwo,
+            MultipartFile imageThree
+    ) {
+        ensureHeroSetupTwoDefaults();
+        List<MultipartFile> images = Arrays.asList(imageOne, imageTwo, imageThree);
+
+        for (HeroSetupTwoItemRequest item : request.getItems()) {
+            String newImage = null;
+            int imageIndex = item.getDisplayOrder() - 1;
+            if (imageIndex >= 0 && imageIndex < images.size()) {
+                newImage = storeImage(images.get(imageIndex), "HeroSetup2_" + item.getDisplayOrder());
+            }
+
+            if (newImage == null) {
+                entityManager.createNativeQuery("""
+                        UPDATE hero_setup_two_item
+                        SET display_order = :displayOrder,
+                            header = :header,
+                            sub_header = :subHeader
+                        WHERE id = :id
+                        """)
+                        .setParameter("displayOrder", item.getDisplayOrder())
+                        .setParameter("header", item.getHeader())
+                        .setParameter("subHeader", item.getSubHeader())
+                        .setParameter("id", item.getId())
+                        .executeUpdate();
+            } else {
+                String previousImage = loadHeroSetupTwoStoredImage(item.getId());
+                entityManager.createNativeQuery("""
+                        UPDATE hero_setup_two_item
+                        SET display_order = :displayOrder,
+                            header = :header,
+                            sub_header = :subHeader,
+                            image = :image
+                        WHERE id = :id
+                        """)
+                        .setParameter("displayOrder", item.getDisplayOrder())
+                        .setParameter("header", item.getHeader())
+                        .setParameter("subHeader", item.getSubHeader())
+                        .setParameter("image", newImage)
+                        .setParameter("id", item.getId())
+                        .executeUpdate();
+                deletePreviousIfDifferent(previousImage, newImage);
+            }
+        }
+
+        return HeroSetupTwoResponse.builder()
+                .items(loadHeroSetupTwoItems())
+                .build();
     }
 
     private PlatformSettings loadOrCreate() {
@@ -254,6 +331,9 @@ public class AdminSettingsService {
         if (previousFileName == null || previousFileName.isBlank() || previousFileName.equals(newFileName)) {
             return;
         }
+        if (previousFileName.startsWith("/images/") || previousFileName.startsWith("http://") || previousFileName.startsWith("https://")) {
+            return;
+        }
         try {
             Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
             Files.deleteIfExists(uploadPath.resolve(previousFileName));
@@ -274,6 +354,42 @@ public class AdminSettingsService {
 
     private String valueOrDefault(String value, String defaultValue) {
         return (value == null || value.isBlank()) ? defaultValue : value;
+    }
+
+    private void ensureHeroSetupTwoDefaults() {
+        Number count = (Number) entityManager.createNativeQuery("SELECT COUNT(*) FROM hero_setup_two_item").getSingleResult();
+        if (count != null && count.longValue() > 0) {
+            return;
+        }
+
+        for (HeroSetupTwoItem item : DEFAULT_HERO_SETUP_TWO_ITEMS) {
+            entityManager.createNativeQuery("""
+                    INSERT INTO hero_setup_two_item (display_order, header, sub_header, image)
+                    VALUES (:displayOrder, :header, :subHeader, :image)
+                    """)
+                    .setParameter("displayOrder", item.getDisplayOrder())
+                    .setParameter("header", item.getHeader())
+                    .setParameter("subHeader", item.getSubHeader())
+                    .setParameter("image", item.getImage())
+                    .executeUpdate();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<HeroSetupTwoItemResponse> loadHeroSetupTwoItems() {
+        return entityManager.createNamedQuery("HeroSetupTwoItem.loadAll", HeroSetupTwoItemResponse.class)
+                .getResultList();
+    }
+
+    private String loadHeroSetupTwoStoredImage(Long id) {
+        Object result = entityManager.createNativeQuery("""
+                SELECT image
+                FROM hero_setup_two_item
+                WHERE id = :id
+                """)
+                .setParameter("id", id)
+                .getSingleResult();
+        return result == null ? null : result.toString();
     }
 
 }

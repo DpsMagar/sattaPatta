@@ -3,6 +3,7 @@ package com.sattaPatta.Controller;
 import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
+import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
 import com.sattaPatta.DTO.Customer.CollectionItemDto;
 import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.DTO.Item.AddItemRequest;
@@ -52,6 +53,7 @@ public class HomeController {
     @GetMapping("/")
     public String home(Model model) {
         HeroSetupResponse heroSetup = settingsService.getHeroSetup();
+        HeroSetupTwoResponse heroSetupTwo = settingsService.getHeroSetupTwo();
         model.addAttribute("title", "Featured Products");
         model.addAttribute("description", "Handpicked favorites");
         model.addAttribute("products", loadProductsWithFallback());
@@ -59,6 +61,7 @@ public class HomeController {
                 new HeroSlide(heroSetup.getLandingImageOne(), heroSetup.getLandingSubHeadingOne(), heroSetup.getLandingHeadingOne()),
                 new HeroSlide(heroSetup.getLandingImageTwo(), heroSetup.getLandingSubHeadingTwo(), heroSetup.getLandingHeadingTwo())
         ));
+        model.addAttribute("heroSetupTwoItems", heroSetupTwo.getItems());
 
         return "index";
     }
@@ -322,9 +325,9 @@ public class HomeController {
             return true;
         }
 
-        String category = product.getCategory() == null ? "" : product.getCategory().trim().toUpperCase(Locale.ROOT);
-        String gender = product.getGender() == null ? "" : product.getGender().trim().toUpperCase(Locale.ROOT);
-        boolean accessory = "ACCESSORY".equals(category);
+        String category = normalizeProductValue(product.getCategory());
+        String gender = normalizeProductValue(product.getGender());
+        boolean accessory = isAccessoryCategory(category);
 
         return switch (collection) {
             case "accessories" -> accessory;
@@ -342,6 +345,20 @@ public class HomeController {
                 .map(String::trim)
                 .filter(value -> !value.isBlank())
                 .toList();
+    }
+
+    private String normalizeProductValue(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        return value.trim()
+                .replace('-', '_')
+                .replace(' ', '_')
+                .toUpperCase(Locale.ROOT);
+    }
+
+    private boolean isAccessoryCategory(String category) {
+        return "ACCESSORY".equals(category) || "ACCESSORIES".equals(category);
     }
 
     private List<BlogPostCard> buildBlogPosts(List<BlogPostItemResponse> posts) {

@@ -42,10 +42,10 @@ public class ProductView {
     }
 
     public String getCollectionClasses() {
-        String normalizedCategory = category == null ? "" : category.trim().toUpperCase(Locale.ROOT);
-        String normalizedGender = gender == null ? "" : gender.trim().toUpperCase(Locale.ROOT);
+        String normalizedCategory = normalizeValue(category);
+        String normalizedGender = normalizeValue(gender);
 
-        if ("ACCESSORY".equals(normalizedCategory)) {
+        if ("ACCESSORY".equals(normalizedCategory) || "ACCESSORIES".equals(normalizedCategory)) {
             return "accessories";
         }
 
@@ -57,5 +57,15 @@ public class ProductView {
             classes.append("women ");
         }
         return classes.toString().trim();
+    }
+
+    private String normalizeValue(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+        return value.trim()
+                .replace('-', '_')
+                .replace(' ', '_')
+                .toUpperCase(Locale.ROOT);
     }
 }

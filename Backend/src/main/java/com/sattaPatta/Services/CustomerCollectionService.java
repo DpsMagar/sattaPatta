@@ -36,9 +36,9 @@ public class CustomerCollectionService {
         User user = requireCurrentUser();
         List<CollectionItemDto> items = cartItemRepository.findCollectionItemsByUserId(user.getId());
 
-        int totalCount = items.stream().mapToInt(ci -> ci.getQuantity() == null ? 0 : ci.getQuantity()).sum();
+        int totalCount = items.size();
         int totalAmount = items.stream()
-                .mapToInt(ci -> (ci.getQuantity() == null ? 0 : ci.getQuantity()) * parsePrice(ci.getPriceDisplay()))
+                .mapToInt(ci -> parsePrice(ci.getPriceDisplay()))
                 .sum();
 
         return new CollectionSummaryDto(items, totalCount, formatPrice(totalAmount));

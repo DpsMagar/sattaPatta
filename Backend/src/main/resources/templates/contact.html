@@ -14,15 +14,22 @@
 						</h4>
 
 						<div class="bor8 m-b-20 how-pos4-parent">
-							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="email" placeholder="Your Email Address">
-							<img class="how-pos4 pointer-none" src="images/icons/icon-email.png" alt="ICON">
+							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30"
+								   type="text"
+								   name="email"
+								   th:value="${platformSettings.supportEmail}"
+								   placeholder="Your Email Address">
+							<img class="how-pos4 pointer-none" src="images/icons/icon-email.png" th:src="@{/images/icons/icon-email.png}" alt="ICON">
 						</div>
 
 						<div class="bor8 m-b-30">
-							<textarea class="stext-111 cl2 plh3 size-120 p-lr-28 p-tb-25" name="msg" placeholder="How Can We Help?"></textarea>
+							<textarea class="stext-111 cl2 plh3 size-120 p-lr-28 p-tb-25"
+									  name="msg"
+									  placeholder="How Can We Help?"></textarea>
 						</div>
 
-						<button class="flex-c-m stext-101 cl0 size-121 bg3 bor1 hov-btn3 p-lr-15 trans-04 pointer">
+						<button class="flex-c-m stext-101 cl0 size-121 bg3 bor1 hov-btn3 p-lr-15 trans-04 pointer"
+								type="button">
 							Submit
 						</button>
 					</form>
@@ -39,8 +46,9 @@
 								Address
 							</span>
 
-							<p class="stext-115 cl6 size-213 p-t-18">
-								Coza Store Center 8th floor, 379 Hudson St, New York, NY 10018 US
+							<p class="stext-115 cl6 size-213 p-t-18"
+							   th:text="${(platformSettings.contactAddress != null and !#strings.isEmpty(#strings.trim(platformSettings.contactAddress))) ? platformSettings.contactAddress : 'Kathmandu, Nepal'}">
+								Kathmandu, Nepal
 							</p>
 						</div>
 					</div>
@@ -55,8 +63,14 @@
 								Lets Talk
 							</span>
 
-							<p class="stext-115 cl1 size-213 p-t-18">
-								+1 800 1236879
+							<p class="stext-115 cl1 size-213 p-t-18"
+							   th:text="${(platformSettings.contactPhonePrimary != null and !#strings.isEmpty(#strings.trim(platformSettings.contactPhonePrimary))) ? platformSettings.contactPhonePrimary : '+977 98XXXXXXXX'}">
+								+977 98XXXXXXXX
+							</p>
+							<p class="stext-115 cl1 size-213 p-t-8"
+							   th:if="${platformSettings.contactPhoneSecondary != null and !#strings.isEmpty(#strings.trim(platformSettings.contactPhoneSecondary))}"
+							   th:text="${platformSettings.contactPhoneSecondary}">
+								+977 97XXXXXXXX
 							</p>
 						</div>
 					</div>
@@ -71,8 +85,9 @@
 								Sale Support
 							</span>
 
-							<p class="stext-115 cl1 size-213 p-t-18">
-								contact@example.com
+							<p class="stext-115 cl1 size-213 p-t-18"
+							   th:text="${(platformSettings.supportEmail != null and !#strings.isEmpty(#strings.trim(platformSettings.supportEmail))) ? platformSettings.supportEmail : 'support@sattapatta.com'}">
+								support@sattapatta.com
 							</p>
 						</div>
 					</div>
@@ -84,7 +99,7 @@
 	
 	<!-- Map -->
 	<div class="map">
-		<div class="size-303" id="google_map" data-map-x="40.691446" data-map-y="-73.886787" data-pin="images/icons/pin.png" data-scrollwhell="0" data-draggable="1" data-zoom="11"></div>
+		<div class="size-303" id="google_map" data-map-x="27.7172" data-map-y="85.3240" data-pin="images/icons/pin.png" th:attr="data-pin=@{/images/icons/pin.png}" data-scrollwhell="0" data-draggable="1" data-zoom="11"></div>
 	</div>
 		</main>
 </body>

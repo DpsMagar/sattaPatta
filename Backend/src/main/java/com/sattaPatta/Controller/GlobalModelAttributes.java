@@ -1,7 +1,9 @@
 package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Admin.AdminSettingsResponse;
+import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.Models.User;
+import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ public class GlobalModelAttributes {
 
     private final UserRepository userRepository;
     private final AdminSettingsService adminSettingsService;
+    private final CustomerCollectionService customerCollectionService;
 
     @ModelAttribute("isLoggedIn")
     public boolean isLoggedIn() {
@@ -50,6 +53,16 @@ public class GlobalModelAttributes {
     @ModelAttribute("platformSettings")
     public AdminSettingsResponse platformSettings() {
         return adminSettingsService.getSettings();
+    }
+
+    @ModelAttribute("headerCartSummary")
+    public CollectionSummaryDto headerCartSummary() {
+        return customerCollectionService.getCartSummaryOrEmpty();
+    }
+
+    @ModelAttribute("headerFavoriteSummary")
+    public CollectionSummaryDto headerFavoriteSummary() {
+        return customerCollectionService.getFavoriteSummaryOrEmpty();
     }
 
     private User resolveCurrentUser() {

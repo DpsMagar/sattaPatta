@@ -11,6 +11,7 @@ import com.sattaPatta.Enums.ItemGender;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.TransactionStatus;
+import com.sattaPatta.Config.ItemCategoryAttributeConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -447,7 +448,7 @@ public class Item extends BaseEntity {
     @Column(nullable = false)
     private Integer price;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = ItemCategoryAttributeConverter.class)
     private ItemCategory category;
 
     private String customCategory;

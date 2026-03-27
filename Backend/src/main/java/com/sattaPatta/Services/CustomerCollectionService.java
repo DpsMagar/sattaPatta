@@ -60,6 +60,15 @@ public class CustomerCollectionService {
         return new CollectionSummaryDto(items, items.size(), items.size() + " item(s)");
     }
 
+    public CollectionSummaryDto getFavoriteSummaryOrEmpty() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return new CollectionSummaryDto(List.of(), 0, "0 item(s)");
+        }
+
+        return getFavoriteSummary();
+    }
+
     public CollectionSummaryDto addToCart(Long itemId) {
         User user = requireCurrentUser();
         Item item = resolveItem(itemId);

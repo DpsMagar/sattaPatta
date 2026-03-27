@@ -370,7 +370,7 @@
                     '<div class="header-cart-item-img"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div>' +
                     '<div class="header-cart-item-txt p-t-8">' +
                     '<a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="header-cart-item-name m-b-18 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a>' +
-                    '<span class="header-cart-item-info">' + escapeHtml(item.quantity || 1) + ' x ' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
+                    '<span class="header-cart-item-info">' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
                     '</div></li>';
             }).join('');
             $list.html(html);

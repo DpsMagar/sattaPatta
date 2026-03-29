@@ -41,4 +41,9 @@ public class CustomerCollectionController {
     public CollectionSummaryDto addToFavorites(@PathVariable Long itemId) {
         return customerCollectionService.addToFavorite(itemId);
     }
+
+    @DeleteMapping("/favorites/items/{favoriteItemId}")
+    public CollectionSummaryDto removeFromFavorites(@PathVariable Long favoriteItemId) {
+        return customerCollectionService.removeFromFavorite(favoriteItemId);
+    }
 }

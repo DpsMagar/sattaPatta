@@ -9,28 +9,32 @@
 				<div class="flex-w flex-l-m filter-tope-group m-tb-10">
 					<a href="/product"
 					   th:href="@{/product}"
-					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5"
+					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5 js-product-collection-link"
+					   data-collection="all"
 					   th:classappend="${selectedCollection == 'all'} ? ' how-active1' : ''">
 						All Products
 					</a>
 
 					<a href="/product?collection=women"
 					   th:href="@{/product(collection='women')}"
-					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5"
+					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5 js-product-collection-link"
+					   data-collection="women"
 					   th:classappend="${selectedCollection == 'women'} ? ' how-active1' : ''">
 						Women
 					</a>
 
 					<a href="/product?collection=men"
 					   th:href="@{/product(collection='men')}"
-					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5"
+					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5 js-product-collection-link"
+					   data-collection="men"
 					   th:classappend="${selectedCollection == 'men'} ? ' how-active1' : ''">
 						Men
 					</a>
 
 					<a href="/product?collection=accessories"
 					   th:href="@{/product(collection='accessories')}"
-					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5"
+					   class="stext-106 cl6 hov1 bor3 trans-04 m-r-32 m-tb-5 js-product-collection-link"
+					   data-collection="accessories"
 					   th:classappend="${selectedCollection == 'accessories'} ? ' how-active1' : ''">
 						Accessories
 					</a>

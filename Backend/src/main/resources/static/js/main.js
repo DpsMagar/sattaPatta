@@ -252,6 +252,11 @@
         return price >= min && price <= max;
     }
 
+    function sanitizeProductFilterValue(value, allowedValues, fallbackValue) {
+        const normalized = String(value == null ? '' : value).trim().toLowerCase();
+        return allowedValues.indexOf(normalized) >= 0 ? normalized : fallbackValue;
+    }
+
     function initializeProductListingPage() {
         const $page = $('[data-product-listing-page="true"]').first();
         if ($page.length === 0) return;
@@ -282,10 +287,79 @@
             visibleCount: 8
         };
 
+        const allowedSortValues = ['default', 'name-asc', 'name-desc', 'newest', 'price-asc', 'price-desc'];
+        const allowedPriceRanges = ['all', '0-999', '1000-2499', '2500-4999', '5000-9999', '10000+'];
+        const allowedCategories = ['all', 'top', 'bottom', 'outerwear', 'dress', 'accessory'];
+
         const $searchInput = $page.find('.js-product-search-input').first();
         const $summary = $page.find('.js-product-results-summary').first();
         const $emptyState = $page.find('.js-product-empty-state').first();
         const $loadMore = $page.find('.js-product-load-more').first();
+        const $collectionLinks = $page.find('.js-product-collection-link');
+
+        function readStateFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            state.search = normalizeListingText(params.get('q'));
+            state.sort = sanitizeProductFilterValue(params.get('sort'), allowedSortValues, 'default');
+            state.priceRange = sanitizeProductFilterValue(params.get('price'), allowedPriceRanges, 'all');
+            state.category = sanitizeProductFilterValue(params.get('category'), allowedCategories, 'all');
+            state.visibleCount = 8;
+        }
+
+        function writeStateToUrl() {
+            const params = new URLSearchParams(window.location.search);
+            const selectedCollection = String($page.data('selectedCollection') || 'all').trim().toLowerCase();
+
+            if (selectedCollection && selectedCollection !== 'all') {
+                params.set('collection', selectedCollection);
+            } else {
+                params.delete('collection');
+            }
+
+            if (state.search) {
+                params.set('q', state.search);
+            } else {
+                params.delete('q');
+            }
+
+            if (state.sort !== 'default') {
+                params.set('sort', state.sort);
+            } else {
+                params.delete('sort');
+            }
+
+            if (state.priceRange !== 'all') {
+                params.set('price', state.priceRange);
+            } else {
+                params.delete('price');
+            }
+
+            if (state.category !== 'all') {
+                params.set('category', state.category);
+            } else {
+                params.delete('category');
+            }
+
+            const nextUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '') + window.location.hash;
+            window.history.replaceState({}, '', nextUrl);
+            syncCollectionLinks(params);
+        }
+
+        function syncCollectionLinks(baseParams) {
+            $collectionLinks.each(function () {
+                const $link = $(this);
+                const collection = String($link.data('collection') || 'all').trim().toLowerCase();
+                const params = new URLSearchParams(baseParams.toString());
+
+                if (collection && collection !== 'all') {
+                    params.set('collection', collection);
+                } else {
+                    params.delete('collection');
+                }
+
+                $link.attr('href', window.location.pathname + (params.toString() ? '?' + params.toString() : ''));
+            });
+        }
 
         function setActiveInGroup(selector, $active) {
             const $items = $page.find(selector);
@@ -344,9 +418,18 @@
             $summary.text('Showing ' + shownCount + ' of ' + filtered.length + ' product' + (filtered.length === 1 ? '' : 's'));
             $emptyState.toggleClass('dis-none', filtered.length !== 0);
             $loadMore.toggleClass('dis-none', filtered.length <= state.visibleCount);
+            writeStateToUrl();
         }
 
         $searchInput.on('input', function () {
+            state.search = normalizeListingText($(this).val());
+            state.visibleCount = 8;
+            applyProductListingState();
+        });
+
+        $searchInput.on('keydown', function (event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
             state.search = normalizeListingText($(this).val());
             state.visibleCount = 8;
             applyProductListingState();
@@ -398,6 +481,11 @@
             applyProductListingState();
         });
 
+        readStateFromUrl();
+        $searchInput.val(state.search);
+        setActiveInGroup('.js-product-sort', $page.find('.js-product-sort[data-sort="' + state.sort + '"]').first());
+        setActiveInGroup('.js-product-price', $page.find('.js-product-price[data-price-range="' + state.priceRange + '"]').first());
+        setActiveInGroup('.js-product-category', $page.find('.js-product-category[data-category-filter="' + state.category + '"]').first());
         applyProductListingState();
     }
 
@@ -673,7 +761,10 @@
                 return '<li class="header-cart-item flex-w flex-t m-b-12">' +
                     '<div class="header-cart-item-img"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div>' +
                     '<div class="header-cart-item-txt p-t-8">' +
+                    '<div class="header-cart-item-head">' +
                     '<a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="header-cart-item-name m-b-18 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a>' +
+                    '<button type="button" class="header-cart-remove js-remove-favorite-item" data-favorite-item-id="' + encodeURIComponent(item.id) + '" data-item-name="' + escapeHtml(item.name) + '">Remove</button>' +
+                    '</div>' +
                     '<span class="header-cart-item-info">' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
                     '</div></li>';
             }).join('');
@@ -927,6 +1018,28 @@
         }
     }
 
+    async function removeFromFavorite($trigger) {
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+
+        const favoriteItemId = Number($trigger.data('favoriteItemId'));
+        const itemName = $trigger.data('itemName') || 'Item';
+        if (!favoriteItemId) {
+            notifyError('This favorite item is not available right now.');
+            return;
+        }
+
+        try {
+            const summary = await requestJson('/account/favorites/items/' + encodeURIComponent(favoriteItemId), 'DELETE');
+            renderFavorites(summary);
+            notifySuccess(itemName, 'was removed from favorites.');
+        } catch (error) {
+            notifyError('Unable to remove item from favorites.');
+        }
+    }
+
     async function proceedToCheckout($trigger) {
         if (!isLoggedIn()) {
             redirectToLogin();
@@ -989,6 +1102,11 @@
     $(document).on('click', '.js-remove-cart-item', function (e) {
         e.preventDefault();
         removeFromCart($(this));
+    });
+
+    $(document).on('click', '.js-remove-favorite-item', function (e) {
+        e.preventDefault();
+        removeFromFavorite($(this));
     });
 
     if (isLoggedIn()) {

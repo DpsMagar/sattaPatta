@@ -112,6 +112,19 @@ public class CustomerCollectionService {
         return getFavoriteSummary();
     }
 
+    public CollectionSummaryDto removeFromFavorite(Long favoriteItemId) {
+        User user = requireCurrentUser();
+        if (favoriteItemId == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Favorite item id is required");
+        }
+
+        FavoriteItem favoriteItem = favoriteItemRepository.findByIdAndUser(favoriteItemId, user)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Favorite item not found"));
+
+        favoriteItemRepository.delete(favoriteItem);
+        return getFavoriteSummary();
+    }
+
     private Item resolveItem(Long itemId) {
         if (itemId == null) {
             throw new ResponseStatusException(BAD_REQUEST, "Item id is required");

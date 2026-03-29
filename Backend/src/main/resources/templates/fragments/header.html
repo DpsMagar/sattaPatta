@@ -337,9 +337,16 @@
 							</div>
 
 							<div class="header-cart-item-txt p-t-8">
-								<a th:href="@{/product-detail(id=${item.itemId})}" href="/product-detail" class="header-cart-item-name m-b-18 hov-cl1 trans-04" th:text="${item.name}">
-									Product Name
-								</a>
+								<div class="header-cart-item-head">
+									<a th:href="@{/product-detail(id=${item.itemId})}" href="/product-detail" class="header-cart-item-name m-b-18 hov-cl1 trans-04" th:text="${item.name}">
+										Product Name
+									</a>
+									<button type="button"
+											class="header-cart-remove js-remove-favorite-item"
+											th:attr="data-favorite-item-id=${item.id},data-item-name=${item.name}">
+										Remove
+									</button>
+								</div>
 
 								<span class="header-cart-item-info" th:text="${item.priceDisplay}">
 									NPR 0

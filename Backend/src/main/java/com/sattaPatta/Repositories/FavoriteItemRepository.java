@@ -18,6 +18,7 @@ public interface FavoriteItemRepository extends JpaRepository<FavoriteItem, Long
     List<CollectionItemDto> findCollectionItemsByUserId(Long userId);
 
     List<FavoriteItem> findByUserOrderByCreatedAtDesc(User user);
+    Optional<FavoriteItem> findByIdAndUser(Long id, User user);
     Optional<FavoriteItem> findByUserAndItem(User user, Item item);
     long countByUser(User user);
 }

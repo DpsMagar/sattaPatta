@@ -86,6 +86,19 @@ public class CustomerCollectionService {
         return getCartSummary();
     }
 
+    public CollectionSummaryDto removeFromCart(Long cartItemId) {
+        User user = requireCurrentUser();
+        if (cartItemId == null) {
+            throw new ResponseStatusException(BAD_REQUEST, "Cart item id is required");
+        }
+
+        CartItem cartItem = cartItemRepository.findByIdAndUser(cartItemId, user)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Cart item not found"));
+
+        cartItemRepository.delete(cartItem);
+        return getCartSummary();
+    }
+
     public CollectionSummaryDto addToFavorite(Long itemId) {
         User user = requireCurrentUser();
         Item item = resolveItem(itemId);

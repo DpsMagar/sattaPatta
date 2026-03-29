@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 @RequestMapping("/account")
@@ -26,6 +27,11 @@ public class CustomerCollectionController {
         return customerCollectionService.addToCart(itemId);
     }
 
+    @DeleteMapping("/cart/items/{cartItemId}")
+    public CollectionSummaryDto removeFromCart(@PathVariable Long cartItemId) {
+        return customerCollectionService.removeFromCart(cartItemId);
+    }
+
     @GetMapping("/favorites")
     public CollectionSummaryDto favoriteSummary() {
         return customerCollectionService.getFavoriteSummary();
@@ -36,4 +42,3 @@ public class CustomerCollectionController {
         return customerCollectionService.addToFavorite(itemId);
     }
 }
-

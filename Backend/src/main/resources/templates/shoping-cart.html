@@ -37,6 +37,7 @@
 									<th class="column-3">Price</th>
 									<th class="column-4">Status</th>
 									<th class="column-5">Total</th>
+									<th class="column-6">Action</th>
 								</tr>
 
 								<tr class="table_row" th:each="line : ${cartLines}">
@@ -58,6 +59,13 @@
 										</span>
 									</td>
 									<td class="column-5" th:text="${line.lineTotalDisplay}">$ 0.00</td>
+									<td class="column-6">
+										<button type="button"
+												class="cart-remove-btn js-remove-cart-item"
+												th:attr="data-cart-item-id=${line.item.id},data-item-name=${line.item.name}">
+											Remove
+										</button>
+									</td>
 								</tr>
 							</table>
 						</div>
@@ -88,7 +96,7 @@
 							</div>
 
 							<div class="size-209">
-								<span class="mtext-110 cl2" th:text="${cartSummary.totalDisplay}">
+								<span class="mtext-110 cl2 js-cart-total-display" th:text="${cartSummary.totalDisplay}">
 									NPR 0
 								</span>
 							</div>
@@ -144,18 +152,18 @@
 							</div>
 
 							<div class="size-209 p-t-1">
-								<span class="mtext-110 cl2" th:text="${cartSummary.totalDisplay}">
+								<span class="mtext-110 cl2 js-cart-total-display" th:text="${cartSummary.totalDisplay}">
 									NPR 0
 								</span>
 							</div>
 						</div>
 
-						<p class="stext-111 cl6 p-b-20" th:if="${!hasAvailableCartItems}">
+						<p class="stext-111 cl6 p-b-20 js-cart-availability-note" th:if="${!hasAvailableCartItems}">
 							All items in your cart are sold. Add an available item to continue checkout.
 						</p>
 
 						<button type="button"
-								class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer"
+								class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer js-cart-checkout-btn"
 								th:disabled="${!hasAvailableCartItems}"
 								th:styleappend="${!hasAvailableCartItems} ? 'opacity:0.6;cursor:not-allowed;' : ''">
 							Proceed to Checkout
@@ -237,6 +245,25 @@
 		}
 		.table-shopping-cart .column-5 {
 			min-width: 130px;
+		}
+		.table-shopping-cart .column-6 {
+			min-width: 110px;
+			text-align: right;
+			padding-right: 28px;
+		}
+		.cart-remove-btn {
+			border: 0;
+			background: transparent;
+			color: #e74c3c;
+			font-size: 12px;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			cursor: pointer;
+			padding: 0;
+		}
+		.cart-remove-btn:hover {
+			color: #b92d20;
 		}
 		@media (max-width: 991px) {
 			.compact-cart-page {

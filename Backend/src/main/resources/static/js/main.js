@@ -583,7 +583,10 @@
                 return '<li class="header-cart-item flex-w flex-t m-b-12">' +
                     '<div class="header-cart-item-img"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div>' +
                     '<div class="header-cart-item-txt p-t-8">' +
+                    '<div class="header-cart-item-head">' +
                     '<a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="header-cart-item-name m-b-18 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a>' +
+                    '<button type="button" class="header-cart-remove js-remove-cart-item" data-cart-item-id="' + encodeURIComponent(item.id) + '" data-item-name="' + escapeHtml(item.name) + '">Remove</button>' +
+                    '</div>' +
                     '<span class="header-cart-item-info">' + escapeHtml(item.priceDisplay || 'NPR 0') + '</span>' +
                     '</div></li>';
             }).join('');
@@ -592,6 +595,66 @@
 
         const total = summary.totalDisplay || 'NPR 0';
         $panel.find('.header-cart-total').first().text('Total: ' + total);
+    }
+
+    function renderCartPage(summary) {
+        const $page = $('.compact-cart-page').first();
+        if ($page.length === 0 || !summary) return;
+
+        const items = Array.isArray(summary.items) ? summary.items : [];
+        if (items.length === 0) {
+            window.location.reload();
+            return;
+        }
+
+        const $table = $page.find('.table-shopping-cart').first();
+        if ($table.length === 0) {
+            window.location.reload();
+            return;
+        }
+
+        const rowsHtml = items.map(function (item) {
+            const itemStatus = String(item.itemStatus || '').trim().toUpperCase();
+            const isSold = itemStatus === 'SOLD';
+            const availabilityLabel = isSold ? 'Sold' : 'Available';
+            const availabilityClass = isSold ? ' cl12' : ' cl11';
+            const priceDisplay = escapeHtml(item.priceDisplay || 'NPR 0');
+
+            return '<tr class="table_row">' +
+                '<td class="column-1"><div class="how-itemcart1"><img src="' + escapeHtml(item.imageUrl || '/images/product-01.jpg') + '" alt="IMG"></div></td>' +
+                '<td class="column-2"><a href="/product-detail?id=' + encodeURIComponent(item.itemId) + '" class="cl2 hov-cl1 trans-04">' + escapeHtml(item.name) + '</a></td>' +
+                '<td class="column-3">' + priceDisplay + '</td>' +
+                '<td class="column-4"><span class="' + availabilityClass.trim() + '">' + availabilityLabel + '</span></td>' +
+                '<td class="column-5">' + priceDisplay + '</td>' +
+                '<td class="column-6"><button type="button" class="cart-remove-btn js-remove-cart-item" data-cart-item-id="' + encodeURIComponent(item.id) + '" data-item-name="' + escapeHtml(item.name) + '">Remove</button></td>' +
+                '</tr>';
+        }).join('');
+
+        $table.find('.table_row').remove();
+        $table.append(rowsHtml);
+        $page.find('.js-cart-total-display').text(summary.totalDisplay || 'NPR 0');
+
+        const hasAvailableItems = items.some(function (item) {
+            return String(item.itemStatus || '').trim().toUpperCase() !== 'SOLD';
+        });
+        const $checkoutButton = $page.find('.js-cart-checkout-btn').first();
+        $checkoutButton.prop('disabled', !hasAvailableItems);
+        $checkoutButton.css({
+            opacity: hasAvailableItems ? '' : '0.6',
+            cursor: hasAvailableItems ? '' : 'not-allowed'
+        });
+
+        let $availabilityNote = $page.find('.js-cart-availability-note').first();
+        if ($availabilityNote.length === 0) {
+            $availabilityNote = $('<p class="stext-111 cl6 p-b-20 js-cart-availability-note"></p>');
+            $checkoutButton.before($availabilityNote);
+        }
+
+        if (hasAvailableItems) {
+            $availabilityNote.addClass('dis-none').text('');
+        } else {
+            $availabilityNote.removeClass('dis-none').text('All items in your cart are sold. Add an available item to continue checkout.');
+        }
     }
 
     function renderFavorites(summary) {
@@ -841,6 +904,29 @@
         }
     }
 
+    async function removeFromCart($trigger) {
+        if (!isLoggedIn()) {
+            redirectToLogin();
+            return;
+        }
+
+        const cartItemId = Number($trigger.data('cartItemId'));
+        const itemName = $trigger.data('itemName') || 'Item';
+        if (!cartItemId) {
+            notifyError('This cart item is not available right now.');
+            return;
+        }
+
+        try {
+            const summary = await requestJson('/account/cart/items/' + encodeURIComponent(cartItemId), 'DELETE');
+            renderCart(summary);
+            renderCartPage(summary);
+            notifySuccess(itemName, 'was removed from cart.');
+        } catch (error) {
+            notifyError('Unable to remove item from cart.');
+        }
+    }
+
     async function proceedToCheckout($trigger) {
         if (!isLoggedIn()) {
             redirectToLogin();
@@ -898,6 +984,11 @@
     $('.js-proceed-checkout').on('click', function (e) {
         e.preventDefault();
         proceedToCheckout($(this));
+    });
+
+    $(document).on('click', '.js-remove-cart-item', function (e) {
+        e.preventDefault();
+        removeFromCart($(this));
     });
 
     if (isLoggedIn()) {

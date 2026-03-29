@@ -44,6 +44,26 @@
 			color: #333;
 			background: #fff;
 		}
+		.header-cart-item-head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 12px;
+		}
+		.header-cart-remove {
+			border: 0;
+			background: transparent;
+			padding: 0;
+			font-size: 11px;
+			font-weight: 600;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			color: #888;
+			cursor: pointer;
+		}
+		.header-cart-remove:hover {
+			color: #e74c3c;
+		}
 	</style>
 <!-- Header -->
 	<header>
@@ -261,9 +281,16 @@
 							</div>
 
 							<div class="header-cart-item-txt p-t-8">
-								<a th:href="@{/product-detail(id=${item.itemId})}" href="/product-detail" class="header-cart-item-name m-b-18 hov-cl1 trans-04" th:text="${item.name}">
-									Product Name
-								</a>
+								<div class="header-cart-item-head">
+									<a th:href="@{/product-detail(id=${item.itemId})}" href="/product-detail" class="header-cart-item-name m-b-18 hov-cl1 trans-04" th:text="${item.name}">
+										Product Name
+									</a>
+									<button type="button"
+											class="header-cart-remove js-remove-cart-item"
+											th:attr="data-cart-item-id=${item.id},data-item-name=${item.name}">
+										Remove
+									</button>
+								</div>
 
 								<span class="header-cart-item-info" th:text="${item.priceDisplay}">
 									NPR 0

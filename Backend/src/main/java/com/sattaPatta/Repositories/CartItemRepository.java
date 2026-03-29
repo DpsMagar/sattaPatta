@@ -18,6 +18,7 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     List<CollectionItemDto> findCollectionItemsByUserId(Long userId);
 
     List<CartItem> findByUserOrderByCreatedAtDesc(User user);
+    Optional<CartItem> findByIdAndUser(Long id, User user);
     Optional<CartItem> findByUserAndItem(User user, Item item);
     long countByUser(User user);
 }

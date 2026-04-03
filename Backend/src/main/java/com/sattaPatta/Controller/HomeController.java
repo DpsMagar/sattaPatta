@@ -6,6 +6,7 @@ import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
 import com.sattaPatta.DTO.Customer.CollectionItemDto;
 import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
+import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
 import com.sattaPatta.Enums.ItemCategory;
@@ -148,9 +149,20 @@ public class HomeController {
                         isItemAvailable(item.getItemStatus()) ? "Available" : "Sold"
                 ))
                 .toList();
+        int availableTotal = cartLines.stream()
+                .filter(line -> "Available".equals(line.availabilityLabel()))
+                .map(CartLineView::item)
+                .map(CollectionItemDto::getPriceDisplay)
+                .mapToInt(this::parseDisplayAmount)
+                .sum();
         model.addAttribute("cartSummary", cartSummary);
         model.addAttribute("cartLines", cartLines);
         model.addAttribute("hasAvailableCartItems", cartLines.stream().anyMatch(line -> "Available".equals(line.availabilityLabel())));
+        model.addAttribute("availableCartItemCount", cartLines.stream().filter(line -> "Available".equals(line.availabilityLabel())).count());
+        model.addAttribute("checkoutTotalDisplay", "NPR " + availableTotal);
+        if (!model.containsAttribute("checkoutForm")) {
+            model.addAttribute("checkoutForm", new CartCheckoutRequest());
+        }
         return "shoping-cart";
     }
 
@@ -417,5 +429,16 @@ public class HomeController {
             return false;
         }
         return !"SOLD".equalsIgnoreCase(itemStatus.trim());
+    }
+
+    private int parseDisplayAmount(String priceDisplay) {
+        if (priceDisplay == null || priceDisplay.isBlank()) {
+            return 0;
+        }
+        String digits = priceDisplay.replaceAll("[^0-9]", "");
+        if (digits.isBlank()) {
+            return 0;
+        }
+        return Integer.parseInt(digits);
     }
 }

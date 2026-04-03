@@ -21,4 +21,5 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     Optional<CartItem> findByIdAndUser(Long id, User user);
     Optional<CartItem> findByUserAndItem(User user, Item item);
     long countByUser(User user);
+    void deleteByUserAndItemIn(User user, List<Item> items);
 }

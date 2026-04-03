@@ -96,7 +96,8 @@ public class SecurityConfig {
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
-                                "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure"
+                                "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
+                                "/checkout/esewa/success", "/checkout/esewa/failure"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

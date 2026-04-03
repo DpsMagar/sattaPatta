@@ -2,7 +2,8 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Shoping Cart')">
 <body>
 		<main style="padding-top: 45px">
-	<form class="bg0 p-t-75 p-b-85 compact-cart-page">
+	<form class="bg0 p-t-75 p-b-85 compact-cart-page" th:action="@{/checkout/esewa/initiate}" method="post">
+		<input type="hidden" name="acceptedTerms" value="false" class="js-accepted-terms-value">
 		<div class="container">
 			<div th:if="${cartSummary.totalCount == 0}" class="bor10 p-lr-40 p-t-40 p-b-40 txt-center">
 				<h4 class="mtext-109 cl2 p-b-15">Your cart is empty</h4>
@@ -74,10 +75,22 @@
 							Cart Totals
 						</h4>
 
+						<div class="p-b-15" th:if="${successMessage}">
+							<div class="stext-111 cl0 bg1 p-tb-10 p-lr-15 bor10" th:text="${successMessage}">
+								Checkout completed successfully.
+							</div>
+						</div>
+
+						<div class="p-b-15" th:if="${errorMessage}">
+							<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15 bor10" th:text="${errorMessage}">
+								Unable to start checkout.
+							</div>
+						</div>
+
 						<div class="compact-cart-summary-row bor12 p-b-13">
 							<div class="compact-cart-summary-label">
 								<span class="stext-110 cl2">
-									Subtotal:
+									Cart Subtotal:
 								</span>
 							</div>
 
@@ -94,52 +107,79 @@
 									Checkout Details
 								</span>
 								<p class="stext-111 cl6 compact-checkout-copy">
-									Use a valid Nepali mobile number and clear address details. Final delivery charge is usually confirmed after seller coordination.
+									Use a valid Nepali mobile number and clear delivery details. Checkout currently completes through eSewa and only available cart items are charged.
 								</p>
 							</div>
 
 							<div class="compact-checkout-fields">
 								<div class="bor8 bg0 m-b-12">
-									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" placeholder="Full Name" th:value="${currentUserProfile != null ? currentUserProfile.username : ''}">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
+										   type="text"
+										   name="fullName"
+										   placeholder="Full Name"
+										   required
+										   th:value="${checkoutForm.fullName != null and !#strings.isEmpty(checkoutForm.fullName) ? checkoutForm.fullName : (currentUserProfile != null ? currentUserProfile.username : '')}">
 								</div>
 
 								<div class="bor8 bg0 m-b-12">
-									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="tel" placeholder="Mobile Number" th:value="${currentUserProfile != null ? currentUserProfile.phone : ''}">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
+										   type="tel"
+										   name="mobileNumber"
+										   placeholder="Mobile Number"
+										   required
+										   th:value="${checkoutForm.mobileNumber != null and !#strings.isEmpty(checkoutForm.mobileNumber) ? checkoutForm.mobileNumber : (currentUserProfile != null ? currentUserProfile.phone : '')}">
 								</div>
 
 								<div class="bor8 bg0 m-b-12">
-									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" placeholder="District / Municipality / Ward">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
+										   type="text"
+										   name="deliveryAddress"
+										   placeholder="District / Municipality / Ward"
+										   required
+										   th:value="${checkoutForm.deliveryAddress}">
 								</div>
 
 								<div class="bor8 bg0 m-b-22">
-									<input class="stext-111 cl8 plh3 size-111 p-lr-15" type="text" placeholder="Tole / Landmark / Delivery Note">
+									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
+										   type="text"
+										   name="deliveryNote"
+										   placeholder="Tole / Landmark / Delivery Note"
+										   th:value="${checkoutForm.deliveryNote}">
 								</div>
 
 								<div class="rs1-select2 rs2-select2 bor8 bg0 m-b-12">
-									<select class="js-select2" name="paymentMethod">
-										<option th:if="${platformSettings.enableEsewa}">eSewa</option>
-										<option th:if="${platformSettings.enableKhalti}">Khalti</option>
-										<option th:if="${platformSettings.enableBankTransfer}">Bank Transfer</option>
-										<option>Cash on Delivery / Pay on Meetup</option>
+									<select class="js-select2" name="paymentMethod" required>
+										<option value="ESEWA" th:selected="${checkoutForm.paymentMethod == null or checkoutForm.paymentMethod.name() == 'ESEWA'}">eSewa</option>
 									</select>
 									<div class="dropDownSelect2"></div>
 								</div>
+
+								<p class="stext-111 cl6 compact-checkout-copy compact-checkout-payment-note" th:if="${platformSettings.enableEsewa}">
+									You will review and accept the terms before being redirected to eSewa.
+								</p>
+								<p class="stext-111 cl12 compact-checkout-copy compact-checkout-payment-note" th:if="${!platformSettings.enableEsewa}">
+									eSewa checkout is disabled in platform settings.
+								</p>
 							</div>
 						</div>
 
 						<div class="compact-cart-summary-row p-t-27 p-b-33 compact-cart-summary-total">
 							<div class="compact-cart-summary-label">
 								<span class="mtext-101 cl2">
-									Total:
+									Payable Total:
 								</span>
 							</div>
 
 							<div class="compact-cart-summary-value p-t-1">
-								<span class="mtext-110 cl2 js-cart-total-display" th:text="${cartSummary.totalDisplay}">
+								<span class="mtext-110 cl2 js-cart-total-display" th:text="${checkoutTotalDisplay}">
 									NPR 0
 								</span>
 							</div>
 						</div>
+
+						<p class="stext-111 cl6 p-b-20" th:if="${availableCartItemCount < cartSummary.totalCount}">
+							Sold items remain visible in your cart, but only <span th:text="${availableCartItemCount}">0</span> available item(s) are included in checkout.
+						</p>
 
 						<p class="stext-111 cl6 p-b-20 js-cart-availability-note" th:if="${!hasAvailableCartItems}">
 							All items in your cart are sold. Add an available item to continue checkout.
@@ -147,8 +187,8 @@
 
 						<button type="button"
 								class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer js-cart-checkout-btn"
-								th:disabled="${!hasAvailableCartItems}"
-								th:styleappend="${!hasAvailableCartItems} ? 'opacity:0.6;cursor:not-allowed;' : ''">
+								th:disabled="${!hasAvailableCartItems or !platformSettings.enableEsewa}"
+								th:styleappend="${!hasAvailableCartItems or !platformSettings.enableEsewa} ? 'opacity:0.6;cursor:not-allowed;' : ''">
 							Proceed to Checkout
 						</button>
 					</div>
@@ -156,6 +196,46 @@
 			</div>
 		</div>
 	</form>
+	<div class="compact-terms-modal" id="checkoutTermsModal" aria-hidden="true">
+		<div class="compact-terms-backdrop js-close-terms-modal"></div>
+		<div class="compact-terms-dialog bor10">
+			<div class="compact-terms-header">
+				<div>
+					<span class="stext-110 cl6 compact-terms-kicker">Checkout Policy</span>
+					<h4 class="mtext-109 cl2 compact-terms-title">Terms and Conditions</h4>
+				</div>
+				<button type="button" class="compact-terms-close js-close-terms-modal" aria-label="Close terms dialog">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+
+			<div class="compact-terms-body">
+				<p class="stext-111 cl6 compact-terms-copy">
+					Please review these terms before you continue to eSewa. This checkout confirms your intent to purchase the currently available items in your cart.
+				</p>
+				<ul class="compact-terms-list">
+					<li>Only items still marked available at checkout time are included in the payable total.</li>
+					<li>Delivery details must be accurate so seller coordination and handover can proceed smoothly.</li>
+					<li>Payment is processed through eSewa and the order is finalized after payment verification succeeds.</li>
+					<li>If payment fails or is cancelled, your checkout session is marked failed and no successful order is created.</li>
+					<li>Sold or unavailable items left in the cart are not charged and should be removed later if no longer needed.</li>
+				</ul>
+				<label class="compact-terms-check">
+					<input type="checkbox" class="js-terms-checkbox">
+					<span class="stext-111 cl2">I have read and accept the checkout terms and conditions.</span>
+				</label>
+			</div>
+
+			<div class="compact-terms-actions">
+				<button type="button" class="flex-c-m stext-101 cl2 size-107 bor13 p-lr-15 trans-04 compact-terms-secondary js-close-terms-modal">
+					Back
+				</button>
+				<button type="button" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 p-lr-15 trans-04 compact-terms-primary js-confirm-terms-btn" disabled>
+					Accept and Continue
+				</button>
+			</div>
+		</div>
+	</div>
 	<style>
 		.compact-cart-page {
 			padding-top: 42px !important;
@@ -262,6 +342,10 @@
 			margin: 0;
 			line-height: 1.75;
 		}
+		.compact-checkout-payment-note {
+			max-width: none;
+			padding-top: 2px;
+		}
 		.compact-checkout-fields {
 			display: grid;
 			gap: 6px;
@@ -308,6 +392,96 @@
 		.cart-remove-btn:hover {
 			color: #b92d20;
 		}
+		.compact-terms-modal {
+			position: fixed;
+			inset: 0;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			padding: 24px;
+			z-index: 1200;
+		}
+		.compact-terms-modal.is-open {
+			display: flex;
+		}
+		.compact-terms-backdrop {
+			position: absolute;
+			inset: 0;
+			background: rgba(34, 26, 17, 0.52);
+			backdrop-filter: blur(4px);
+		}
+		.compact-terms-dialog {
+			position: relative;
+			width: min(100%, 640px);
+			background: #fffaf3;
+			box-shadow: 0 24px 60px rgba(53, 40, 25, 0.2);
+			border: 1px solid rgba(123, 94, 61, 0.14);
+			padding: 28px 28px 24px;
+		}
+		.compact-terms-header {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 16px;
+			padding-bottom: 18px;
+			border-bottom: 1px solid rgba(123, 94, 61, 0.12);
+		}
+		.compact-terms-kicker {
+			letter-spacing: 0.12em;
+			text-transform: uppercase;
+		}
+		.compact-terms-title {
+			padding-top: 8px;
+		}
+		.compact-terms-close {
+			border: 0;
+			background: transparent;
+			color: #5f4b32;
+			font-size: 28px;
+			line-height: 1;
+			cursor: pointer;
+			padding: 0;
+		}
+		.compact-terms-body {
+			padding: 20px 0 18px;
+		}
+		.compact-terms-copy {
+			margin: 0 0 14px;
+			line-height: 1.8;
+		}
+		.compact-terms-list {
+			margin: 0;
+			padding-left: 18px;
+			color: #5f4b32;
+			font-size: 14px;
+			line-height: 1.9;
+		}
+		.compact-terms-check {
+			display: flex;
+			align-items: flex-start;
+			gap: 12px;
+			margin-top: 18px;
+			padding: 14px 16px;
+			border-radius: 14px;
+			background: rgba(255, 255, 255, 0.8);
+			border: 1px solid rgba(123, 94, 61, 0.12);
+		}
+		.compact-terms-check input {
+			margin-top: 4px;
+		}
+		.compact-terms-actions {
+			display: flex;
+			justify-content: flex-end;
+			gap: 12px;
+		}
+		.compact-terms-secondary {
+			background: #fff;
+			border: 1px solid rgba(123, 94, 61, 0.18);
+		}
+		.compact-terms-primary[disabled] {
+			opacity: 0.55;
+			cursor: not-allowed;
+		}
 		@media (max-width: 991px) {
 			.compact-cart-page {
 				padding-top: 30px !important;
@@ -328,8 +502,75 @@
 			.compact-checkout-copy {
 				max-width: none;
 			}
+			.compact-terms-dialog {
+				padding: 22px 18px 20px;
+			}
+			.compact-terms-actions {
+				flex-direction: column-reverse;
+			}
+			.compact-terms-actions .size-107,
+			.compact-terms-actions .size-116 {
+				width: 100%;
+			}
 		}
 	</style>
+	<script th:inline="javascript">
+		document.addEventListener('DOMContentLoaded', function () {
+			var form = document.querySelector('.compact-cart-page');
+			var checkoutButton = document.querySelector('.js-cart-checkout-btn');
+			var modal = document.getElementById('checkoutTermsModal');
+			var closeButtons = document.querySelectorAll('.js-close-terms-modal');
+			var checkbox = document.querySelector('.js-terms-checkbox');
+			var confirmButton = document.querySelector('.js-confirm-terms-btn');
+			var acceptedTermsInput = document.querySelector('.js-accepted-terms-value');
+
+			if (!form || !checkoutButton || !modal || !checkbox || !confirmButton || !acceptedTermsInput) {
+				return;
+			}
+
+			function openModal() {
+				modal.classList.add('is-open');
+				modal.setAttribute('aria-hidden', 'false');
+				document.body.classList.add('js-modal-open');
+			}
+
+			function closeModal() {
+				modal.classList.remove('is-open');
+				modal.setAttribute('aria-hidden', 'true');
+				document.body.classList.remove('js-modal-open');
+			}
+
+			checkoutButton.addEventListener('click', function () {
+				if (checkoutButton.disabled) {
+					return;
+				}
+				if (!form.reportValidity()) {
+					return;
+				}
+				acceptedTermsInput.value = 'false';
+				checkbox.checked = false;
+				confirmButton.disabled = true;
+				openModal();
+			});
+
+			closeButtons.forEach(function (button) {
+				button.addEventListener('click', closeModal);
+			});
+
+			checkbox.addEventListener('change', function () {
+				confirmButton.disabled = !checkbox.checked;
+			});
+
+			confirmButton.addEventListener('click', function () {
+				if (!checkbox.checked) {
+					return;
+				}
+				acceptedTermsInput.value = 'true';
+				closeModal();
+				form.submit();
+			});
+		});
+	</script>
 		</main>
 </body>
 </html>

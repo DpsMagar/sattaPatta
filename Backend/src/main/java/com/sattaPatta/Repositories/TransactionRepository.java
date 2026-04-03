@@ -12,6 +12,8 @@ import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.User;
 
 public interface TransactionRepository extends JpaRepository<Transaction, Long> {
 
@@ -46,5 +48,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     List<Transaction> findAllByItemIsNullOrderByCreatedAtDesc();
 
     Optional<Transaction> findByMerchantTransactionUuid(String merchantTransactionUuid);
+    List<Transaction> findAllByCheckoutSessionUuid(String checkoutSessionUuid);
+    Optional<Transaction> findByBuyerAndItem(User buyer, Item item);
 }
 

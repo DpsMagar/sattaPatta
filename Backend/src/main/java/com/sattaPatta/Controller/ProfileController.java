@@ -1,7 +1,11 @@
 package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Profile.ProfileUpdateRequest;
+import com.sattaPatta.Enums.TransactionStatus;
+import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.Transaction;
 import com.sattaPatta.Models.User;
+import com.sattaPatta.Repositories.TransactionRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,16 +19,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.util.EnumSet;
+import java.util.List;
+import java.time.LocalDateTime;
+
 @Controller
 @RequiredArgsConstructor
 public class ProfileController {
 
     private final UserRepository userRepository;
+    private final TransactionRepository transactionRepository;
 
     @GetMapping("/account")
     public String accountProfile(Model model) {
         User user = resolveCurrentUser();
         model.addAttribute("profile", user);
+        model.addAttribute("orderedItems", loadSuccessfulOrders(user));
         return "account-profile";
     }
 
@@ -62,7 +72,36 @@ public class ProfileController {
 
         model.addAttribute("successMessage", "Profile updated successfully.");
         model.addAttribute("profile", user);
+        model.addAttribute("orderedItems", loadSuccessfulOrders(user));
         return "account-profile";
+    }
+
+    private List<OrderedItemView> loadSuccessfulOrders(User user) {
+        return transactionRepository.findAllByBuyerAndItemIsNotNullAndStatusInOrderByCreatedAtDesc(
+                        user,
+                        EnumSet.of(TransactionStatus.SUCCESS, TransactionStatus.PAID)
+                ).stream()
+                .map(this::toOrderedItemView)
+                .toList();
+    }
+
+    private OrderedItemView toOrderedItemView(Transaction transaction) {
+        Item item = transaction.getItem();
+        String imageUrl = "/images/product-01.jpg";
+        if (item != null && item.getPrimaryImage() != null && !item.getPrimaryImage().isBlank()) {
+            imageUrl = "/images/uploads/" + item.getPrimaryImage();
+        }
+
+        return new OrderedItemView(
+                transaction.getId(),
+                item != null ? item.getTitle() : "Purchased item",
+                imageUrl,
+                item != null && item.getUser() != null ? item.getUser().getUsername() : "Seller",
+                transaction.getAmount(),
+                transaction.getPaymentMethod() != null ? transaction.getPaymentMethod().name() : "N/A",
+                transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING",
+                transaction.getCreatedAt()
+        );
     }
 
     private void validateUnique(ProfileUpdateRequest form, User currentUser, BindingResult bindingResult) {
@@ -105,5 +144,17 @@ public class ProfileController {
         );
         updated.setDetails(current.getDetails());
         SecurityContextHolder.getContext().setAuthentication(updated);
+    }
+
+    public record OrderedItemView(
+            Long orderId,
+            String itemTitle,
+            String imageUrl,
+            String sellerName,
+            Integer totalAmount,
+            String paymentMethod,
+            String paymentStatus,
+            LocalDateTime orderedAt
+    ) {
     }
 }

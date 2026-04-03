@@ -47,6 +47,9 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     @EntityGraph(attributePaths = {"buyer"})
     List<Transaction> findAllByItemIsNullOrderByCreatedAtDesc();
 
+    @EntityGraph(attributePaths = {"item", "item.user"})
+    List<Transaction> findAllByBuyerAndItemIsNotNullAndStatusInOrderByCreatedAtDesc(User buyer, Collection<TransactionStatus> statuses);
+
     Optional<Transaction> findByMerchantTransactionUuid(String merchantTransactionUuid);
     List<Transaction> findAllByCheckoutSessionUuid(String checkoutSessionUuid);
     Optional<Transaction> findByBuyerAndItem(User buyer, Item item);

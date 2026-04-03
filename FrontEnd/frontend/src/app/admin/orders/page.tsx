@@ -50,12 +50,19 @@ const initialFilters: OrderFilters = {
 
 const FILTER_DEBOUNCE_MS = 300;
 
+type OrderActionDialogState = {
+    row: AdminOrder;
+    action: OrderAction;
+};
+
 export default function OrdersPage() {
     const [rows, setRows] = useState<AdminOrder[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [actionTarget, setActionTarget] = useState<number | null>(null);
     const [viewTarget, setViewTarget] = useState<AdminOrder | null>(null);
+    const [actionDialog, setActionDialog] = useState<OrderActionDialogState | null>(null);
+    const [actionNotes, setActionNotes] = useState("");
     const [draftFilters, setDraftFilters] = useState<OrderFilters>(initialFilters);
     const [appliedFilters, setAppliedFilters] = useState<OrderFilters>(initialFilters);
 
@@ -83,21 +90,43 @@ export default function OrdersPage() {
         return () => clearTimeout(timeout);
     }, [draftFilters]);
 
+    const openActionDialog = useCallback((row: AdminOrder, action: OrderAction) => {
+        setError(null);
+        setActionDialog({ row, action });
+        setActionNotes(action === "COMPLETE" ? "Marked as successful by admin." : "Refunded by admin.");
+    }, []);
+
+    const closeActionDialog = useCallback(() => {
+        if (actionTarget != null) {
+            return;
+        }
+        setActionDialog(null);
+        setActionNotes("");
+    }, [actionTarget]);
+
     const triggerAction = useCallback(async (id: number, action: OrderAction) => {
+        const notes = actionNotes.trim();
+        if (!notes) {
+            setError("Admin notes are required");
+            return;
+        }
         setActionTarget(id);
         setError(null);
         try {
             await apiFetch(`/admin/orders/${id}`, {
                 method: "PATCH",
-                body: JSON.stringify({ action }),
+                body: JSON.stringify({ action, notes }),
             });
             await loadOrders();
+            setActionDialog(null);
+            setActionNotes("");
+            setViewTarget((current) => (current?.id === id ? null : current));
         } catch (err) {
             setError(err instanceof Error ? err.message : "Unable to update order");
         } finally {
             setActionTarget(null);
         }
-    }, [loadOrders]);
+    }, [actionNotes, loadOrders]);
 
     const filteredRows = useMemo(() => {
         return rows.filter((row) => {
@@ -153,6 +182,10 @@ export default function OrdersPage() {
                                     <label>Order Status</label>
                                     <p>{viewTarget.orderStatus}</p>
                                 </div>
+                                <div style={{ gridColumn: "1 / -1" }}>
+                                    <label>Admin Notes</label>
+                                    <p>{viewTarget.adminNotes?.trim() ? viewTarget.adminNotes : "-"}</p>
+                                </div>
                                 <div>
                                     <label>Ordered At</label>
                                     <p>{new Date(viewTarget.orderedAt).toLocaleString("en-IN")}</p>
@@ -165,7 +198,7 @@ export default function OrdersPage() {
                                     className="btn btn-primary"
                                     type="button"
                                     disabled={actionTarget === viewTarget.id}
-                                    onClick={() => void triggerAction(viewTarget.id, "COMPLETE")}
+                                    onClick={() => openActionDialog(viewTarget, "COMPLETE")}
                                 >
                                     {actionTarget === viewTarget.id ? "Completing..." : "Complete"}
                                 </button>
@@ -175,13 +208,71 @@ export default function OrdersPage() {
                                     className="btn btn-danger"
                                     type="button"
                                     disabled={actionTarget === viewTarget.id}
-                                    onClick={() => void triggerAction(viewTarget.id, "REFUND")}
+                                    onClick={() => openActionDialog(viewTarget, "REFUND")}
                                 >
                                     {actionTarget === viewTarget.id ? "Refunding..." : "Refund"}
                                 </button>
                             )}
                             <button className="btn btn-cancel" type="button" onClick={() => setViewTarget(null)}>
                                 Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {actionDialog && (
+                <div className="modal-overlay">
+                    <div className="modal modal-sm">
+                        <div className="modal-header">
+                            <div>
+                                <p className="eyebrow">Confirmation</p>
+                                <h2>{actionDialog.action === "COMPLETE" ? "Complete order" : "Refund order"}</h2>
+                            </div>
+                            <button
+                                className="close-btn"
+                                onClick={closeActionDialog}
+                                disabled={actionTarget === actionDialog.row.id}
+                            >
+                                Ã—
+                            </button>
+                        </div>
+                        <div className="modal-body">
+                            <p className="modal-copy">
+                                {actionDialog.action === "COMPLETE"
+                                    ? `Add admin notes before completing order #${actionDialog.row.id}.`
+                                    : `Add admin notes before refunding order #${actionDialog.row.id}.`}
+                            </p>
+                            <div className="form-field">
+                                <label>Admin Notes</label>
+                                <textarea
+                                    value={actionNotes}
+                                    onChange={(e) => setActionNotes(e.target.value)}
+                                    placeholder={actionDialog.action === "COMPLETE"
+                                        ? "Explain why this order is being completed"
+                                        : "Explain why this order is being refunded"}
+                                    rows={4}
+                                />
+                            </div>
+                        </div>
+                        <div className="modal-footer">
+                            <button
+                                className="btn btn-cancel"
+                                type="button"
+                                onClick={closeActionDialog}
+                                disabled={actionTarget === actionDialog.row.id}
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                className={`btn ${actionDialog.action === "COMPLETE" ? "btn-primary" : "btn-danger"}`}
+                                type="button"
+                                disabled={actionTarget === actionDialog.row.id}
+                                onClick={() => void triggerAction(actionDialog.row.id, actionDialog.action)}
+                            >
+                                {actionTarget === actionDialog.row.id
+                                    ? actionDialog.action === "COMPLETE" ? "Completing..." : "Refunding..."
+                                    : actionDialog.action === "COMPLETE" ? "Confirm Complete" : "Confirm Refund"}
                             </button>
                         </div>
                     </div>
@@ -337,7 +428,7 @@ export default function OrdersPage() {
                                                     className="link-action"
                                                     type="button"
                                                     disabled={row.id === actionTarget}
-                                                    onClick={() => void triggerAction(row.id, "COMPLETE")}
+                                                    onClick={() => openActionDialog(row, "COMPLETE")}
                                                 >
                                                     Complete
                                                 </button>
@@ -347,7 +438,7 @@ export default function OrdersPage() {
                                                     className="link-action danger"
                                                     type="button"
                                                     disabled={row.id === actionTarget}
-                                                    onClick={() => void triggerAction(row.id, "REFUND")}
+                                                    onClick={() => openActionDialog(row, "REFUND")}
                                                 >
                                                     Refund
                                                 </button>
@@ -383,6 +474,9 @@ export default function OrdersPage() {
           border: 1px solid #e5e7eb;
           box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
         }
+        .modal-sm {
+          width: min(520px, 92vw);
+        }
         .modal-header {
           display: flex;
           justify-content: space-between;
@@ -401,10 +495,37 @@ export default function OrdersPage() {
           font-size: 15px;
           color: #0f172a;
         }
+        .modal-copy {
+          margin-bottom: 18px;
+          line-height: 1.6;
+        }
         .detail-grid {
           display: grid;
           grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
           gap: 10px 18px;
+        }
+        .form-field label {
+          display: block;
+          margin-bottom: 8px;
+          font-size: 12px;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+          color: #64748b;
+        }
+        .form-field textarea {
+          width: 100%;
+          border: 1px solid #dbe3ef;
+          border-radius: 12px;
+          padding: 12px 14px;
+          font-size: 14px;
+          color: #0f172a;
+          resize: vertical;
+          min-height: 110px;
+          outline: none;
+        }
+        .form-field textarea:focus {
+          border-color: #94a3b8;
+          box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
         }
         .modal-footer {
           display: flex;

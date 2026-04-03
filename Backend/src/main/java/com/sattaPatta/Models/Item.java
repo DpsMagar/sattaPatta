@@ -464,8 +464,8 @@ public class Item extends BaseEntity {
     private String primaryImage;
     private String secondaryImage;
 
-    @OneToOne
-    private Transaction transactions;
+    @OneToMany(mappedBy = "item")
+    private List<Transaction> transactions;
 
     private Boolean isDeleted= false;
 

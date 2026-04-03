@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.Builder.Default;
 
 @SqlResultSetMapping(
         name = "DashboardRecentOrderNativeMapping",
@@ -40,10 +41,7 @@ import lombok.NoArgsConstructor;
         """
 )
 @Entity
-@Table(name = "transactions",
-        uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"user_id", "item_id"})
-        })
+@Table(name = "transactions")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -58,7 +56,8 @@ public class Transaction extends BaseEntity {
     @JoinColumn(name = "user_id", nullable = false)
     private User buyer;
 
-    @OneToOne
+    @ManyToOne
+    @JoinColumn(name = "item_id")
     private Item item;
 
     @Column(nullable = false)
@@ -88,12 +87,15 @@ public class Transaction extends BaseEntity {
     private String customerCancellationReason;
 
     @Column(nullable = false)
+    @Default
     private Boolean cancellationRequested = false;
 
     @Column(nullable = false)
+    @Default
     private Boolean cancellationApproved = false;
 
     @Column(nullable = false)
+    @Default
     private Boolean refundProcessed = false;
 
     @Enumerated(EnumType.STRING)

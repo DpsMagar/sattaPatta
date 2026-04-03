@@ -122,8 +122,17 @@ public class ProfileController {
     private List<OrderedItemView> loadSuccessfulOrders(User user) {
         return transactionRepository.findAllByBuyerAndItemIsNotNullAndStatusInOrderByCreatedAtDesc(
                         user,
-                        EnumSet.of(TransactionStatus.SUCCESS, TransactionStatus.PAID)
+                        EnumSet.of(TransactionStatus.SUCCESS, TransactionStatus.PAID, TransactionStatus.FAILED)
                 ).stream()
+                .filter(transaction -> transaction.getItem() != null)
+                .filter(transaction -> transaction.getItem().getUser() == null
+                        || !transaction.getItem().getUser().getId().equals(user.getId()))
+                .filter(transaction ->
+                        transaction.getStatus() == TransactionStatus.SUCCESS
+                                || transaction.getStatus() == TransactionStatus.PAID
+                                || Boolean.TRUE.equals(transaction.getCancellationRequested())
+                                || Boolean.TRUE.equals(transaction.getCancellationApproved())
+                                || Boolean.TRUE.equals(transaction.getRefundProcessed()))
                 .map(this::toOrderedItemView)
                 .toList();
     }
@@ -148,7 +157,8 @@ public class ProfileController {
                         && !Boolean.TRUE.equals(transaction.getCancellationRequested())
                         && !Boolean.TRUE.equals(transaction.getCancellationApproved()),
                 Boolean.TRUE.equals(transaction.getCancellationRequested()),
-                Boolean.TRUE.equals(transaction.getCancellationApproved())
+                Boolean.TRUE.equals(transaction.getCancellationApproved()),
+                Boolean.TRUE.equals(transaction.getRefundProcessed())
         );
     }
 
@@ -205,7 +215,8 @@ public class ProfileController {
             LocalDateTime orderedAt,
             boolean canCancel,
             boolean cancellationRequested,
-            boolean cancellationApproved
+            boolean cancellationApproved,
+            boolean refundProcessed
     ) {
     }
 }

@@ -71,8 +71,8 @@
                                         <p class="stext-111 cl6 account-order-card__meta">
                                             Status:
                                             <span class="account-order-card__status"
-                                                  th:classappend="${order.cancellationRequested or order.cancellationApproved} ? ' account-order-card__status--pending' : ''"
-                                                  th:text="${order.cancellationRequested ? 'Cancellation requested' : (order.cancellationApproved ? 'Approved for refund' : 'Successful')}">
+                                                  th:classappend="${order.cancellationRequested or order.cancellationApproved or order.refundProcessed} ? ' account-order-card__status--pending' : ''"
+                                                  th:text="${order.cancellationRequested ? 'Cancellation requested' : (order.refundProcessed ? 'Refunded' : (order.cancellationApproved ? 'Approved for refund' : 'Successful'))}">
                                                 Successful
                                             </span>
                                         </p>
@@ -88,6 +88,7 @@
                                                 Request Cancellation
                                             </button>
                                             <span th:if="${order.cancellationRequested}" class="account-order-card__pending-note">Pending review</span>
+                                            <span th:if="${order.refundProcessed}" class="account-order-card__pending-note">Refund completed</span>
                                             <span th:if="${order.cancellationApproved}" class="account-order-card__pending-note">Awaiting refund</span>
                                         </div>
                                     </div>

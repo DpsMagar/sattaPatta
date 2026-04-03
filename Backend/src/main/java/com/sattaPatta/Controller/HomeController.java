@@ -15,12 +15,16 @@ import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.CollectionView;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -48,6 +52,7 @@ public class HomeController {
     private final CustomerItemService customerItemService;
     private final CustomerCollectionService customerCollectionService;
     private final ItemRepository itemRepository;
+    private final UserRepository userRepository;
     private final BlogPostService blogPostService;
     private final AdminSettingsService settingsService;
 
@@ -312,7 +317,29 @@ public class HomeController {
     }
 
     private List<ProductView> loadProductsWithFallback() {
-        return itemRepository.listStorefrontProductViews();
+        List<ProductView> products = itemRepository.listStorefrontProductViews();
+        String currentUserName = resolveCurrentUserName();
+        if (currentUserName == null || currentUserName.isBlank()) {
+            return products;
+        }
+        return products.stream()
+                .filter(product -> product.getSellerName() == null
+                        || !product.getSellerName().trim().equalsIgnoreCase(currentUserName.trim()))
+                .toList();
+    }
+
+    private String resolveCurrentUserName() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication instanceof AnonymousAuthenticationToken
+                || authentication.getName() == null
+                || authentication.getName().isBlank()) {
+            return null;
+        }
+        return userRepository.findByPhone(authentication.getName())
+                .map(user -> user.getUsername())
+                .orElse(null);
     }
 
     private String normalizeCollection(String collection) {

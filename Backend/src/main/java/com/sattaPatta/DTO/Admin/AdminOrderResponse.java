@@ -16,10 +16,14 @@ public class AdminOrderResponse {
     private String buyer;
     private String seller;
     private String listingType;
+    private String itemTitle;
+    private String primaryImage;
+    private String secondaryImage;
     private Integer totalAmount;
     private String paymentMethod;
     private String paymentStatus;
     private String orderStatus;
+    private String adminNotes;
     private LocalDateTime orderedAt;
 }
 

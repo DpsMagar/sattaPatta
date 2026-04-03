@@ -8,5 +8,7 @@ import lombok.Data;
 public class OrderActionRequest {
     @NotNull
     private OrderAction action;
+
+    private String notes;
 }
 

@@ -31,21 +31,30 @@ public class AdminOrderService {
     }
 
     @Transactional
-    public AdminOrderResponse handleAction(Long id, OrderAction action) {
+    public AdminOrderResponse handleAction(Long id, OrderAction action, String notes) {
         Transaction transaction = transactionRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found"));
         Item item = transaction.getItem();
+        String normalizedNotes = notes == null ? null : notes.trim();
 
         switch (action) {
             case COMPLETE -> {
+                if (normalizedNotes == null || normalizedNotes.isBlank()) {
+                    throw new IllegalArgumentException("Admin notes are required");
+                }
                 transaction.setStatus(TransactionStatus.SUCCESS);
+                transaction.setAdminNotes(normalizedNotes);
                 if (item != null) {
                     item.setStatus(ItemStatus.SOLD);
                     itemRepository.save(item);
                 }
             }
             case REFUND -> {
+                if (normalizedNotes == null || normalizedNotes.isBlank()) {
+                    throw new IllegalArgumentException("Admin notes are required");
+                }
                 transaction.setStatus(TransactionStatus.FAILED);
+                transaction.setAdminNotes(normalizedNotes);
                 if (item != null) {
                     item.setStatus(ItemStatus.VERIFIED);
                     item.setIsDeleted(false);
@@ -66,10 +75,14 @@ public class AdminOrderService {
                 .buyer(transaction.getBuyer() != null ? transaction.getBuyer().getUsername() : "Guest")
                 .seller(item != null && item.getUser() != null ? item.getUser().getUsername() : "Unknown")
                 .listingType(item != null && item.getItemType() != null ? item.getItemType().name() : "SELL")
+                .itemTitle(item != null ? item.getTitle() : null)
+                .primaryImage(item != null ? item.getPrimaryImage() : null)
+                .secondaryImage(item != null ? item.getSecondaryImage() : null)
                 .totalAmount(transaction.getAmount())
                 .paymentMethod(transaction.getPaymentMethod() != null ? transaction.getPaymentMethod().name() : "N/A")
                 .paymentStatus(transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING")
                 .orderStatus(item != null && item.getStatus() != null ? item.getStatus().name() : "PENDING")
+                .adminNotes(transaction.getAdminNotes())
                 .orderedAt(transaction.getCreatedAt())
                 .build();
     }

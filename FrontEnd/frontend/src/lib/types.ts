@@ -64,10 +64,14 @@ export type AdminOrder = {
     buyer: string;
     seller: string;
     listingType: "SELL" | "DONATE";
+    itemTitle?: string | null;
+    primaryImage?: string | null;
+    secondaryImage?: string | null;
     totalAmount: number;
     paymentMethod: string;
     paymentStatus: string;
     orderStatus: string;
+    adminNotes?: string | null;
     orderedAt: string;
 };
 

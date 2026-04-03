@@ -81,6 +81,9 @@ public class Transaction extends BaseEntity {
     @Column(length = 1000)
     private String deliveryNote;
 
+    @Column(length = 1000)
+    private String adminNotes;
+
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 

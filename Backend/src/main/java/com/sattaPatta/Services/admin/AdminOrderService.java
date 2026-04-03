@@ -30,6 +30,15 @@ public class AdminOrderService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponse> listCancellationRequests() {
+        return transactionRepository.findAllByCancellationRequestedTrueOrderByCreatedAtDesc()
+                .stream()
+                .filter(transaction -> transaction.getItem() != null)
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public AdminOrderResponse handleAction(Long id, OrderAction action, String notes) {
         Transaction transaction = transactionRepository.findById(id)
@@ -61,6 +70,29 @@ public class AdminOrderService {
                     itemRepository.save(item);
                 }
             }
+            case APPROVE_CANCELLATION -> {
+                transaction.setStatus(TransactionStatus.FAILED);
+                transaction.setCancellationRequested(false);
+                transaction.setAdminNotes(normalizedNotes == null || normalizedNotes.isBlank()
+                        ? "Cancellation request approved."
+                        : normalizedNotes);
+                if (item != null) {
+                    item.setStatus(ItemStatus.VERIFIED);
+                    item.setIsDeleted(false);
+                    itemRepository.save(item);
+                }
+            }
+            case REJECT_CANCELLATION -> {
+                transaction.setStatus(TransactionStatus.SUCCESS);
+                transaction.setCancellationRequested(false);
+                transaction.setAdminNotes(normalizedNotes == null || normalizedNotes.isBlank()
+                        ? "Cancellation request rejected."
+                        : normalizedNotes);
+                if (item != null) {
+                    item.setStatus(ItemStatus.SOLD);
+                    itemRepository.save(item);
+                }
+            }
             default -> throw new IllegalArgumentException("Unsupported action");
         }
 
@@ -83,6 +115,8 @@ public class AdminOrderService {
                 .paymentStatus(transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING")
                 .orderStatus(item != null && item.getStatus() != null ? item.getStatus().name() : "PENDING")
                 .adminNotes(transaction.getAdminNotes())
+                .customerCancellationReason(transaction.getCustomerCancellationReason())
+                .cancellationRequested(Boolean.TRUE.equals(transaction.getCancellationRequested()))
                 .orderedAt(transaction.getCreatedAt())
                 .build();
     }

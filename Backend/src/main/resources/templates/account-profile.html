@@ -15,6 +15,12 @@
                             </div>
                         </div>
 
+                        <div class="p-b-20" th:if="${errorMessage}">
+                            <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">
+                                Unable to update your order.
+                            </div>
+                        </div>
+
                         <div class="m-b-20">
                             <div class="stext-111 cl2"><strong>Name:</strong> <span th:text="${profile.username}">User</span></div>
                         </div>
@@ -62,12 +68,70 @@
                                         <p class="stext-111 cl6 account-order-card__meta">
                                             Payment: <span th:text="${order.paymentMethod}">ESEWA</span>
                                         </p>
+                                        <p class="stext-111 cl6 account-order-card__meta">
+                                            Status:
+                                            <span class="account-order-card__status"
+                                                  th:classappend="${order.cancellationRequested} ? ' account-order-card__status--pending' : ''"
+                                                  th:text="${order.cancellationRequested ? 'Cancellation requested' : 'Successful'}">
+                                                Successful
+                                            </span>
+                                        </p>
                                         <div class="account-order-card__foot">
-                                            <span class="stext-110 cl2" th:text="|NPR ${order.totalAmount}|">NPR 0</span>
-                                            <span class="stext-111 cl6" th:text="${order.orderedAt != null ? #temporals.format(order.orderedAt, 'dd MMM yyyy') : ''}">01 Jan 2026</span>
+                                            <div class="account-order-card__foot-copy">
+                                                <span class="stext-110 cl2" th:text="|NPR ${order.totalAmount}|">NPR 0</span>
+                                                <span class="stext-111 cl6" th:text="${order.orderedAt != null ? #temporals.format(order.orderedAt, 'dd MMM yyyy') : ''}">01 Jan 2026</span>
+                                            </div>
+                                            <button th:if="${order.canCancel and !order.cancellationRequested}"
+                                                    type="button"
+                                                    class="account-order-card__cancel-btn js-open-cancel-modal"
+                                                    th:attr="data-order-id=${order.orderId},data-item-title=${order.itemTitle}">
+                                                Request Cancellation
+                                            </button>
+                                            <span th:if="${order.cancellationRequested}" class="account-order-card__pending-note">Pending review</span>
                                         </div>
                                     </div>
                                 </article>
+                            </div>
+                        </div>
+
+                        <div class="account-cancel-modal" id="accountCancelModal" aria-hidden="true">
+                            <div class="account-cancel-modal__backdrop js-close-cancel-modal"></div>
+                            <div class="account-cancel-modal__dialog">
+                                <div class="account-cancel-modal__head">
+                                    <div>
+                                        <span class="stext-110 cl6 account-cancel-modal__kicker">Cancellation Policy</span>
+                                        <h3 class="mtext-105 cl2 account-cancel-modal__title">Request Cancellation</h3>
+                                    </div>
+                                    <button type="button" class="account-cancel-modal__close js-close-cancel-modal" aria-label="Close cancellation modal">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+
+                                <div class="account-cancel-modal__body">
+                                    <p class="stext-111 cl6 account-cancel-modal__copy">
+                                        Cancellation requests are reviewed by the platform team before they are approved. Approval is not automatic.
+                                    </p>
+                                    <ul class="account-cancel-modal__policy">
+                                        <li>Requests are only reviewed for completed and successful orders.</li>
+                                        <li>Provide a clear reason so the team can process your request faster.</li>
+                                        <li>The order remains active until a superadmin approves the request.</li>
+                                        <li>You will see the request as pending review in this account page.</li>
+                                    </ul>
+
+                                    <form id="accountCancelForm" method="post" class="account-cancel-modal__form">
+                                        <p class="stext-111 cl2 account-cancel-modal__item">
+                                            Item: <span class="js-cancel-item-title">Purchased item</span>
+                                        </p>
+                                        <label class="account-cancel-modal__field">
+                                            <span class="stext-110 cl2">Reason for cancellation</span>
+                                            <textarea name="reason" rows="4" placeholder="Tell us why you want to cancel this order" required></textarea>
+                                        </label>
+                                        <div class="account-cancel-modal__actions">
+                                            <button type="button" class="account-cancel-modal__secondary js-close-cancel-modal">Back</button>
+                                            <button type="submit" class="account-cancel-modal__primary">Submit Request</button>
+                                        </div>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -128,12 +192,163 @@
         .account-order-card__meta {
             margin: 0 0 4px;
         }
+        .account-order-card__status {
+            color: #2f7a4b;
+            font-weight: 600;
+        }
+        .account-order-card__status--pending {
+            color: #9a6a18;
+        }
         .account-order-card__foot {
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
             padding-top: 8px;
+        }
+        .account-order-card__foot-copy {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .account-order-card__action {
+            margin: 0;
+        }
+        .account-order-card__cancel-btn {
+            border: 1px solid rgba(34, 34, 34, 0.12);
+            background: #fff;
+            color: #b43c34;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+        .account-order-card__cancel-btn:hover {
+            background: #fff4f2;
+            border-color: rgba(180, 60, 52, 0.22);
+        }
+        .account-order-card__pending-note {
+            color: #9a6a18;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+        .account-cancel-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            z-index: 1200;
+        }
+        .account-cancel-modal.is-open {
+            display: flex;
+        }
+        .account-cancel-modal__backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(34, 26, 17, 0.48);
+            backdrop-filter: blur(4px);
+        }
+        .account-cancel-modal__dialog {
+            position: relative;
+            width: min(100%, 560px);
+            background: #fff;
+            border: 1px solid rgba(34, 34, 34, 0.08);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 26px 70px rgba(17, 24, 39, 0.14);
+        }
+        .account-cancel-modal__head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(34, 34, 34, 0.08);
+        }
+        .account-cancel-modal__kicker {
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .account-cancel-modal__title {
+            margin-top: 6px;
+        }
+        .account-cancel-modal__close {
+            border: 0;
+            background: transparent;
+            color: #6b7280;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0;
+        }
+        .account-cancel-modal__body {
+            padding-top: 18px;
+        }
+        .account-cancel-modal__copy {
+            margin: 0 0 12px;
+            line-height: 1.75;
+        }
+        .account-cancel-modal__policy {
+            margin: 0 0 18px;
+            padding-left: 18px;
+            color: #5b5b5b;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .account-cancel-modal__item {
+            margin: 0 0 14px;
+        }
+        .account-cancel-modal__field {
+            display: grid;
+            gap: 8px;
+        }
+        .account-cancel-modal__field textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            border: 1px solid rgba(34, 34, 34, 0.12);
+            border-radius: 14px;
+            padding: 12px 14px;
+            font-size: 14px;
+            color: #222;
+            outline: none;
+        }
+        .account-cancel-modal__field textarea:focus {
+            border-color: rgba(17, 17, 17, 0.25);
+            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.08);
+        }
+        .account-cancel-modal__actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .account-cancel-modal__secondary,
+        .account-cancel-modal__primary {
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+        }
+        .account-cancel-modal__secondary {
+            border: 1px solid rgba(34, 34, 34, 0.1);
+            background: #fff;
+            color: #222;
+        }
+        .account-cancel-modal__primary {
+            border: 0;
+            background: #222;
+            color: #fff;
         }
         @media (max-width: 575px) {
             .account-orders-head {
@@ -151,8 +366,57 @@
                 align-items: flex-start;
                 flex-direction: column;
             }
+            .account-order-card__foot-copy {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .account-cancel-modal__dialog {
+                padding: 18px;
+            }
+            .account-cancel-modal__actions {
+                flex-direction: column-reverse;
+            }
         }
     </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = document.getElementById('accountCancelModal');
+            const form = document.getElementById('accountCancelForm');
+            const itemTitle = document.querySelector('.js-cancel-item-title');
+            const openButtons = document.querySelectorAll('.js-open-cancel-modal');
+            const closeButtons = document.querySelectorAll('.js-close-cancel-modal');
+            const textarea = form ? form.querySelector('textarea[name="reason"]') : null;
+
+            if (!modal || !form || !itemTitle || !textarea || !openButtons.length) {
+                return;
+            }
+
+            const openModal = (orderId, title) => {
+                form.setAttribute('action', '/account/orders/' + orderId + '/cancel');
+                itemTitle.textContent = title || 'Purchased item';
+                textarea.value = '';
+                modal.classList.add('is-open');
+                modal.setAttribute('aria-hidden', 'false');
+                textarea.focus();
+            };
+
+            const closeModal = () => {
+                modal.classList.remove('is-open');
+                modal.setAttribute('aria-hidden', 'true');
+            };
+
+            openButtons.forEach((button) => {
+                button.addEventListener('click', function () {
+                    openModal(this.getAttribute('data-order-id'), this.getAttribute('data-item-title'));
+                });
+            });
+
+            closeButtons.forEach((button) => {
+                button.addEventListener('click', closeModal);
+            });
+        });
+    </script>
 </main>
 </body>
 </html>

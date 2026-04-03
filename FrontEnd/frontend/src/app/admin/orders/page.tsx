@@ -9,7 +9,7 @@ const formatMoney = (value?: number) =>
 
 const paymentBadgeClass = (status: string) => {
     if (status === "SUCCESS" || status === "PAID") return "success";
-    if (status === "PENDING" || status === "REQUESTED") return "warning";
+    if (status === "PENDING" || status === "REQUESTED" || status === "CANCELLATION_REQUESTED") return "warning";
     if (status === "FAILED") return "danger";
     return "gray";
 };

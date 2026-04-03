@@ -12,6 +12,7 @@ const statusClassMap: Record<string, string> = {
     PROCESSING: "warning",
     PENDING: "neutral",
     REQUESTED: "warning",
+    CANCELLATION_REQUESTED: "warning",
     CANCELLED: "danger",
     FAILED: "danger",
 };

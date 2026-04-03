@@ -84,6 +84,12 @@ public class Transaction extends BaseEntity {
     @Column(length = 1000)
     private String adminNotes;
 
+    @Column(length = 1000)
+    private String customerCancellationReason;
+
+    @Column(nullable = false)
+    private Boolean cancellationRequested = false;
+
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 

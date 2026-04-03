@@ -66,6 +66,11 @@ public class DashboardController {
         return orderService.listOrders();
     }
 
+    @GetMapping("/orders/cancellation-requests")
+    public List<AdminOrderResponse> listCancellationRequests() {
+        return orderService.listCancellationRequests();
+    }
+
     @GetMapping("/token-reports")
     public List<AdminTokenReportResponse> listTokenReports() {
         return tokenReportService.listTokenReports();

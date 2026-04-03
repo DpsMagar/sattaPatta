@@ -18,6 +18,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -76,6 +79,46 @@ public class ProfileController {
         return "account-profile";
     }
 
+    @PostMapping("/account/orders/{id}/cancel")
+    public String cancelOrder(
+            @PathVariable Long id,
+            @RequestParam("reason") String reason,
+            RedirectAttributes redirectAttributes
+    ) {
+        User user = resolveCurrentUser();
+        Transaction transaction = transactionRepository.findByIdAndBuyer(id, user)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found"));
+        String normalizedReason = reason == null ? "" : reason.trim();
+
+        if (transaction.getItem() == null) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Only marketplace item orders can request cancellation.");
+            return "redirect:/account";
+        }
+
+        if (transaction.getStatus() != TransactionStatus.SUCCESS && transaction.getStatus() != TransactionStatus.PAID) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Only successful orders can request cancellation.");
+            return "redirect:/account";
+        }
+
+        if (Boolean.TRUE.equals(transaction.getCancellationRequested())) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cancellation has already been requested for this order.");
+            return "redirect:/account";
+        }
+
+        if (normalizedReason.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Cancellation reason is required.");
+            return "redirect:/account";
+        }
+
+        transaction.setCancellationRequested(true);
+        transaction.setAdminNotes("Cancellation requested by customer.");
+        transaction.setCustomerCancellationReason(normalizedReason);
+        transactionRepository.save(transaction);
+
+        redirectAttributes.addFlashAttribute("successMessage", "Cancellation request submitted successfully.");
+        return "redirect:/account";
+    }
+
     private List<OrderedItemView> loadSuccessfulOrders(User user) {
         return transactionRepository.findAllByBuyerAndItemIsNotNullAndStatusInOrderByCreatedAtDesc(
                         user,
@@ -100,7 +143,9 @@ public class ProfileController {
                 transaction.getAmount(),
                 transaction.getPaymentMethod() != null ? transaction.getPaymentMethod().name() : "N/A",
                 transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING",
-                transaction.getCreatedAt()
+                transaction.getCreatedAt(),
+                transaction.getStatus() == TransactionStatus.SUCCESS || transaction.getStatus() == TransactionStatus.PAID,
+                Boolean.TRUE.equals(transaction.getCancellationRequested())
         );
     }
 
@@ -154,7 +199,9 @@ public class ProfileController {
             Integer totalAmount,
             String paymentMethod,
             String paymentStatus,
-            LocalDateTime orderedAt
+            LocalDateTime orderedAt,
+            boolean canCancel,
+            boolean cancellationRequested
     ) {
     }
 }

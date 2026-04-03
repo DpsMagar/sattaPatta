@@ -5,6 +5,7 @@ public enum TransactionStatus {
     FAILED,
     PENDING,
     REQUESTED,
-    PAID
+    PAID,
+    CANCELLATION_REQUESTED
 }
 

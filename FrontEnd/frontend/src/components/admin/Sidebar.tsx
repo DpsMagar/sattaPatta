@@ -56,7 +56,34 @@ export default function Sidebar() {
     const pathname = usePathname();
     const router = useRouter();
     const [openMenu, setOpenMenu] = useState<string | null>(null);
+    const [adminRole, setAdminRole] = useState<string>("");
     const navRef = useRef<HTMLElement | null>(null);
+
+    useEffect(() => {
+        if (typeof window === "undefined") return;
+        setAdminRole(localStorage.getItem("sp_admin_role") ?? "");
+    }, []);
+
+    const resolvedMenus = useMemo(() => {
+        return headerMenus.map((menu) => {
+            if (menu.id !== "transactions") {
+                return menu;
+            }
+
+            const baseItems = menu.items ?? [];
+            if (adminRole !== "SUPER_ADMIN") {
+                return menu;
+            }
+
+            return {
+                ...menu,
+                items: [
+                    ...baseItems,
+                    { label: "Cancellation Processing", href: "/admin/cancellation-requests" },
+                ],
+            };
+        });
+    }, [adminRole]);
 
     const handleLogout = async () => {
         try {
@@ -78,7 +105,7 @@ export default function Sidebar() {
 
     const menuHasActiveItem = useMemo(() => {
         const activeMap: Record<string, boolean> = {};
-        headerMenus.forEach((menu) => {
+        resolvedMenus.forEach((menu) => {
             if (menu.type === "link" && menu.href) {
                 activeMap[menu.id] = pathname === menu.href;
                 return;
@@ -88,7 +115,7 @@ export default function Sidebar() {
             );
         });
         return activeMap;
-    }, [pathname]);
+    }, [pathname, resolvedMenus]);
 
     useEffect(() => {
         const onDocClick = (event: MouseEvent) => {
@@ -106,7 +133,7 @@ export default function Sidebar() {
             <div className="top-shell-inner">
                 <div className="brand">SATTAPATTA</div>
                 <nav ref={navRef} className="top-nav" aria-label="Admin">
-                    {headerMenus.map((menu) => {
+                    {resolvedMenus.map((menu) => {
                         const active = menuHasActiveItem[menu.id];
 
                         if (menu.type === "link" && menu.href) {

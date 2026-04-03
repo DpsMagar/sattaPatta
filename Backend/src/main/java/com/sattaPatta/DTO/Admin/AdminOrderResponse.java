@@ -24,6 +24,8 @@ public class AdminOrderResponse {
     private String paymentStatus;
     private String orderStatus;
     private String adminNotes;
+    private String customerCancellationReason;
+    private Boolean cancellationRequested;
     private LocalDateTime orderedAt;
 }
 

@@ -72,6 +72,8 @@ export type AdminOrder = {
     paymentStatus: string;
     orderStatus: string;
     adminNotes?: string | null;
+    customerCancellationReason?: string | null;
+    cancellationRequested?: boolean;
     orderedAt: string;
 };
 
@@ -96,7 +98,7 @@ export type AdminUser = {
 };
 
 export type ProductAction = "APPROVE" | "REJECT";
-export type OrderAction = "COMPLETE" | "REFUND";
+export type OrderAction = "COMPLETE" | "REFUND" | "APPROVE_CANCELLATION" | "REJECT_CANCELLATION";
 export type UserStatusAction = "ACTIVATE" | "SUSPEND" | "BAN";
 
 export type AdminSettings = {

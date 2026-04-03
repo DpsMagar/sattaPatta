@@ -144,8 +144,11 @@ public class ProfileController {
                 transaction.getPaymentMethod() != null ? transaction.getPaymentMethod().name() : "N/A",
                 transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING",
                 transaction.getCreatedAt(),
-                transaction.getStatus() == TransactionStatus.SUCCESS || transaction.getStatus() == TransactionStatus.PAID,
-                Boolean.TRUE.equals(transaction.getCancellationRequested())
+                (transaction.getStatus() == TransactionStatus.SUCCESS || transaction.getStatus() == TransactionStatus.PAID)
+                        && !Boolean.TRUE.equals(transaction.getCancellationRequested())
+                        && !Boolean.TRUE.equals(transaction.getCancellationApproved()),
+                Boolean.TRUE.equals(transaction.getCancellationRequested()),
+                Boolean.TRUE.equals(transaction.getCancellationApproved())
         );
     }
 
@@ -201,7 +204,8 @@ public class ProfileController {
             String paymentStatus,
             LocalDateTime orderedAt,
             boolean canCancel,
-            boolean cancellationRequested
+            boolean cancellationRequested,
+            boolean cancellationApproved
     ) {
     }
 }

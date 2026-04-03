@@ -9,6 +9,7 @@ const labels: Record<string, string> = {
     products: "Products",
     orders: "Orders",
     "cancellation-requests": "Cancellation Requests",
+    "refund-processing": "Refund Processing",
     "token-report": "Token Report",
     users: "Users",
     settings: "Settings",

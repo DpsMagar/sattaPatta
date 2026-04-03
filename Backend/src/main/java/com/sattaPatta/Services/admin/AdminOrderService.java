@@ -39,6 +39,15 @@ public class AdminOrderService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
+    public List<AdminOrderResponse> listRefundProcessing() {
+        return transactionRepository.findAllByCancellationApprovedTrueAndRefundProcessedFalseOrderByCreatedAtDesc()
+                .stream()
+                .filter(transaction -> transaction.getItem() != null)
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
     @Transactional
     public AdminOrderResponse handleAction(Long id, OrderAction action, String notes) {
         Transaction transaction = transactionRepository.findById(id)
@@ -63,6 +72,7 @@ public class AdminOrderService {
                     throw new IllegalArgumentException("Admin notes are required");
                 }
                 transaction.setStatus(TransactionStatus.FAILED);
+                transaction.setRefundProcessed(true);
                 transaction.setAdminNotes(normalizedNotes);
                 if (item != null) {
                     item.setStatus(ItemStatus.VERIFIED);
@@ -71,8 +81,9 @@ public class AdminOrderService {
                 }
             }
             case APPROVE_CANCELLATION -> {
-                transaction.setStatus(TransactionStatus.FAILED);
                 transaction.setCancellationRequested(false);
+                transaction.setCancellationApproved(true);
+                transaction.setRefundProcessed(false);
                 transaction.setAdminNotes(normalizedNotes == null || normalizedNotes.isBlank()
                         ? "Cancellation request approved."
                         : normalizedNotes);
@@ -85,6 +96,8 @@ public class AdminOrderService {
             case REJECT_CANCELLATION -> {
                 transaction.setStatus(TransactionStatus.SUCCESS);
                 transaction.setCancellationRequested(false);
+                transaction.setCancellationApproved(false);
+                transaction.setRefundProcessed(false);
                 transaction.setAdminNotes(normalizedNotes == null || normalizedNotes.isBlank()
                         ? "Cancellation request rejected."
                         : normalizedNotes);
@@ -92,6 +105,13 @@ public class AdminOrderService {
                     item.setStatus(ItemStatus.SOLD);
                     itemRepository.save(item);
                 }
+            }
+            case PROCESS_REFUND -> {
+                transaction.setStatus(TransactionStatus.FAILED);
+                transaction.setRefundProcessed(true);
+                transaction.setAdminNotes(normalizedNotes == null || normalizedNotes.isBlank()
+                        ? "Refund processed by admin."
+                        : normalizedNotes);
             }
             default -> throw new IllegalArgumentException("Unsupported action");
         }
@@ -117,8 +137,18 @@ public class AdminOrderService {
                 .adminNotes(transaction.getAdminNotes())
                 .customerCancellationReason(transaction.getCustomerCancellationReason())
                 .cancellationRequested(Boolean.TRUE.equals(transaction.getCancellationRequested()))
+                .cancellationApproved(Boolean.TRUE.equals(transaction.getCancellationApproved()))
+                .refundProcessed(Boolean.TRUE.equals(transaction.getRefundProcessed()))
+                .refundAmount(calculateRefundAmount(transaction.getAmount()))
                 .orderedAt(transaction.getCreatedAt())
                 .build();
+    }
+
+    private int calculateRefundAmount(Integer amount) {
+        if (amount == null || amount <= 0) {
+            return 0;
+        }
+        return (int) Math.floor(amount * 0.9d);
     }
 }
 

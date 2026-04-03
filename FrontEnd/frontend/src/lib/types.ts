@@ -74,6 +74,9 @@ export type AdminOrder = {
     adminNotes?: string | null;
     customerCancellationReason?: string | null;
     cancellationRequested?: boolean;
+    cancellationApproved?: boolean;
+    refundProcessed?: boolean;
+    refundAmount?: number;
     orderedAt: string;
 };
 
@@ -98,7 +101,7 @@ export type AdminUser = {
 };
 
 export type ProductAction = "APPROVE" | "REJECT";
-export type OrderAction = "COMPLETE" | "REFUND" | "APPROVE_CANCELLATION" | "REJECT_CANCELLATION";
+export type OrderAction = "COMPLETE" | "REFUND" | "APPROVE_CANCELLATION" | "REJECT_CANCELLATION" | "PROCESS_REFUND";
 export type UserStatusAction = "ACTIVATE" | "SUSPEND" | "BAN";
 
 export type AdminSettings = {

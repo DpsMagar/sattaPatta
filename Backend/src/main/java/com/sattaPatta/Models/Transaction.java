@@ -90,6 +90,12 @@ public class Transaction extends BaseEntity {
     @Column(nullable = false)
     private Boolean cancellationRequested = false;
 
+    @Column(nullable = false)
+    private Boolean cancellationApproved = false;
+
+    @Column(nullable = false)
+    private Boolean refundProcessed = false;
+
     @Enumerated(EnumType.STRING)
     private PaymentMethod paymentMethod;
 

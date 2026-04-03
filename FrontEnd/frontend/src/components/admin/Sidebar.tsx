@@ -72,7 +72,13 @@ export default function Sidebar() {
 
             const baseItems = menu.items ?? [];
             if (adminRole !== "SUPER_ADMIN") {
-                return menu;
+                return {
+                    ...menu,
+                    items: [
+                        ...baseItems,
+                        { label: "Refund Processing", href: "/admin/refund-processing" },
+                    ],
+                };
             }
 
             return {
@@ -80,6 +86,7 @@ export default function Sidebar() {
                 items: [
                     ...baseItems,
                     { label: "Cancellation Processing", href: "/admin/cancellation-requests" },
+                    { label: "Refund Processing", href: "/admin/refund-processing" },
                 ],
             };
         });

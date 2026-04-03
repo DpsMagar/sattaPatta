@@ -71,8 +71,8 @@
                                         <p class="stext-111 cl6 account-order-card__meta">
                                             Status:
                                             <span class="account-order-card__status"
-                                                  th:classappend="${order.cancellationRequested} ? ' account-order-card__status--pending' : ''"
-                                                  th:text="${order.cancellationRequested ? 'Cancellation requested' : 'Successful'}">
+                                                  th:classappend="${order.cancellationRequested or order.cancellationApproved} ? ' account-order-card__status--pending' : ''"
+                                                  th:text="${order.cancellationRequested ? 'Cancellation requested' : (order.cancellationApproved ? 'Approved for refund' : 'Successful')}">
                                                 Successful
                                             </span>
                                         </p>
@@ -81,13 +81,14 @@
                                                 <span class="stext-110 cl2" th:text="|NPR ${order.totalAmount}|">NPR 0</span>
                                                 <span class="stext-111 cl6" th:text="${order.orderedAt != null ? #temporals.format(order.orderedAt, 'dd MMM yyyy') : ''}">01 Jan 2026</span>
                                             </div>
-                                            <button th:if="${order.canCancel and !order.cancellationRequested}"
+                                            <button th:if="${order.canCancel and !order.cancellationRequested and !order.cancellationApproved}"
                                                     type="button"
                                                     class="account-order-card__cancel-btn js-open-cancel-modal"
                                                     th:attr="data-order-id=${order.orderId},data-item-title=${order.itemTitle}">
                                                 Request Cancellation
                                             </button>
                                             <span th:if="${order.cancellationRequested}" class="account-order-card__pending-note">Pending review</span>
+                                            <span th:if="${order.cancellationApproved}" class="account-order-card__pending-note">Awaiting refund</span>
                                         </div>
                                     </div>
                                 </article>

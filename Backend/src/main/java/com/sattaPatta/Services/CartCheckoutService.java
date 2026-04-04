@@ -49,9 +49,6 @@ public class CartCheckoutService {
 
     @Transactional
     public EsewaFormData prepareEsewaCheckout(CartCheckoutRequest request, String username) {
-        if (!esewaProperties.isEnabled()) {
-            throw new IllegalStateException("eSewa is currently disabled.");
-        }
         if (request.getPaymentMethod() != PaymentMethod.ESEWA) {
             throw new IllegalArgumentException("Only eSewa checkout is available right now.");
         }

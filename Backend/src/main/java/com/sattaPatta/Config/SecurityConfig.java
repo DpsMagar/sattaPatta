@@ -97,6 +97,7 @@ public class SecurityConfig {
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
+                                "/wallet/tokens/khalti/callback",
                                 "/checkout/esewa/success", "/checkout/esewa/failure"
                         ).permitAll()
                         .anyRequest().authenticated()

@@ -9,7 +9,7 @@
                     <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15 bor10" th:text="${successMessage}">Tokens loaded successfully.</div>
                 </div>
                 <div class="p-b-15" th:if="${errorMessage}">
-                    <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15 bor10" th:text="${errorMessage}">Unable to initiate eSewa payment.</div>
+                    <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15 bor10" th:text="${errorMessage}">Unable to initiate payment.</div>
                 </div>
 
                 <section class="token-card bor10">
@@ -36,8 +36,8 @@
                         </div>
                     </div>
 
-                    <div th:if="${esewaEnabled}">
-                        <form th:action="@{/wallet/tokens/esewa/initiate}" method="post" class="token-form">
+                    <div th:if="${esewaEnabled or khaltiEnabled}">
+                        <form th:action="${esewaEnabled} ? @{/wallet/tokens/esewa/initiate} : @{/wallet/tokens/khalti/initiate}" method="post" class="token-form">
                             <div class="token-pack-grid">
                                 <label class="token-pack-card" th:each="pack, iter : ${suggestedPacks}">
                                     <input
@@ -72,14 +72,33 @@
 
                             <input id="tokenCount" name="tokenCount" type="hidden" th:value="${tokensPerListing}">
 
-                            <button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04 token-submit">
-                                Continue with eSewa
-                            </button>
+                            <div class="token-gateway-actions">
+                                <button
+                                        type="submit"
+                                        class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04 token-submit"
+                                        th:if="${esewaEnabled}"
+                                        th:formaction="@{/wallet/tokens/esewa/initiate}">
+                                    Continue with eSewa
+                                </button>
+                                <button
+                                        type="submit"
+                                        class="flex-c-m stext-101 cl0 size-107 bg2 bor2 hov-btn3 p-lr-15 trans-04 token-submit token-submit-khalti"
+                                        th:if="${khaltiEnabled}"
+                                        th:formaction="@{/wallet/tokens/khalti/initiate}">
+                                    Continue with Khalti
+                                </button>
+                            </div>
+
+                            <div class="token-gateway-note">
+                                <p class="stext-111 cl6" th:if="${esewaEnabled and khaltiEnabled}">Choose either eSewa or Khalti to complete the same wallet top-up.</p>
+                                <p class="stext-111 cl6" th:if="${esewaEnabled and !khaltiEnabled}">Khaltii is currently disabled.</p>
+                                <p class="stext-111 cl6" th:if="${!esewaEnabled and khaltiEnabled}">eSewa is currently disabled.</p>
+                            </div>
                         </form>
                     </div>
 
-                    <div class="token-disabled" th:if="${!esewaEnabled}">
-                        <p class="stext-111 cl6">eSewa is currently disabled.</p>
+                    <div class="token-disabled" th:if="${!esewaEnabled and !khaltiEnabled}">
+                        <p class="stext-111 cl6">No payment gateway is currently available.</p>
                     </div>
                 </section>
             </div>
@@ -259,6 +278,20 @@
             width: 100%;
         }
 
+        .token-gateway-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .token-submit-khalti {
+            background: #5c2d91;
+        }
+
+        .token-gateway-note {
+            min-height: 20px;
+        }
+
         .token-disabled {
             padding-top: 4px;
         }
@@ -270,7 +303,8 @@
 
             .token-card-head,
             .token-stats,
-            .token-pack-grid {
+            .token-pack-grid,
+            .token-gateway-actions {
                 grid-template-columns: 1fr;
             }
 

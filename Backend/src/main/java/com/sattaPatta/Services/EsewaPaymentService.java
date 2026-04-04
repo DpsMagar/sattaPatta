@@ -48,9 +48,6 @@ public class EsewaPaymentService {
 
     @Transactional
     public EsewaFormData prepareTopUp(int tokenCount, String username) {
-        if (!esewaProperties.isEnabled()) {
-            throw new IllegalStateException("eSewa is currently disabled.");
-        }
         if (tokenCount <= 0) {
             throw new IllegalArgumentException("Token quantity must be greater than zero.");
         }

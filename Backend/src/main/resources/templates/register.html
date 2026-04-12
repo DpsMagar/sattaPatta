@@ -1,85 +1,236 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Register')">
 <body>
-		<main>
-<!-- Title -->
-	<!-- Content page -->
-	<section class="bg0 p-t-75 p-b-120">
-		<div class="container">
-			<div class="row">
-				<div class="col-md-8 col-lg-6 m-lr-auto">
-					<div class="bor10 p-lr-40 p-t-40 p-b-40">
-						<form action="/register" method="post" class="p-t-10" th:action="@{/register}" th:object="${registerRequest}">
-							<div class="mtext-109 cl2 p-b-20">
-								Create Your Account
-							</div>
+<main class="auth-page">
+    <section class="bg0 auth-section">
+        <div class="container">
+            <div class="auth-shell">
+                <div class="auth-panel">
+                    <div class="auth-heading">
+                        <span class="stext-106 cl6">Account</span>
+                        <h1 class="mtext-105 cl2">Create Your Account</h1>
+                    </div>
 
-							<div class="p-b-20" th:if="${registrationError}">
-								<div class="stext-111 cl0 bg3 p-tb-10 p-lr-15">
-									<span th:text="${registrationError}">Registration failed</span>
-								</div>
-							</div>
+                    <form action="/register" method="post" th:action="@{/register}" th:object="${registerRequest}">
+                        <div class="auth-message-list" th:if="${registrationError}">
+                            <div class="auth-message auth-message-error">
+                                <span th:text="${registrationError}">Registration failed</span>
+                            </div>
+                        </div>
 
-							<div class="bor8 m-b-20 how-pos4-parent">
-								<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="username" placeholder="Username" required th:field="*{username}">
-								<i class="lnr lnr-user how-pos4 pointer-none"></i>
-							</div>
-							<div class="p-b-15" th:if="${#fields.hasErrors('username')}">
-								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{username}">Username error</span>
-							</div>
+                        <label class="auth-field">
+                            <span class="stext-110 cl2">Username</span>
+                            <div class="bor8 how-pos4-parent auth-input-wrap">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="username" placeholder="Enter your username" required th:field="*{username}">
+                                <i class="lnr lnr-user how-pos4 pointer-none"></i>
+                            </div>
+                        </label>
+                        <div class="auth-field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Username error</div>
 
-							<div class="bor8 m-b-20 how-pos4-parent">
-								<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="email" name="email" placeholder="Email Address" required th:field="*{email}">
-								<i class="lnr lnr-envelope how-pos4 pointer-none"></i>
-							</div>
-							<div class="p-b-15" th:if="${#fields.hasErrors('email')}">
-								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{email}">Email error</span>
-							</div>
+                        <label class="auth-field">
+                            <span class="stext-110 cl2">Email Address</span>
+                            <div class="bor8 how-pos4-parent auth-input-wrap">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="email" name="email" placeholder="Enter your email address" required th:field="*{email}">
+                                <i class="lnr lnr-envelope how-pos4 pointer-none"></i>
+                            </div>
+                        </label>
+                        <div class="auth-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</div>
 
-							<div class="bor8 m-b-20 how-pos4-parent">
-								<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="tel" name="phone" placeholder="Phone Number" required th:field="*{phone}">
-								<i class="lnr lnr-phone how-pos4 pointer-none"></i>
-							</div>
-							<div class="p-b-15" th:if="${#fields.hasErrors('phone')}">
-								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{phone}">Phone error</span>
-							</div>
+                        <label class="auth-field">
+                            <span class="stext-110 cl2">Phone Number</span>
+                            <div class="bor8 how-pos4-parent auth-input-wrap">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="tel" name="phone" placeholder="Enter your phone number" required th:field="*{phone}">
+                                <i class="lnr lnr-phone how-pos4 pointer-none"></i>
+                            </div>
+                        </label>
+                        <div class="auth-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Phone error</div>
 
-							<div class="bor8 m-b-20 how-pos4-parent">
-								<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="password" placeholder="Password" required th:field="*{password}">
-								<i class="lnr lnr-lock how-pos4 pointer-none"></i>
-							</div>
-							<div class="p-b-15" th:if="${#fields.hasErrors('password')}">
-								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{password}">Password error</span>
-							</div>
+                        <label class="auth-field">
+                            <span class="stext-110 cl2">Password</span>
+                            <div class="bor8 how-pos4-parent auth-input-wrap">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="password" placeholder="Create a password" required th:field="*{password}">
+                                <i class="lnr lnr-lock how-pos4 pointer-none"></i>
+                            </div>
+                        </label>
+                        <div class="auth-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Password error</div>
 
-							<div class="bor8 m-b-25 how-pos4-parent">
-								<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="confirmPassword" placeholder="Confirm Password" required th:field="*{confirmPassword}">
-								<i class="lnr lnr-lock how-pos4 pointer-none"></i>
-							</div>
-							<div class="p-b-15" th:if="${#fields.hasErrors('confirmPassword')}">
-								<span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{confirmPassword}">Confirm password error</span>
-							</div>
+                        <label class="auth-field">
+                            <span class="stext-110 cl2">Confirm Password</span>
+                            <div class="bor8 how-pos4-parent auth-input-wrap">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="confirmPassword" placeholder="Confirm your password" required th:field="*{confirmPassword}">
+                                <i class="lnr lnr-lock how-pos4 pointer-none"></i>
+                            </div>
+                        </label>
+                        <div class="auth-field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Confirm password error</div>
 
-							<div class="flex-w flex-sb-m p-b-25">
-								<label class="stext-111 cl2 m-r-15" style="display: inline-flex; align-items: center; gap: 6px;">
-									<input type="checkbox" name="terms" required> I agree to the Terms & Conditions
-								</label>
-							</div>
+                        <div class="auth-options auth-options-start">
+                            <label class="stext-111 cl2 auth-check">
+                                <input type="checkbox" name="terms" required> I agree to the Terms & Conditions
+                            </label>
+                        </div>
 
-							<button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04">
-								Create Account
-							</button>
+                        <button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 auth-submit-btn">
+                            Create Account
+                        </button>
 
-							<div class="p-t-30 txt-center">
-								<span class="stext-111 cl2">Already have an account?</span>
-								<a href="/login" class="stext-111 cl2 hov-cl1" th:href="@{/login}">Sign in</a>
-							</div>
-						</form>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-		</main>
+                        <div class="auth-switch">
+                            <span class="stext-111 cl6">Already have an account?</span>
+                            <a href="/login" class="stext-111 cl2 hov-cl1" th:href="@{/login}">Sign in</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .auth-page {
+            min-height: 100vh;
+            padding-top: 84px;
+            background: #f7f7f7;
+        }
+
+        .auth-section {
+            padding: 22px 0 52px;
+        }
+
+        .auth-shell {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .auth-panel {
+            padding: 22px;
+            background: #ffffff;
+            border: 1px solid #e6e6e6;
+            border-radius: 8px;
+        }
+
+        .auth-heading {
+            padding-bottom: 14px;
+            border-bottom: 1px solid #e6e6e6;
+            margin-bottom: 14px;
+        }
+
+        .auth-heading span {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .auth-heading h1 {
+            margin: 0;
+        }
+
+        .auth-message-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .auth-message {
+            padding: 9px 12px;
+            border-radius: 8px;
+            background: #f4f5f7;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .auth-message-error {
+            background: #fff0f0;
+            color: #9f2d2d;
+        }
+
+        .auth-field {
+            display: grid;
+            grid-template-columns: 165px minmax(0, 1fr);
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .auth-field > span {
+            display: block;
+            margin-bottom: 0;
+        }
+
+        .auth-input-wrap {
+            background: #ffffff;
+        }
+
+        .auth-field-error {
+            margin: -4px 0 8px 181px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #fff0f0;
+            color: #9f2d2d;
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .auth-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 0 0 14px;
+        }
+
+        .auth-options-start {
+            justify-content: flex-start;
+        }
+
+        .auth-check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0;
+        }
+
+        .auth-submit-btn {
+            width: 100%;
+            background: #ffffff;
+        }
+
+        .auth-switch {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            flex-wrap: wrap;
+            padding-top: 14px;
+            text-align: center;
+        }
+
+        @media (max-width: 767px) {
+            .auth-page {
+                padding-top: 72px;
+            }
+
+            .auth-section {
+                padding: 18px 0 44px;
+            }
+
+            .auth-panel {
+                padding: 18px 16px;
+            }
+
+            .auth-field {
+                display: block;
+                margin-bottom: 10px;
+            }
+
+            .auth-field > span {
+                margin-bottom: 5px;
+            }
+
+            .auth-field-error {
+                margin-left: 0;
+            }
+        }
+    </style>
+</main>
 </body>
 </html>

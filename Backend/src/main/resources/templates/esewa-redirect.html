@@ -1,28 +1,30 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Redirecting to eSewa')">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Payment Initiated')">
 <body>
-<main class="esewa-redirect-page">
-    <section class="bg0 p-t-90 p-b-90">
+<main class="payment-init-page">
+    <section class="bg0 payment-init-section">
         <div class="container">
-            <div class="esewa-redirect-shell bor10">
-                <div class="esewa-redirect-badge">Secure Checkout</div>
-                <h2 class="ltext-108 cl2 p-b-18">Redirecting You to eSewa</h2>
-                <p class="stext-111 cl6 esewa-redirect-copy">
-                    Your checkout session is ready. We are sending you to eSewa now to complete payment securely.
-                </p>
+            <div class="payment-init-shell">
+                <div class="payment-init-head">
+                    <span class="payment-init-mark" aria-hidden="true"></span>
+                    <div>
+                        <h2 class="mtext-105 cl2">Payment Initiated</h2>
+                        <p class="stext-111 cl6">Redirecting to eSewa</p>
+                    </div>
+                </div>
 
-                <div class="esewa-redirect-summary">
-                    <div class="esewa-summary-card">
+                <div class="payment-init-summary">
+                    <div class="payment-init-row">
                         <span class="stext-110 cl6">Transaction</span>
                         <strong class="mtext-107 cl2" th:text="${formData.transactionUuid}">CART-1-123</strong>
                     </div>
-                    <div class="esewa-summary-card">
+                    <div class="payment-init-row">
                         <span class="stext-110 cl6">Amount</span>
                         <strong class="mtext-107 cl2" th:text="|NPR ${formData.totalAmount}|">NPR 0</strong>
                     </div>
                 </div>
 
-                <div class="esewa-loader" aria-hidden="true">
+                <div class="payment-init-loader" aria-hidden="true">
                     <span></span>
                     <span></span>
                     <span></span>
@@ -41,127 +43,186 @@
                     <input type="hidden" name="signed_field_names" th:value="${formData.fields['signed_field_names']}">
                     <input type="hidden" name="signature" th:value="${formData.fields['signature']}">
 
-                    <div class="esewa-redirect-actions">
-                        <button type="submit" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04">
+                    <div class="payment-init-actions">
+                        <button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 payment-init-btn">
                             Continue to eSewa
                         </button>
-                        <a th:href="@{/shoping-cart}" class="flex-c-m stext-101 cl2 size-107 bor13 p-lr-15 trans-04 esewa-secondary-btn">
+                        <a th:href="@{/shoping-cart}" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 payment-init-btn">
                             Back to Cart
                         </a>
                     </div>
-
-                    <noscript>
-                        <p class="stext-111 cl6 p-t-20">
-                            JavaScript is disabled, so use the button above to continue manually.
-                        </p>
-                    </noscript>
                 </form>
             </div>
         </div>
     </section>
 
     <style>
-        .esewa-redirect-page {
-            background:
-                radial-gradient(circle at top right, rgba(244, 232, 214, 0.95), transparent 34%),
-                linear-gradient(180deg, #fffaf4 0%, #f7f0e7 100%);
+        .payment-init-page {
+            min-height: 100vh;
+            padding-top: 84px;
+            background: #f7f7f7;
         }
-        .esewa-redirect-shell {
-            max-width: 760px;
+
+        .payment-init-section {
+            padding: 54px 0 90px;
+        }
+
+        .payment-init-shell {
+            max-width: 640px;
             margin: 0 auto;
-            padding: 40px 36px;
-            text-align: center;
-            background: rgba(255, 251, 246, 0.96);
-            border: 1px solid rgba(108, 83, 54, 0.12);
-            box-shadow: 0 22px 56px rgba(73, 52, 30, 0.1);
+            padding: 30px;
+            background: #ffffff;
+            border: 1px solid #e6e6e6;
+            border-radius: 8px;
         }
-        .esewa-redirect-badge {
-            display: inline-flex;
+
+        .payment-init-head {
+            display: flex;
             align-items: center;
-            justify-content: center;
-            min-height: 38px;
-            padding: 8px 16px;
-            border-radius: 999px;
-            background: #214434;
-            color: #fff;
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-        }
-        .esewa-redirect-copy {
-            max-width: 520px;
-            margin: 0 auto;
-            line-height: 1.85;
-        }
-        .esewa-redirect-summary {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 16px;
-            padding-top: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e6e6e6;
         }
-        .esewa-summary-card {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 20px;
-            border-radius: 18px;
-            background: #fff;
-            border: 1px solid rgba(108, 83, 54, 0.1);
+
+        .payment-init-head h2,
+        .payment-init-head p {
+            margin: 0;
         }
-        .esewa-loader {
+
+        .payment-init-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            border: 1px solid #d9d9d9;
+            background: #ffffff;
+            position: relative;
+            flex: 0 0 auto;
+        }
+
+        .payment-init-mark::after {
+            content: "";
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            top: 13px;
+            left: 13px;
+            background: #717fe0;
+            animation: payment-pulse 1s infinite ease-in-out;
+        }
+
+        .payment-init-summary {
+            padding: 12px 0;
+        }
+
+        .payment-init-row {
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 16px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .payment-init-row strong {
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .payment-init-loader {
+            display: flex;
             justify-content: center;
-            gap: 10px;
-            padding: 28px 0 12px;
+            gap: 8px;
+            padding: 12px 0 22px;
         }
-        .esewa-loader span {
-            width: 12px;
-            height: 12px;
-            border-radius: 999px;
-            background: #6a5437;
-            animation: esewa-bounce 0.9s infinite ease-in-out;
+
+        .payment-init-loader span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #717fe0;
+            animation: payment-dot 0.9s infinite ease-in-out;
         }
-        .esewa-loader span:nth-child(2) {
+
+        .payment-init-loader span:nth-child(2) {
             animation-delay: 0.15s;
         }
-        .esewa-loader span:nth-child(3) {
+
+        .payment-init-loader span:nth-child(3) {
             animation-delay: 0.3s;
         }
-        .esewa-redirect-actions {
+
+        .payment-init-actions {
             display: flex;
             justify-content: center;
-            gap: 14px;
+            gap: 12px;
             flex-wrap: wrap;
-            padding-top: 8px;
         }
-        .esewa-secondary-btn {
-            background: #fff;
+
+        .payment-init-btn {
+            width: auto;
+            min-width: 170px;
+            padding-left: 18px;
+            padding-right: 18px;
+            background: #ffffff;
         }
-        @keyframes esewa-bounce {
-            0%, 80%, 100% {
-                transform: scale(0.7);
-                opacity: 0.55;
+
+        @keyframes payment-pulse {
+            0%, 100% {
+                transform: scale(0.85);
+                opacity: 0.65;
             }
-            40% {
+            50% {
                 transform: scale(1);
                 opacity: 1;
             }
         }
+
+        @keyframes payment-dot {
+            0%, 80%, 100% {
+                transform: translateY(0);
+                opacity: 0.45;
+            }
+            40% {
+                transform: translateY(-4px);
+                opacity: 1;
+            }
+        }
+
         @media (max-width: 767px) {
-            .esewa-redirect-shell {
-                padding: 28px 18px;
+            .payment-init-page {
+                padding-top: 72px;
             }
-            .esewa-redirect-summary {
-                grid-template-columns: 1fr;
+
+            .payment-init-section {
+                padding: 30px 0 70px;
             }
-            .esewa-redirect-actions {
+
+            .payment-init-shell {
+                padding: 22px 18px;
+            }
+
+            .payment-init-head,
+            .payment-init-row {
+                align-items: flex-start;
+            }
+
+            .payment-init-row {
                 flex-direction: column;
+                gap: 6px;
             }
-            .esewa-redirect-actions .size-116,
-            .esewa-redirect-actions .size-107 {
+
+            .payment-init-row strong {
+                text-align: left;
+            }
+
+            .payment-init-actions,
+            .payment-init-btn {
                 width: 100%;
+            }
+
+            .payment-init-actions {
+                flex-direction: column;
             }
         }
     </style>

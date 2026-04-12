@@ -1,26 +1,182 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Redirecting to eSewa</title>
-</head>
-<body onload="document.getElementById('esewaRedirectForm').submit()">
-<form id="esewaRedirectForm" th:action="${formData.formUrl}" method="post">
-    <input type="hidden" name="amount" th:value="${formData.fields['amount']}">
-    <input type="hidden" name="tax_amount" th:value="${formData.fields['tax_amount']}">
-    <input type="hidden" name="total_amount" th:value="${formData.fields['total_amount']}">
-    <input type="hidden" name="transaction_uuid" th:value="${formData.fields['transaction_uuid']}">
-    <input type="hidden" name="product_code" th:value="${formData.fields['product_code']}">
-    <input type="hidden" name="product_service_charge" th:value="${formData.fields['product_service_charge']}">
-    <input type="hidden" name="product_delivery_charge" th:value="${formData.fields['product_delivery_charge']}">
-    <input type="hidden" name="success_url" th:value="${formData.fields['success_url']}">
-    <input type="hidden" name="failure_url" th:value="${formData.fields['failure_url']}">
-    <input type="hidden" name="signed_field_names" th:value="${formData.fields['signed_field_names']}">
-    <input type="hidden" name="signature" th:value="${formData.fields['signature']}">
-    <noscript>
-        <p>Redirecting to eSewa. JavaScript is disabled, so use the button below.</p>
-        <button type="submit">Continue</button>
-    </noscript>
-</form>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Redirecting to eSewa')">
+<body>
+<main class="esewa-redirect-page">
+    <section class="bg0 p-t-90 p-b-90">
+        <div class="container">
+            <div class="esewa-redirect-shell bor10">
+                <div class="esewa-redirect-badge">Secure Checkout</div>
+                <h2 class="ltext-108 cl2 p-b-18">Redirecting You to eSewa</h2>
+                <p class="stext-111 cl6 esewa-redirect-copy">
+                    Your checkout session is ready. We are sending you to eSewa now to complete payment securely.
+                </p>
+
+                <div class="esewa-redirect-summary">
+                    <div class="esewa-summary-card">
+                        <span class="stext-110 cl6">Transaction</span>
+                        <strong class="mtext-107 cl2" th:text="${formData.transactionUuid}">CART-1-123</strong>
+                    </div>
+                    <div class="esewa-summary-card">
+                        <span class="stext-110 cl6">Amount</span>
+                        <strong class="mtext-107 cl2" th:text="|NPR ${formData.totalAmount}|">NPR 0</strong>
+                    </div>
+                </div>
+
+                <div class="esewa-loader" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <form id="esewaRedirectForm" th:action="${formData.formUrl}" method="post">
+                    <input type="hidden" name="amount" th:value="${formData.fields['amount']}">
+                    <input type="hidden" name="tax_amount" th:value="${formData.fields['tax_amount']}">
+                    <input type="hidden" name="total_amount" th:value="${formData.fields['total_amount']}">
+                    <input type="hidden" name="transaction_uuid" th:value="${formData.fields['transaction_uuid']}">
+                    <input type="hidden" name="product_code" th:value="${formData.fields['product_code']}">
+                    <input type="hidden" name="product_service_charge" th:value="${formData.fields['product_service_charge']}">
+                    <input type="hidden" name="product_delivery_charge" th:value="${formData.fields['product_delivery_charge']}">
+                    <input type="hidden" name="success_url" th:value="${formData.fields['success_url']}">
+                    <input type="hidden" name="failure_url" th:value="${formData.fields['failure_url']}">
+                    <input type="hidden" name="signed_field_names" th:value="${formData.fields['signed_field_names']}">
+                    <input type="hidden" name="signature" th:value="${formData.fields['signature']}">
+
+                    <div class="esewa-redirect-actions">
+                        <button type="submit" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04">
+                            Continue to eSewa
+                        </button>
+                        <a th:href="@{/shoping-cart}" class="flex-c-m stext-101 cl2 size-107 bor13 p-lr-15 trans-04 esewa-secondary-btn">
+                            Back to Cart
+                        </a>
+                    </div>
+
+                    <noscript>
+                        <p class="stext-111 cl6 p-t-20">
+                            JavaScript is disabled, so use the button above to continue manually.
+                        </p>
+                    </noscript>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .esewa-redirect-page {
+            background:
+                radial-gradient(circle at top right, rgba(244, 232, 214, 0.95), transparent 34%),
+                linear-gradient(180deg, #fffaf4 0%, #f7f0e7 100%);
+        }
+        .esewa-redirect-shell {
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 40px 36px;
+            text-align: center;
+            background: rgba(255, 251, 246, 0.96);
+            border: 1px solid rgba(108, 83, 54, 0.12);
+            box-shadow: 0 22px 56px rgba(73, 52, 30, 0.1);
+        }
+        .esewa-redirect-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: #214434;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .esewa-redirect-copy {
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.85;
+        }
+        .esewa-redirect-summary {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            padding-top: 24px;
+        }
+        .esewa-summary-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 20px;
+            border-radius: 18px;
+            background: #fff;
+            border: 1px solid rgba(108, 83, 54, 0.1);
+        }
+        .esewa-loader {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 28px 0 12px;
+        }
+        .esewa-loader span {
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: #6a5437;
+            animation: esewa-bounce 0.9s infinite ease-in-out;
+        }
+        .esewa-loader span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+        .esewa-loader span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        .esewa-redirect-actions {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding-top: 8px;
+        }
+        .esewa-secondary-btn {
+            background: #fff;
+        }
+        @keyframes esewa-bounce {
+            0%, 80%, 100% {
+                transform: scale(0.7);
+                opacity: 0.55;
+            }
+            40% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        @media (max-width: 767px) {
+            .esewa-redirect-shell {
+                padding: 28px 18px;
+            }
+            .esewa-redirect-summary {
+                grid-template-columns: 1fr;
+            }
+            .esewa-redirect-actions {
+                flex-direction: column;
+            }
+            .esewa-redirect-actions .size-116,
+            .esewa-redirect-actions .size-107 {
+                width: 100%;
+            }
+        }
+    </style>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('esewaRedirectForm');
+            if (!form) {
+                return;
+            }
+            window.setTimeout(function () {
+                form.submit();
+            }, 500);
+        });
+    </script>
+</main>
 </body>
 </html>

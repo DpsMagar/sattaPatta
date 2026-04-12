@@ -4,6 +4,7 @@ import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
 import com.sattaPatta.Services.CartCheckoutService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -49,8 +50,9 @@ public class CheckoutController {
     @GetMapping("/checkout/esewa/success")
     public String esewaSuccess(@RequestParam("data") String data, RedirectAttributes redirectAttributes) {
         try {
-            cartCheckoutService.completeCheckout(data);
-            redirectAttributes.addFlashAttribute("successMessage", "Checkout completed successfully.");
+            String receiptSessionUuid = cartCheckoutService.completeCheckout(data);
+            redirectAttributes.addFlashAttribute("successMessage", "Payment verified successfully.");
+            return "redirect:/checkout/receipt/" + receiptSessionUuid;
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
         }
@@ -65,5 +67,23 @@ public class CheckoutController {
         cartCheckoutService.failCheckout(transactionUuid);
         redirectAttributes.addFlashAttribute("errorMessage", "eSewa payment was cancelled or failed.");
         return "redirect:/shoping-cart";
+    }
+
+    @GetMapping("/checkout/receipt/{sessionUuid}")
+    public String checkoutReceipt(
+            @org.springframework.web.bind.annotation.PathVariable("sessionUuid") String sessionUuid,
+            Authentication authentication,
+            Model model,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            model.addAttribute("receipt", cartCheckoutService.getCheckoutReceipt(sessionUuid, authentication.getName()));
+            return "checkout-receipt";
+        } catch (AccessDeniedException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/shoping-cart";
+        }
     }
 }

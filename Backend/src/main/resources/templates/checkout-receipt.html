@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Payment Receipt')">
+<body>
+<main class="invoice-page">
+    <section class="invoice-wrap">
+        <article class="invoice-paper" id="checkoutReceipt">
+            <header class="invoice-top">
+                <div class="invoice-brand">
+                    <div class="invoice-logo" aria-hidden="true">
+                        <img src="/images/icons/logo-01.png" th:src="@{/images/icons/logo-01.png}" alt="">
+                    </div>
+                    <div>
+                        <strong>SattaPatta</strong>
+                        <span>Community thrift marketplace</span>
+                        <span>Kathmandu, Nepal</span>
+                    </div>
+                </div>
+
+                <div class="invoice-number">
+                    <strong th:text="|Invoice ${receipt.receiptNumber}|">Invoice CART-1-123</strong>
+                    <span>Issue date</span>
+                    <span th:text="${receipt.paidAtDisplay}">10 Apr 2026, 09:30 AM</span>
+                </div>
+            </header>
+
+            <div class="invoice-rule"></div>
+
+            <section class="invoice-title">
+                <div>
+                    <p>Paid Receipt</p>
+                    <h2>Thank you for your purchase.</h2>
+                </div>
+                <span class="invoice-status" th:text="${receipt.paymentStatus}">SUCCESS</span>
+            </section>
+
+            <section class="invoice-info-grid" aria-label="Receipt details">
+                <div class="invoice-info-block">
+                    <h3>Bill To</h3>
+                    <strong th:text="${receipt.customerName}">Customer name</strong>
+                    <span th:text="${receipt.customerPhone}">98XXXXXXXX</span>
+                    <span th:text="${receipt.deliveryAddress}">Delivery address</span>
+                    <span th:if="${receipt.deliveryNote != null and !#strings.isEmpty(receipt.deliveryNote)}"
+                          th:text="${receipt.deliveryNote}">Delivery note</span>
+                </div>
+
+                <div class="invoice-info-block">
+                    <h3>Details</h3>
+                    <strong>Checkout purchase</strong>
+                    <span th:text="|${#lists.size(receipt.items)} item(s) from SattaPatta|">1 item(s) from SattaPatta</span>
+                    <span th:text="|Receipt ${receipt.receiptNumber}|">Receipt CART-1-123</span>
+                </div>
+
+                <div class="invoice-info-block">
+                    <h3>Payment</h3>
+                    <strong>eSewa</strong>
+                    <span th:text="${receipt.paymentReference != null and !#strings.isEmpty(receipt.paymentReference) ? receipt.paymentReference : 'Reference unavailable'}">000000</span>
+                    <span th:text="${receipt.paidAtDisplay}">10 Apr 2026, 09:30 AM</span>
+                </div>
+            </section>
+
+            <section class="invoice-table-wrap" aria-label="Purchased items">
+                <table class="invoice-table">
+                    <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Price</th>
+                        <th>Amount</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="line : ${receipt.items}">
+                        <td>
+                            <a th:href="@{/product-detail(id=${line.itemId})}" th:text="${line.itemName}">Item name</a>
+                            <span th:text="${line.category != null and !#strings.isEmpty(line.category) ? line.category : 'Thrift Find'}">Thrift Find</span>
+                            <small th:text="|Sold by ${line.sellerName}|">Sold by Community Seller</small>
+                        </td>
+                        <td>1</td>
+                        <td th:text="${line.amountDisplay}">NPR 0</td>
+                        <td th:text="${line.amountDisplay}">NPR 0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="invoice-totals" aria-label="Receipt total">
+                <div class="invoice-total-row">
+                    <span>Sub total</span>
+                    <strong th:text="${receipt.totalAmountDisplay}">NPR 0</strong>
+                </div>
+                <div class="invoice-total-row">
+                    <span>Tax</span>
+                    <strong>NPR 0</strong>
+                </div>
+                <div class="invoice-total-row invoice-total-due">
+                    <span>Total Due</span>
+                    <strong th:text="${receipt.totalAmountDisplay}">NPR 0</strong>
+                </div>
+            </section>
+
+            <footer class="invoice-footer">
+                <div>
+                    <strong>Need help with this order?</strong>
+                    <span>Contact SattaPatta support with your receipt number.</span>
+                </div>
+                <span>Page 1</span>
+            </footer>
+        </article>
+
+        <div class="invoice-actions" aria-label="Receipt actions">
+            <button type="button" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 invoice-action-btn" onclick="window.print()">
+                <i class="zmdi zmdi-download m-r-6"></i>
+                Download PDF
+            </button>
+            <a th:href="@{/product}" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 invoice-action-btn">
+                Continue Shopping
+            </a>
+        </div>
+    </section>
+
+    <style>
+        .invoice-page {
+            min-height: 100vh;
+            padding-top: 84px;
+            background: #eef1f4;
+            color: #252a31;
+        }
+
+        .invoice-wrap {
+            padding: 28px 20px 64px;
+        }
+
+        .invoice-paper {
+            width: min(820px, 100%);
+            margin: 0 auto;
+            padding: 34px 40px;
+            background: #ffffff;
+            box-shadow: 0 20px 60px rgba(38, 46, 56, 0.12);
+        }
+
+        .invoice-actions {
+            width: min(820px, 100%);
+            margin: 22px auto 0;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .invoice-action-btn {
+            width: auto;
+            min-width: 170px;
+            padding-left: 18px;
+            padding-right: 18px;
+            background: #ffffff;
+        }
+
+        .invoice-top,
+        .invoice-title,
+        .invoice-footer {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .invoice-brand {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .invoice-logo {
+            width: 132px;
+            height: 44px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #eef1f4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            overflow: hidden;
+        }
+
+        .invoice-logo img {
+            width: 104px;
+            max-height: 28px;
+            object-fit: contain;
+        }
+
+        .invoice-brand strong,
+        .invoice-number strong {
+            display: block;
+            color: #20242a;
+            font-size: 15px;
+            line-height: 1.35;
+        }
+
+        .invoice-brand span,
+        .invoice-number span,
+        .invoice-info-block span,
+        .invoice-info-block small,
+        .invoice-footer span {
+            display: block;
+            color: #606a76;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .invoice-number {
+            text-align: right;
+            flex: 0 0 auto;
+        }
+
+        .invoice-rule {
+            height: 5px;
+            margin: 26px 0 24px;
+            background: #303946;
+        }
+
+        .invoice-title {
+            align-items: center;
+            margin-bottom: 34px;
+        }
+
+        .invoice-title p {
+            margin: 0 0 8px;
+            color: #606a76;
+            font-size: 14px;
+        }
+
+        .invoice-title h2 {
+            margin: 0;
+            color: #20242a;
+            font-size: 26px;
+            line-height: 1.2;
+        }
+
+        .invoice-status {
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: #e9f7ef;
+            color: #17643a;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .invoice-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .invoice-info-block {
+            padding-top: 14px;
+            border-top: 1px solid #dde2e8;
+            min-width: 0;
+        }
+
+        .invoice-info-block h3 {
+            margin: 0 0 9px;
+            color: #20242a;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .invoice-info-block strong {
+            display: block;
+            color: #20242a;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .invoice-table-wrap {
+            border-top: 1px solid #dde2e8;
+            border-bottom: 1px solid #dde2e8;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .invoice-table th {
+            padding: 13px 0 10px;
+            color: #20242a;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0;
+            text-transform: uppercase;
+        }
+
+        .invoice-table th:nth-child(1),
+        .invoice-table td:nth-child(1) {
+            width: 52%;
+            text-align: left;
+        }
+
+        .invoice-table th:nth-child(2),
+        .invoice-table td:nth-child(2) {
+            width: 12%;
+            text-align: center;
+        }
+
+        .invoice-table th:nth-child(3),
+        .invoice-table td:nth-child(3),
+        .invoice-table th:nth-child(4),
+        .invoice-table td:nth-child(4) {
+            width: 18%;
+            text-align: right;
+        }
+
+        .invoice-table td {
+            padding: 13px 0;
+            border-top: 1px solid #eef1f4;
+            color: #303946;
+            font-size: 14px;
+            vertical-align: top;
+            overflow-wrap: anywhere;
+        }
+
+        .invoice-table a {
+            display: block;
+            color: #20242a;
+            font-weight: 800;
+        }
+
+        .invoice-table a:hover {
+            color: #17643a;
+        }
+
+        .invoice-table td span,
+        .invoice-table td small {
+            display: block;
+            color: #737d89;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .invoice-totals {
+            width: min(300px, 100%);
+            margin-left: auto;
+            padding: 18px 0 34px;
+        }
+
+        .invoice-total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 6px 0;
+            color: #606a76;
+            font-size: 14px;
+        }
+
+        .invoice-total-row strong {
+            color: #303946;
+        }
+
+        .invoice-total-due {
+            margin-top: 6px;
+            padding-top: 12px;
+            border-top: 1px solid #dde2e8;
+            color: #20242a;
+            font-weight: 800;
+        }
+
+        .invoice-footer {
+            align-items: flex-end;
+            padding-top: 24px;
+            color: #606a76;
+            font-size: 13px;
+        }
+
+        .invoice-footer strong {
+            display: block;
+            color: #20242a;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 767px) {
+            .invoice-page {
+                padding-top: 72px;
+            }
+
+            .invoice-top,
+            .invoice-title,
+            .invoice-footer {
+                flex-direction: column;
+            }
+
+            .invoice-actions,
+            .invoice-action-btn {
+                width: 100%;
+            }
+
+            .invoice-actions {
+                flex-direction: column;
+            }
+
+            .invoice-paper {
+                padding: 24px 18px;
+            }
+
+            .invoice-number {
+                text-align: left;
+            }
+
+            .invoice-title {
+                margin-bottom: 34px;
+            }
+
+            .invoice-title h2 {
+                font-size: 24px;
+            }
+
+            .invoice-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .invoice-table {
+                min-width: 620px;
+            }
+
+            .invoice-table-wrap {
+                overflow-x: auto;
+            }
+
+            .invoice-totals {
+                margin-left: 0;
+            }
+        }
+
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+            }
+
+            body > header,
+            .container-menu-desktop,
+            .wrap-header-mobile,
+            .wrap-header-cart,
+            .site-footer,
+            .invoice-actions,
+            .btn-back-to-top {
+                display: none !important;
+            }
+
+            .invoice-page,
+            .invoice-wrap {
+                background: #ffffff !important;
+                padding: 0 !important;
+            }
+
+            .invoice-paper {
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                transform: scale(0.96);
+                transform-origin: top center;
+            }
+
+            .invoice-table-wrap {
+                overflow: visible !important;
+            }
+
+            .invoice-table {
+                min-width: 0 !important;
+            }
+
+            .invoice-table a {
+                color: #20242a !important;
+                text-decoration: none !important;
+            }
+        }
+    </style>
+</main>
+</body>
+</html>

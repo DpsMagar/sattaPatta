@@ -18,6 +18,7 @@ import lombok.Builder;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -29,7 +30,10 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Base64;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +43,7 @@ import java.util.Map;
 public class CartCheckoutService {
 
     private static final String SIGNED_FIELDS = "total_amount,transaction_uuid,product_code";
+    private static final DateTimeFormatter RECEIPT_DATE_FORMAT = DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a");
 
     private final EsewaProperties esewaProperties;
     private final PlatformSettingsRepository platformSettingsRepository;
@@ -137,7 +142,7 @@ public class CartCheckoutService {
     }
 
     @Transactional
-    public void completeCheckout(String encodedData) {
+    public String completeCheckout(String encodedData) {
         if (encodedData == null || encodedData.isBlank()) {
             throw new IllegalArgumentException("Missing eSewa response payload.");
         }
@@ -147,7 +152,7 @@ public class CartCheckoutService {
                 .orElseThrow(() -> new IllegalStateException("Unable to locate the requested checkout session."));
 
         if (bundleTransaction.getStatus() == TransactionStatus.SUCCESS || bundleTransaction.getStatus() == TransactionStatus.PAID) {
-            return;
+            return bundleTransaction.getCheckoutSessionUuid();
         }
 
         verifySuccessSignature(payload);
@@ -178,6 +183,67 @@ public class CartCheckoutService {
         }
 
         cartItemRepository.deleteByUserAndItemIn(bundleTransaction.getBuyer(), purchasedItems);
+        return bundleTransaction.getCheckoutSessionUuid();
+    }
+
+    @Transactional(readOnly = true)
+    public CheckoutReceiptView getCheckoutReceipt(String sessionUuid, String username) {
+        if (sessionUuid == null || sessionUuid.isBlank()) {
+            throw new IllegalArgumentException("Missing checkout receipt id.");
+        }
+
+        User user = resolveUser(username);
+        List<Transaction> sessionTransactions = transactionRepository.findAllByCheckoutSessionUuidOrderByCreatedAtAsc(sessionUuid);
+        if (sessionTransactions.isEmpty()) {
+            throw new IllegalStateException("The requested receipt could not be found.");
+        }
+
+        Transaction bundleTransaction = sessionTransactions.stream()
+                .filter(transaction -> transaction.getItem() == null)
+                .findFirst()
+                .orElse(sessionTransactions.get(0));
+
+        if (bundleTransaction.getBuyer() == null || !bundleTransaction.getBuyer().getId().equals(user.getId())) {
+            throw new AccessDeniedException("You do not have access to this receipt.");
+        }
+
+        List<CheckoutReceiptLine> items = sessionTransactions.stream()
+                .filter(transaction -> transaction.getItem() != null)
+                .sorted(Comparator.comparing(Transaction::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(transaction -> {
+                    Item item = transaction.getItem();
+                    return new CheckoutReceiptLine(
+                            item.getId(),
+                            item.getTitle(),
+                            displayAmount(transaction.getAmount()),
+                            item.getUser() != null && item.getUser().getUsername() != null && !item.getUser().getUsername().isBlank()
+                                    ? item.getUser().getUsername()
+                                    : "Community Seller",
+                            buildItemImageUrl(item),
+                            item.getCategoryDisplay()
+                    );
+                })
+                .toList();
+
+        String paymentReference = firstNonBlank(
+                bundleTransaction.getGatewayReferenceId(),
+                sessionTransactions.stream().map(Transaction::getGatewayReferenceId).filter(value -> value != null && !value.isBlank()).findFirst().orElse(null)
+        );
+
+        return new CheckoutReceiptView(
+                bundleTransaction.getCheckoutSessionUuid(),
+                bundleTransaction.getMerchantTransactionUuid() != null ? bundleTransaction.getMerchantTransactionUuid() : sessionUuid,
+                bundleTransaction.getCreatedAt(),
+                formatReceiptDate(bundleTransaction.getCreatedAt()),
+                bundleTransaction.getStatus() != null ? bundleTransaction.getStatus().name() : "SUCCESS",
+                displayAmount(bundleTransaction.getAmount()),
+                bundleTransaction.getCustomerName(),
+                bundleTransaction.getCustomerPhone(),
+                bundleTransaction.getDeliveryAddress(),
+                bundleTransaction.getDeliveryNote(),
+                paymentReference,
+                items
+        );
     }
 
     @Transactional
@@ -323,6 +389,31 @@ public class CartCheckoutService {
         return trimmed.isEmpty() ? null : trimmed;
     }
 
+    private String displayAmount(Integer amount) {
+        return "NPR " + (amount == null ? 0 : amount);
+    }
+
+    private String buildItemImageUrl(Item item) {
+        if (item == null || item.getPrimaryImage() == null || item.getPrimaryImage().isBlank()) {
+            return "/images/product-01.jpg";
+        }
+        return "/images/uploads/" + item.getPrimaryImage();
+    }
+
+    private String firstNonBlank(String primary, String fallback) {
+        if (primary != null && !primary.isBlank()) {
+            return primary;
+        }
+        return fallback;
+    }
+
+    private String formatReceiptDate(LocalDateTime paidAt) {
+        if (paidAt == null) {
+            return "-";
+        }
+        return paidAt.format(RECEIPT_DATE_FORMAT);
+    }
+
     @Builder
     public record EsewaFormData(
             String formUrl,
@@ -340,6 +431,32 @@ public class CartCheckoutService {
             String productCode,
             String signedFieldNames,
             String signature
+    ) {
+    }
+
+    public record CheckoutReceiptView(
+            String sessionUuid,
+            String receiptNumber,
+            LocalDateTime paidAt,
+            String paidAtDisplay,
+            String paymentStatus,
+            String totalAmountDisplay,
+            String customerName,
+            String customerPhone,
+            String deliveryAddress,
+            String deliveryNote,
+            String paymentReference,
+            List<CheckoutReceiptLine> items
+    ) {
+    }
+
+    public record CheckoutReceiptLine(
+            Long itemId,
+            String itemName,
+            String amountDisplay,
+            String sellerName,
+            String imageUrl,
+            String category
     ) {
     }
 }

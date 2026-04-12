@@ -58,6 +58,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
 
     Optional<Transaction> findByMerchantTransactionUuid(String merchantTransactionUuid);
     List<Transaction> findAllByCheckoutSessionUuid(String checkoutSessionUuid);
+    @EntityGraph(attributePaths = {"buyer", "item", "item.user"})
+    List<Transaction> findAllByCheckoutSessionUuidOrderByCreatedAtAsc(String checkoutSessionUuid);
     Optional<Transaction> findByBuyerAndItem(User buyer, Item item);
 }
 

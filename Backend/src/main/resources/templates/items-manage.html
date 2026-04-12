@@ -138,31 +138,139 @@
                             <th class="column-5">Price</th>
                             <th class="column-6">Status</th>
                             <th class="column-7">Listed</th>
+                            <th class="column-8">Action</th>
                         </tr>
 
-                        <tr class="table_row" th:each="item : ${items}">
-                            <td class="column-1">
-                                <div class="listing-thumb">
-                                    <img th:if="${item.primaryImage != null}" th:src="@{/images/uploads/{img}(img=${item.primaryImage})}" alt="Item image">
-                                    <img th:if="${item.primaryImage == null}" th:src="@{/images/product-01.jpg}" alt="Item image">
-                                </div>
-                            </td>
-                            <td class="column-2">
-                                <span class="listing-title" th:text="${item.title}">Item title</span>
-                            </td>
-                            <td class="column-3">
-                                <span class="listing-meta" th:text="${item.categoryDisplay}">Jacket</span>
-                            </td>
-                            <td class="column-4">
-                                <span class="listing-meta" th:text="${item.itemType}">SELL</span>
-                            </td>
-                            <td class="column-5">
-                                <span th:if="${item.itemType != null and item.itemType.name() == 'DONATE'}">Free</span>
-                                <span th:if="${item.itemType == null or item.itemType.name() != 'DONATE'}" th:text="|NPR ${item.price}|">NPR 0</span>
-                            </td>
-                            <td class="column-6"><span class="status-pill" th:text="${item.status}">PENDING</span></td>
-                            <td class="column-7" th:text="${#temporals.format(item.createdAt, 'dd MMM yyyy')}">12 Mar 2026</td>
-                        </tr>
+                        <tbody th:each="item : ${items}">
+                            <tr class="table_row">
+                                <td class="column-1">
+                                    <div class="listing-thumb">
+                                        <img th:if="${item.primaryImage != null}" th:src="@{/images/uploads/{img}(img=${item.primaryImage})}" alt="Item image">
+                                        <img th:if="${item.primaryImage == null}" th:src="@{/images/product-01.jpg}" alt="Item image">
+                                    </div>
+                                </td>
+                                <td class="column-2">
+                                    <span class="listing-title" th:text="${item.title}">Item title</span>
+                                </td>
+                                <td class="column-3">
+                                    <span class="listing-meta" th:text="${item.categoryDisplay}">Jacket</span>
+                                </td>
+                                <td class="column-4">
+                                    <span class="listing-meta" th:text="${item.itemType}">SELL</span>
+                                </td>
+                                <td class="column-5">
+                                    <span th:if="${item.itemType != null and item.itemType.name() == 'DONATE'}">Free</span>
+                                    <span th:if="${item.itemType == null or item.itemType.name() != 'DONATE'}" th:text="|NPR ${item.price}|">NPR 0</span>
+                                </td>
+                                <td class="column-6"><span class="status-pill" th:text="${item.status}">PENDING</span></td>
+                                <td class="column-7" th:text="${#temporals.format(item.createdAt, 'dd MMM yyyy')}">12 Mar 2026</td>
+                                <td class="column-8">
+                                    <button type="button"
+                                            class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 manage-edit-toggle"
+                                            th:attr="data-target=|editRow-${item.id}|"
+                                            th:disabled="${item.status != null and item.status.name() == 'SOLD'}">
+                                        Edit
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr class="edit_listing_row" th:id="|editRow-${item.id}|">
+                                <td colspan="8">
+                                    <form class="edit-listing-form"
+                                          th:action="@{/items/{id}/edit(id=${item.id})}"
+                                          method="post"
+                                          enctype="multipart/form-data">
+                                        <div class="edit-listing-head">
+                                            <div>
+                                                <strong class="mtext-107 cl2">Edit Listing</strong>
+                                                <p class="stext-111 cl6">Changes are submitted for verification again.</p>
+                                            </div>
+                                            <button type="button"
+                                                    class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 manage-edit-close"
+                                                    th:attr="data-target=|editRow-${item.id}|">
+                                                Close
+                                            </button>
+                                        </div>
+
+                                        <div class="listing-form-grid edit-form-grid">
+                                            <div class="field-group">
+                                                <label>Item Title</label>
+                                                <input class="stext-111 cl2" type="text" name="title" th:value="${item.title}" required maxlength="120">
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Category</label>
+                                                <select class="stext-111 cl2 js-edit-category" name="category" required>
+                                                    <option value="">Select category</option>
+                                                    <option th:each="cat : ${itemCategories}"
+                                                            th:value="${cat}"
+                                                            th:selected="${item.category == cat}"
+                                                            th:text="${cat.label}">Jacket</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group js-edit-custom-category-wrap"
+                                                 th:style="${item.category != null and item.category.name() == 'OTHER'} ? '' : 'display:none;'">
+                                                <label>Custom Category</label>
+                                                <input class="stext-111 cl2" type="text" name="customCategory" placeholder="Specify category" th:value="${item.customCategory}">
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Gender</label>
+                                                <select class="stext-111 cl2" name="gender" required>
+                                                    <option th:each="gender : ${itemGenders}"
+                                                            th:value="${gender}"
+                                                            th:selected="${item.gender == gender}"
+                                                            th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Listing Type</label>
+                                                <select class="stext-111 cl2 js-edit-item-type" name="itemType" required>
+                                                    <option th:each="type : ${itemTypes}"
+                                                            th:value="${type}"
+                                                            th:selected="${item.itemType == type}"
+                                                            th:text="${type}">SELL</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Price (NPR)</label>
+                                                <input class="stext-111 cl2 js-edit-price" type="number" min="0" name="price" th:value="${item.price}" required>
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Item Age (months)</label>
+                                                <input class="stext-111 cl2" type="number" min="0" name="itemAge" th:value="${item.itemAge}">
+                                            </div>
+
+                                            <div class="field-group field-wide">
+                                                <label>Description</label>
+                                                <textarea class="stext-111 cl2" name="description" required maxlength="1000" th:text="${item.description}"></textarea>
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Primary Image</label>
+                                                <input class="stext-111 cl2" type="file" name="primaryImageFile" accept="image/*">
+                                                <span class="field-help">Leave blank to keep current image.</span>
+                                            </div>
+
+                                            <div class="field-group">
+                                                <label>Secondary Image</label>
+                                                <input class="stext-111 cl2" type="file" name="secondaryImageFile" accept="image/*">
+                                                <span class="field-help">Leave blank to keep current image.</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="edit-form-actions">
+                                            <button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 manage-save-btn">
+                                                Save Changes
+                                            </button>
+                                        </div>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -207,6 +315,7 @@
         }
         .field-group textarea { min-height: 60px; resize: vertical; }
         .field-wide { grid-column: span 4; }
+        .field-help { color: #64748b; font-size: 11px; line-height: 1.35; }
         .error-chip { color: #b42318; font-size: 11px; }
         .manage-listings-card { padding-bottom: 16px; }
         .manage-listings-head { display: flex; flex-direction: column; gap: 2px; }
@@ -237,7 +346,56 @@
         .manage-list-table .column-4,
         .manage-list-table .column-5,
         .manage-list-table .column-6,
-        .manage-list-table .column-7 { white-space: nowrap; }
+        .manage-list-table .column-7,
+        .manage-list-table .column-8 { white-space: nowrap; }
+        .manage-list-table .column-8 { width: 132px; }
+        .manage-edit-toggle,
+        .manage-edit-close,
+        .manage-save-btn {
+            width: auto;
+            min-width: 104px;
+            height: 38px;
+            min-height: 38px;
+            padding-left: 14px;
+            padding-right: 14px;
+            background: #fff;
+        }
+        .manage-edit-toggle:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .edit_listing_row { display: none; }
+        .edit_listing_row.is-open { display: table-row; }
+        .edit_listing_row td {
+            padding: 0 !important;
+            background: #fbfcfe;
+        }
+        .edit-listing-form {
+            padding: 18px;
+            border-top: 1px solid #edf0f8;
+        }
+        .edit-listing-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding-bottom: 14px;
+        }
+        .edit-listing-head p {
+            margin: 2px 0 0;
+        }
+        .edit-form-grid {
+            grid-template-columns: repeat(3, minmax(170px, 1fr));
+        }
+        .edit-form-grid .field-wide {
+            grid-column: span 3;
+        }
+        .edit-form-actions {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 12px;
+        }
         .listing-thumb {
             width: 54px;
             height: 66px;
@@ -264,10 +422,13 @@
         @media (max-width: 1220px) {
             .listing-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
             .field-wide { grid-column: span 3; }
+            .edit-form-grid { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
+            .edit-form-grid .field-wide { grid-column: span 2; }
         }
         @media (max-width: 900px) {
             .listing-form-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
             .field-wide { grid-column: span 2; }
+            .edit-listing-head { flex-direction: column; align-items: flex-start; }
         }
         @media (max-width: 640px) {
             .manage-header { flex-direction: column; align-items: flex-start; }
@@ -276,6 +437,11 @@
             .toggle-form-btn { width: 100%; }
             .listing-form-grid { grid-template-columns: 1fr; }
             .field-wide { grid-column: span 1; }
+            .edit-form-grid { grid-template-columns: 1fr; }
+            .edit-form-grid .field-wide { grid-column: span 1; }
+            .edit-form-actions,
+            .manage-edit-close,
+            .manage-save-btn { width: 100%; }
         }
     </style>
 
@@ -287,6 +453,8 @@
             const categorySelect = document.getElementById("categorySelect");
             const customCategoryWrap = document.getElementById("customCategoryWrap");
             const priceInput = document.getElementById("price");
+            const editButtons = document.querySelectorAll(".manage-edit-toggle, .manage-edit-close");
+            const editRows = document.querySelectorAll(".edit_listing_row");
 
             const syncFormPanel = (open) => {
                 if (!toggleFormButton || !itemFormPanel) return;
@@ -303,9 +471,8 @@
                 });
             }
 
-            if (!typeSelect || !priceInput) return;
-
             const syncPrice = () => {
+                if (!typeSelect || !priceInput) return;
                 const donate = typeSelect.value === "DONATE";
                 priceInput.readOnly = donate;
                 if (donate) {
@@ -313,8 +480,10 @@
                 }
             };
 
-            typeSelect.addEventListener("change", syncPrice);
-            syncPrice();
+            if (typeSelect) {
+                typeSelect.addEventListener("change", syncPrice);
+                syncPrice();
+            }
 
             const syncCategory = () => {
                 if (!categorySelect || !customCategoryWrap) return;
@@ -325,6 +494,50 @@
                 categorySelect.addEventListener("change", syncCategory);
                 syncCategory();
             }
+
+            editButtons.forEach((button) => {
+                button.addEventListener("click", () => {
+                    const targetId = button.dataset.target;
+                    const target = targetId ? document.getElementById(targetId) : null;
+                    if (!target) return;
+
+                    const shouldOpen = !target.classList.contains("is-open") && button.classList.contains("manage-edit-toggle");
+                    editRows.forEach((row) => row.classList.remove("is-open"));
+                    if (shouldOpen) {
+                        target.classList.add("is-open");
+                    }
+                });
+            });
+
+            document.querySelectorAll(".edit-listing-form").forEach((form) => {
+                const editTypeSelect = form.querySelector(".js-edit-item-type");
+                const editPriceInput = form.querySelector(".js-edit-price");
+                const editCategorySelect = form.querySelector(".js-edit-category");
+                const editCustomCategoryWrap = form.querySelector(".js-edit-custom-category-wrap");
+
+                const syncEditPrice = () => {
+                    if (!editTypeSelect || !editPriceInput) return;
+                    const donate = editTypeSelect.value === "DONATE";
+                    editPriceInput.readOnly = donate;
+                    if (donate) {
+                        editPriceInput.value = "0";
+                    }
+                };
+
+                const syncEditCategory = () => {
+                    if (!editCategorySelect || !editCustomCategoryWrap) return;
+                    editCustomCategoryWrap.style.display = editCategorySelect.value === "OTHER" ? "block" : "none";
+                };
+
+                if (editTypeSelect) {
+                    editTypeSelect.addEventListener("change", syncEditPrice);
+                    syncEditPrice();
+                }
+                if (editCategorySelect) {
+                    editCategorySelect.addEventListener("change", syncEditCategory);
+                    syncEditCategory();
+                }
+            });
         })();
     </script>
 </main>

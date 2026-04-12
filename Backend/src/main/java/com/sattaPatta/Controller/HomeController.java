@@ -218,7 +218,7 @@ public class HomeController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes
     ) {
-        validateCategory(itemForm, bindingResult);
+        validateCategory("itemForm", itemForm, bindingResult);
 
         if (itemForm.getPrimaryImageFile() == null || itemForm.getPrimaryImageFile().isEmpty()) {
             bindingResult.addError(new FieldError("itemForm", "primaryImageFile", "Primary image is required"));
@@ -250,6 +250,46 @@ public class HomeController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Unable to save your item. Please try again.");
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
+        }
+
+        return "redirect:/items/manage";
+    }
+
+    @PostMapping("/items/{itemId}/edit")
+    public String updateItem(
+            @org.springframework.web.bind.annotation.PathVariable("itemId") Long itemId,
+            @Valid @ModelAttribute("editItemForm") AddItemRequest itemForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
+    ) {
+        validateCategory("editItemForm", itemForm, bindingResult);
+
+        if (itemForm.getPrimaryImageFile() != null && !itemForm.getPrimaryImageFile().isEmpty()) {
+            String contentType = itemForm.getPrimaryImageFile().getContentType();
+            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+                bindingResult.addError(new FieldError("editItemForm", "primaryImageFile", "Only image uploads are allowed"));
+            }
+        }
+
+        if (itemForm.getSecondaryImageFile() != null && !itemForm.getSecondaryImageFile().isEmpty()) {
+            String contentType = itemForm.getSecondaryImageFile().getContentType();
+            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+                bindingResult.addError(new FieldError("editItemForm", "secondaryImageFile", "Only image uploads are allowed"));
+            }
+        }
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("errorMessage", bindingResult.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/items/manage";
+        }
+
+        try {
+            customerItemService.updateItem(itemId, itemForm);
+            redirectAttributes.addFlashAttribute("successMessage", "Item updated and submitted for verification!");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to update your item. Please try again.");
         }
 
         return "redirect:/items/manage";
@@ -303,15 +343,15 @@ public class HomeController {
         return "";
     }
 
-    private void validateCategory(AddItemRequest itemForm, BindingResult bindingResult) {
+    private void validateCategory(String objectName, AddItemRequest itemForm, BindingResult bindingResult) {
         if (itemForm.getCategory() == null) {
-            bindingResult.addError(new FieldError("itemForm", "category", "Category is required"));
+            bindingResult.addError(new FieldError(objectName, "category", "Category is required"));
             return;
         }
 
         if (ItemCategory.OTHER.equals(itemForm.getCategory())) {
             if (itemForm.getCustomCategory() == null || itemForm.getCustomCategory().isBlank()) {
-                bindingResult.addError(new FieldError("itemForm", "customCategory", "Please specify the category"));
+                bindingResult.addError(new FieldError(objectName, "customCategory", "Please specify the category"));
             }
         }
     }

@@ -14,6 +14,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ItemRepository extends JpaRepository<Item, Long> {
@@ -62,6 +63,8 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
     java.util.Optional<Item> findByIdAndIsDeletedFalse(Long id);
 
     List<Item> findByUserOrderByCreatedAtDesc(com.sattaPatta.Models.User user);
+
+    Optional<Item> findByIdAndUser(Long id, com.sattaPatta.Models.User user);
 
     long countByIsDeletedFalse();
 

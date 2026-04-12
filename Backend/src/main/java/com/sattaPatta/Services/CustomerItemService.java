@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -56,6 +57,42 @@ public class CustomerItemService {
                 .primaryImage(primaryImage)
                 .secondaryImage(secondaryImage)
                 .build();
+
+        return itemRepository.save(item);
+    }
+
+    @Transactional
+    public Item updateItem(Long itemId, AddItemRequest request) {
+        User user = resolveCurrentUser();
+        Item item = itemRepository.findByIdAndUser(itemId, user)
+                .orElseThrow(() -> new IllegalStateException("The requested item could not be found."));
+
+        if (ItemStatus.SOLD.equals(item.getStatus())) {
+            throw new IllegalStateException("Sold items cannot be edited.");
+        }
+
+        String primaryImage = storeImage(request.getPrimaryImageFile(), false);
+        String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
+        Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
+
+        item.setTitle(request.getTitle());
+        item.setDescription(request.getDescription());
+        item.setPrice(normalizedPrice);
+        item.setCategory(request.getCategory());
+        item.setCustomCategory(resolveCustomCategory(request.getCategory(), request.getCustomCategory()));
+        item.setGender(request.getGender());
+        item.setItemAge(request.getItemAge());
+        item.setItemType(request.getItemType());
+        item.setIsStore(ItemType.SELL.equals(request.getItemType()));
+        item.setStatus(ItemStatus.PENDING_VERIFICATION);
+        item.setIsDeleted(false);
+
+        if (primaryImage != null) {
+            item.setPrimaryImage(primaryImage);
+        }
+        if (secondaryImage != null) {
+            item.setSecondaryImage(secondaryImage);
+        }
 
         return itemRepository.save(item);
     }

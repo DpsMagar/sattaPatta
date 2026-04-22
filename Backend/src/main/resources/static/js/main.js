@@ -262,10 +262,13 @@
         if ($page.length === 0) return;
 
         const $grid = $page.find('.isotope-grid').first();
-        const $cards = $grid.find('.js-product-card');
-        if ($cards.length === 0) return;
+        let $cards = $grid.find('.js-product-card');
+        const pageLimit = Math.max(1, Number($page.data('productLimit')) || 8);
+        let hasMoreProducts = String($page.data('hasMoreProducts')) === 'true';
+        let productTotal = Math.max($cards.length, Number($page.data('productTotal')) || $cards.length);
+        let isLoadingProducts = false;
 
-        const originalCards = $cards.get().map(function (card, index) {
+        function readProductCard(card, index) {
             const $card = $(card);
             return {
                 index: index,
@@ -277,6 +280,10 @@
                 type: String($card.data('itemType') || ''),
                 price: parsePriceValue($card.data('itemPrice'))
             };
+        }
+
+        let originalCards = $cards.get().map(function (card, index) {
+            return readProductCard(card, index);
         });
 
         const state = {
@@ -284,7 +291,7 @@
             sort: 'default',
             priceRange: 'all',
             category: 'all',
-            visibleCount: 8
+            visibleCount: pageLimit
         };
 
         const allowedSortValues = ['default', 'name-asc', 'name-desc', 'newest', 'price-asc', 'price-desc'];
@@ -297,13 +304,73 @@
         const $loadMore = $page.find('.js-product-load-more').first();
         const $collectionLinks = $page.find('.js-product-collection-link');
 
+        function escapeAttribute(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function productCardHtml(product) {
+            const id = product.id || '';
+            const name = product.name || 'Product Name';
+            const price = product.priceDisplay || 'NPR 0';
+            const primaryImage = product.primaryImage || '/images/product-01.jpg';
+            const secondaryImage = product.secondaryImage || primaryImage;
+            const detailUrl = product.detailUrl || ('/product-detail?id=' + encodeURIComponent(id));
+            const classes = product.collectionClasses || '';
+            const dataAttributes = [
+                'data-item-id="' + escapeAttribute(id) + '"',
+                'data-item-name="' + escapeAttribute(name) + '"',
+                'data-item-price="' + escapeAttribute(price) + '"',
+                'data-item-image="' + escapeAttribute(primaryImage) + '"',
+                'data-item-image-secondary="' + escapeAttribute(secondaryImage) + '"',
+                'data-item-description="' + escapeAttribute(product.description || '') + '"',
+                'data-item-category="' + escapeAttribute(product.category || '') + '"',
+                'data-item-gender="' + escapeAttribute(product.gender || '') + '"',
+                'data-item-type="' + escapeAttribute(product.listingType || '') + '"',
+                'data-item-age="' + escapeAttribute(product.itemAgeLabel || '') + '"',
+                'data-item-seller="' + escapeAttribute(product.sellerName || '') + '"',
+                'data-item-detail-url="' + escapeAttribute(detailUrl) + '"'
+            ].join(' ');
+
+            return '<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item js-product-card ' + escapeAttribute(classes) + '" ' + dataAttributes + '>'
+                + '<div class="block2">'
+                + '<div class="block2-pic hov-img0">'
+                + '<img src="' + escapeAttribute(primaryImage) + '" alt="IMG-PRODUCT">'
+                + '<a href="/" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1" ' + dataAttributes + '>Quick View</a>'
+                + '</div>'
+                + '<div class="block2-txt flex-w flex-t p-t-14">'
+                + '<div class="block2-txt-child1 flex-col-l ">'
+                + '<a href="' + escapeAttribute(detailUrl) + '" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">' + escapeHtml(name) + '</a>'
+                + '<span class="stext-105 cl3">' + escapeHtml(price) + '</span>'
+                + '</div>'
+                + '<div class="block2-txt-child2 flex-r p-t-3">'
+                + '<a href="/" class="btn-addwish-b2 dis-block pos-relative js-addwish-b2" data-item-id="' + escapeAttribute(id) + '" data-item-name="' + escapeAttribute(name) + '">'
+                + '<img class="icon-heart1 dis-block trans-04" src="/images/icons/icon-heart-01.png" alt="ICON">'
+                + '<img class="icon-heart2 dis-block trans-04 ab-t-l" src="/images/icons/icon-heart-02.png" alt="ICON">'
+                + '</a>'
+                + '</div>'
+                + '</div>'
+                + '</div>'
+                + '</div>';
+        }
+
         function readStateFromUrl() {
             const params = new URLSearchParams(window.location.search);
             state.search = normalizeListingText(params.get('q'));
             state.sort = sanitizeProductFilterValue(params.get('sort'), allowedSortValues, 'default');
             state.priceRange = sanitizeProductFilterValue(params.get('price'), allowedPriceRanges, 'all');
             state.category = sanitizeProductFilterValue(params.get('category'), allowedCategories, 'all');
-            state.visibleCount = 8;
+            state.visibleCount = pageLimit;
         }
 
         function writeStateToUrl() {
@@ -395,6 +462,12 @@
             return normalizeCategoryKey(item.category) === state.category;
         }
 
+        function hasActiveLocalFilters() {
+            return state.search !== ''
+                || state.priceRange !== 'all'
+                || state.category !== 'all';
+        }
+
         function applyProductListingState() {
             const filtered = originalCards
                 .filter(function (item) {
@@ -415,15 +488,65 @@
             });
 
             const shownCount = Math.min(filtered.length, state.visibleCount);
-            $summary.text('Showing ' + shownCount + ' of ' + filtered.length + ' product' + (filtered.length === 1 ? '' : 's'));
+            const totalCount = hasMoreProducts && !hasActiveLocalFilters()
+                ? Math.max(productTotal, filtered.length)
+                : filtered.length;
+            $summary.text('Showing ' + shownCount + ' of ' + totalCount + ' product' + (totalCount === 1 ? '' : 's'));
             $emptyState.toggleClass('dis-none', filtered.length !== 0);
-            $loadMore.toggleClass('dis-none', filtered.length <= state.visibleCount);
+            $loadMore.toggleClass('dis-none', !hasMoreProducts || hasActiveLocalFilters());
             writeStateToUrl();
+        }
+
+        function appendProducts(products) {
+            const nextCards = products.map(function (product) {
+                return $(productCardHtml(product))[0];
+            });
+
+            if (nextCards.length === 0) return;
+
+            $grid.append(nextCards);
+            $cards = $grid.find('.js-product-card');
+            nextCards.forEach(function (card) {
+                originalCards.push(readProductCard(card, originalCards.length));
+            });
+
+            if ($grid.data('isotope')) {
+                $grid.isotope('appended', $(nextCards));
+            }
+        }
+
+        function loadMoreProducts() {
+            if (isLoadingProducts || !hasMoreProducts) return;
+
+            isLoadingProducts = true;
+            $loadMore.prop('disabled', true).text('Loading...');
+
+            const params = new URLSearchParams();
+            const selectedCollection = String($page.data('selectedCollection') || 'all').trim().toLowerCase();
+            params.set('collection', selectedCollection || 'all');
+            params.set('offset', String(originalCards.length));
+            params.set('limit', String(pageLimit));
+
+            $.getJSON('/api/products?' + params.toString())
+                .done(function (response) {
+                    appendProducts(response.products || []);
+                    hasMoreProducts = Boolean(response.hasMore);
+                    productTotal = Math.max(originalCards.length, Number(response.total) || productTotal);
+                    state.visibleCount = originalCards.length;
+                    applyProductListingState();
+                })
+                .fail(function () {
+                    $loadMore.removeClass('dis-none');
+                })
+                .always(function () {
+                    isLoadingProducts = false;
+                    $loadMore.prop('disabled', false).text('Load More');
+                });
         }
 
         $searchInput.on('input', function () {
             state.search = normalizeListingText($(this).val());
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             applyProductListingState();
         });
 
@@ -431,33 +554,33 @@
             if (event.key !== 'Enter') return;
             event.preventDefault();
             state.search = normalizeListingText($(this).val());
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             applyProductListingState();
         });
 
         $page.find('.js-submit-product-search').on('click', function () {
             state.search = normalizeListingText($searchInput.val());
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             applyProductListingState();
         });
 
         $page.find('.js-product-sort').on('click', function () {
             state.sort = String($(this).data('sort') || 'default');
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             setActiveInGroup('.js-product-sort', $(this));
             applyProductListingState();
         });
 
         $page.find('.js-product-price').on('click', function () {
             state.priceRange = String($(this).data('priceRange') || 'all');
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             setActiveInGroup('.js-product-price', $(this));
             applyProductListingState();
         });
 
         $page.find('.js-product-category').on('click', function () {
             state.category = String($(this).data('categoryFilter') || 'all');
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
             setActiveInGroup('.js-product-category', $(this));
             applyProductListingState();
         });
@@ -467,7 +590,7 @@
             state.sort = 'default';
             state.priceRange = 'all';
             state.category = 'all';
-            state.visibleCount = 8;
+            state.visibleCount = originalCards.length;
 
             $searchInput.val('');
             setActiveInGroup('.js-product-sort', $page.find('.js-product-sort[data-sort="default"]').first());
@@ -477,8 +600,7 @@
         });
 
         $loadMore.on('click', function () {
-            state.visibleCount += 8;
-            applyProductListingState();
+            loadMoreProducts();
         });
 
         readStateFromUrl();

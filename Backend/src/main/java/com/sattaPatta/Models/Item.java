@@ -219,6 +219,70 @@ import java.util.List;
             ORDER BY i.created_at DESC
         """
 )
+@NamedNativeQuery(
+        name = "StorefrontProductPageQuery",
+        resultSetMapping = "StorefrontProductViewMapping",
+        query = """
+            SELECT
+                i.id AS id,
+                i.title AS name,
+                CONCAT('item-', i.id) AS slug,
+                CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
+                CASE
+                    WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
+                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                END AS primaryImage,
+                CASE
+                    WHEN i.secondary_image IS NULL OR i.secondary_image = '' THEN
+                        CASE
+                            WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
+                            ELSE CONCAT('/images/uploads/', i.primary_image)
+                        END
+                    ELSE CONCAT('/images/uploads/', i.secondary_image)
+                END AS secondaryImage,
+                COALESCE(NULLIF(i.description, ''), 'Pre-loved piece ready for a new owner.') AS description,
+                CASE
+                    WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other Items')
+                    WHEN i.category = 'JACKET' THEN 'Jacket'
+                    WHEN i.category = 'SHOES' THEN 'Shoes'
+                    WHEN i.category = 'PANTS' THEN 'Pants'
+                    WHEN i.category = 'SHIRT' THEN 'Shirt'
+                    WHEN i.category = 'TSHIRT' THEN 'T-Shirt'
+                    WHEN i.category = 'SWEATER' THEN 'Sweater'
+                    WHEN i.category = 'DRESS' THEN 'Dress'
+                    WHEN i.category = 'SKIRT' THEN 'Skirt'
+                    WHEN i.category = 'ACCESSORY' THEN 'Accessory'
+                    ELSE 'Other Items'
+                END AS category,
+                COALESCE(CAST(i.gender AS CHAR), 'Unisex') AS gender,
+                CASE
+                    WHEN i.item_type IS NOT NULL THEN CAST(i.item_type AS CHAR)
+                    WHEN i.is_store = true THEN 'SELL'
+                    ELSE 'DONATE'
+                END AS listingType,
+                CASE
+                    WHEN i.item_age IS NULL THEN 'Age not specified'
+                    WHEN i.item_age = 0 THEN 'Recently listed'
+                    WHEN i.item_age = 1 THEN '1 month old'
+                    ELSE CONCAT(i.item_age, ' months old')
+                END AS itemAgeLabel,
+                COALESCE(NULLIF(u.username, ''), 'Community Seller') AS sellerName,
+                CONCAT('/product-detail?id=', i.id) AS detailUrl
+            FROM items i
+            LEFT JOIN users u ON u.id = i.user_id
+            WHERE i.is_deleted = false
+              AND i.status = 'VERIFIED'
+              AND (:sellerName IS NULL OR LOWER(COALESCE(u.username, '')) <> LOWER(:sellerName))
+              AND (
+                  :collection = 'all'
+                  OR (:collection = 'accessories' AND i.category = 'ACCESSORY')
+                  OR (:collection = 'men' AND i.category <> 'ACCESSORY' AND (i.gender = 'MALE' OR i.gender = 'UNISEX'))
+                  OR (:collection = 'women' AND i.category <> 'ACCESSORY' AND (i.gender = 'FEMALE' OR i.gender = 'UNISEX'))
+              )
+            ORDER BY i.created_at DESC
+            LIMIT :limit OFFSET :offset
+        """
+)
 @SqlResultSetMapping(
         name = "StorefrontQuickViewMapping",
         classes = @ConstructorResult(

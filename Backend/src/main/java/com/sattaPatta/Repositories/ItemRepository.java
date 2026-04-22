@@ -39,6 +39,39 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     @Query(
             nativeQuery = true,
+            name = "StorefrontProductPageQuery"
+    )
+    List<ProductView> listStorefrontProductViewsPage(
+            @Param("collection") String collection,
+            @Param("sellerName") String sellerName,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    @Query(
+            value = """
+                    SELECT COUNT(*)
+                    FROM items i
+                    LEFT JOIN users u ON u.id = i.user_id
+                    WHERE i.is_deleted = false
+                      AND i.status = 'VERIFIED'
+                      AND (:sellerName IS NULL OR LOWER(COALESCE(u.username, '')) <> LOWER(:sellerName))
+                      AND (
+                          :collection = 'all'
+                          OR (:collection = 'accessories' AND i.category = 'ACCESSORY')
+                          OR (:collection = 'men' AND i.category <> 'ACCESSORY' AND (i.gender = 'MALE' OR i.gender = 'UNISEX'))
+                          OR (:collection = 'women' AND i.category <> 'ACCESSORY' AND (i.gender = 'FEMALE' OR i.gender = 'UNISEX'))
+                      )
+                    """,
+            nativeQuery = true
+    )
+    long countStorefrontProductViews(
+            @Param("collection") String collection,
+            @Param("sellerName") String sellerName
+    );
+
+    @Query(
+            nativeQuery = true,
             name = "StorefrontQuickViewByIdQuery"
     )
     StorefrontQuickViewDto findStorefrontQuickViewById(@Param("itemId") Long itemId);

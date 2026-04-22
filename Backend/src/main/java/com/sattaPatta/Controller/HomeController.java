@@ -49,6 +49,9 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 @RequiredArgsConstructor
 public class HomeController {
 
+    private static final int PRODUCT_PAGE_SIZE = 8;
+    private static final int MAX_PRODUCT_PAGE_SIZE = 32;
+
     private final CustomerItemService customerItemService;
     private final CustomerCollectionService customerCollectionService;
     private final ItemRepository itemRepository;
@@ -83,10 +86,26 @@ public class HomeController {
             Model model
     ) {
         String normalizedCollection = normalizeCollection(collection);
-        List<ProductView> products = filterProductsByCollection(normalizedCollection, loadProductsWithFallback());
-        model.addAttribute("products", products);
+        ProductPage productPage = loadProductPage(normalizedCollection, 0, PRODUCT_PAGE_SIZE);
+        model.addAttribute("products", productPage.products());
         model.addAttribute("selectedCollection", normalizedCollection);
+        model.addAttribute("productLimit", PRODUCT_PAGE_SIZE);
+        model.addAttribute("hasMoreProducts", productPage.hasMore());
+        model.addAttribute("productTotal", productPage.total());
         return "product";
+    }
+
+    @ResponseBody
+    @GetMapping("/api/products")
+    public ProductPage productsPage(
+            @RequestParam(value = "collection", required = false) String collection,
+            @RequestParam(value = "offset", defaultValue = "0") int offset,
+            @RequestParam(value = "limit", defaultValue = "8") int limit
+    ) {
+        String normalizedCollection = normalizeCollection(collection);
+        int normalizedOffset = Math.max(offset, 0);
+        int normalizedLimit = Math.max(1, Math.min(limit, MAX_PRODUCT_PAGE_SIZE));
+        return loadProductPage(normalizedCollection, normalizedOffset, normalizedLimit);
     }
 
     @GetMapping({"/product-detail", "/product-detail.html"})
@@ -368,6 +387,13 @@ public class HomeController {
                 .toList();
     }
 
+    private ProductPage loadProductPage(String collection, int offset, int limit) {
+        String currentUserName = resolveCurrentUserName();
+        List<ProductView> products = itemRepository.listStorefrontProductViewsPage(collection, currentUserName, limit, offset);
+        long total = itemRepository.countStorefrontProductViews(collection, currentUserName);
+        return new ProductPage(products, offset, limit, total, offset + products.size() < total);
+    }
+
     private String resolveCurrentUserName() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
@@ -481,6 +507,15 @@ public class HomeController {
             String image,
             String subHeading,
             String heading
+    ) {
+    }
+
+    public record ProductPage(
+            List<ProductView> products,
+            int offset,
+            int limit,
+            long total,
+            boolean hasMore
     ) {
     }
 

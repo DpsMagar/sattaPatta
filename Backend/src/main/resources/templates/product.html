@@ -3,7 +3,9 @@
 <body>
 		<main style="padding-top: 40px">
 	<!-- Product -->
-	<div class="bg0 m-t-23 p-b-140" data-product-listing-page="true" th:attr="data-selected-collection=${selectedCollection}">
+		 <div class="bg0 m-t-23 p-b-140"
+		 data-product-listing-page="true"
+		 th:attr="data-selected-collection=${selectedCollection},data-product-limit=${productLimit},data-has-more-products=${hasMoreProducts},data-product-total=${productTotal}">
 		<div class="container">
 			<div class="flex-w flex-sb-m p-b-52">
 				<div class="flex-w flex-l-m filter-tope-group m-tb-10">
@@ -258,7 +260,9 @@
 
 			<!-- Load more -->
 			<div class="flex-c-m flex-w w-full p-t-45">
-				<button type="button" class="flex-c-m stext-101 cl5 size-103 bg2 bor1 hov-btn1 p-lr-15 trans-04 js-product-load-more">
+				<button type="button"
+						class="flex-c-m stext-101 cl5 size-103 bg2 bor1 hov-btn1 p-lr-15 trans-04 js-product-load-more"
+						th:classappend="${hasMoreProducts} ? '' : ' dis-none'">
 					Load More
 				</button>
 			</div>

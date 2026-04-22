@@ -69,7 +69,9 @@
 
 
 	<!-- Product -->
-	<section class="bg0 p-t-23 p-b-140">
+	<section class="bg0 p-t-23 p-b-140"
+			 data-home-product-listing-page="true"
+			 th:attr="data-product-limit=${productLimit},data-has-more-products=${hasMoreProducts},data-product-total=${productTotal}">
 		<div class="container">
 			<div class="p-b-10">
 				<h3 class="ltext-103 cl5">
@@ -350,9 +352,11 @@
 
 			<!-- Load more -->
 			<div class="flex-c-m flex-w w-full p-t-45">
-				<a href="/" th:href="@{/}" class="flex-c-m stext-101 cl5 size-103 bg2 bor1 hov-btn1 p-lr-15 trans-04">
+				<button type="button"
+						class="flex-c-m stext-101 cl5 size-103 bg2 bor1 hov-btn1 p-lr-15 trans-04 js-home-product-load-more"
+						th:classappend="${hasMoreProducts} ? '' : ' dis-none'">
 					Load More
-				</a>
+				</button>
 			</div>
 		</div>
 	</section>

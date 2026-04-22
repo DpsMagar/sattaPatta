@@ -50,6 +50,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class HomeController {
 
     private static final int PRODUCT_PAGE_SIZE = 8;
+    private static final int HOME_PRODUCT_PAGE_SIZE = 20;
     private static final int MAX_PRODUCT_PAGE_SIZE = 32;
 
     private final CustomerItemService customerItemService;
@@ -65,7 +66,11 @@ public class HomeController {
         HeroSetupTwoResponse heroSetupTwo = settingsService.getHeroSetupTwo();
         model.addAttribute("title", "Featured Products");
         model.addAttribute("description", "Handpicked favorites");
-        model.addAttribute("products", loadProductsWithFallback());
+        ProductPage productPage = loadProductPage("all", 0, HOME_PRODUCT_PAGE_SIZE);
+        model.addAttribute("products", productPage.products());
+        model.addAttribute("productLimit", HOME_PRODUCT_PAGE_SIZE);
+        model.addAttribute("hasMoreProducts", productPage.hasMore());
+        model.addAttribute("productTotal", productPage.total());
         model.addAttribute("heroSlides", List.of(
                 new HeroSlide(heroSetup.getLandingImageOne(), heroSetup.getLandingSubHeadingOne(), heroSetup.getLandingHeadingOne()),
                 new HeroSlide(heroSetup.getLandingImageTwo(), heroSetup.getLandingSubHeadingTwo(), heroSetup.getLandingHeadingTwo())

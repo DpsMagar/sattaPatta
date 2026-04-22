@@ -257,6 +257,82 @@
         return allowedValues.indexOf(normalized) >= 0 ? normalized : fallbackValue;
     }
 
+    function escapeProductAttribute(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/"/g, '&quot;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function escapeProductHtml(value) {
+        return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+
+    function productCardHtml(product) {
+        const id = product.id || '';
+        const name = product.name || 'Product Name';
+        const price = product.priceDisplay || 'NPR 0';
+        const primaryImage = product.primaryImage || '/images/product-01.jpg';
+        const secondaryImage = product.secondaryImage || primaryImage;
+        const detailUrl = product.detailUrl || ('/product-detail?id=' + encodeURIComponent(id));
+        const classes = product.collectionClasses || '';
+        const dataAttributes = [
+            'data-item-id="' + escapeProductAttribute(id) + '"',
+            'data-item-name="' + escapeProductAttribute(name) + '"',
+            'data-item-price="' + escapeProductAttribute(price) + '"',
+            'data-item-image="' + escapeProductAttribute(primaryImage) + '"',
+            'data-item-image-secondary="' + escapeProductAttribute(secondaryImage) + '"',
+            'data-item-description="' + escapeProductAttribute(product.description || '') + '"',
+            'data-item-category="' + escapeProductAttribute(product.category || '') + '"',
+            'data-item-gender="' + escapeProductAttribute(product.gender || '') + '"',
+            'data-item-type="' + escapeProductAttribute(product.listingType || '') + '"',
+            'data-item-age="' + escapeProductAttribute(product.itemAgeLabel || '') + '"',
+            'data-item-seller="' + escapeProductAttribute(product.sellerName || '') + '"',
+            'data-item-detail-url="' + escapeProductAttribute(detailUrl) + '"'
+        ].join(' ');
+
+        return '<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item js-product-card ' + escapeProductAttribute(classes) + '" ' + dataAttributes + '>'
+            + '<div class="block2">'
+            + '<div class="block2-pic hov-img0">'
+            + '<img src="' + escapeProductAttribute(primaryImage) + '" alt="IMG-PRODUCT">'
+            + '<a href="/" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1" ' + dataAttributes + '>Quick View</a>'
+            + '</div>'
+            + '<div class="block2-txt flex-w flex-t p-t-14">'
+            + '<div class="block2-txt-child1 flex-col-l ">'
+            + '<a href="' + escapeProductAttribute(detailUrl) + '" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">' + escapeProductHtml(name) + '</a>'
+            + '<span class="stext-105 cl3">' + escapeProductHtml(price) + '</span>'
+            + '</div>'
+            + '<div class="block2-txt-child2 flex-r p-t-3">'
+            + '<a href="/" class="btn-addwish-b2 dis-block pos-relative js-addwish-b2" data-item-id="' + escapeProductAttribute(id) + '" data-item-name="' + escapeProductAttribute(name) + '">'
+            + '<img class="icon-heart1 dis-block trans-04" src="/images/icons/icon-heart-01.png" alt="ICON">'
+            + '<img class="icon-heart2 dis-block trans-04 ab-t-l" src="/images/icons/icon-heart-02.png" alt="ICON">'
+            + '</a>'
+            + '</div>'
+            + '</div>'
+            + '</div>'
+            + '</div>';
+    }
+
+    function appendProductCards($grid, products) {
+        const nextCards = products.map(function (product) {
+            return $(productCardHtml(product))[0];
+        });
+
+        if (nextCards.length === 0) return nextCards;
+
+        $grid.append(nextCards);
+
+        if ($grid.data('isotope')) {
+            $grid.isotope('appended', $(nextCards));
+        }
+
+        return nextCards;
+    }
+
     function initializeProductListingPage() {
         const $page = $('[data-product-listing-page="true"]').first();
         if ($page.length === 0) return;
@@ -303,66 +379,6 @@
         const $emptyState = $page.find('.js-product-empty-state').first();
         const $loadMore = $page.find('.js-product-load-more').first();
         const $collectionLinks = $page.find('.js-product-collection-link');
-
-        function escapeAttribute(value) {
-            return String(value == null ? '' : value)
-                .replace(/&/g, '&amp;')
-                .replace(/"/g, '&quot;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
-        function escapeHtml(value) {
-            return String(value == null ? '' : value)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;');
-        }
-
-        function productCardHtml(product) {
-            const id = product.id || '';
-            const name = product.name || 'Product Name';
-            const price = product.priceDisplay || 'NPR 0';
-            const primaryImage = product.primaryImage || '/images/product-01.jpg';
-            const secondaryImage = product.secondaryImage || primaryImage;
-            const detailUrl = product.detailUrl || ('/product-detail?id=' + encodeURIComponent(id));
-            const classes = product.collectionClasses || '';
-            const dataAttributes = [
-                'data-item-id="' + escapeAttribute(id) + '"',
-                'data-item-name="' + escapeAttribute(name) + '"',
-                'data-item-price="' + escapeAttribute(price) + '"',
-                'data-item-image="' + escapeAttribute(primaryImage) + '"',
-                'data-item-image-secondary="' + escapeAttribute(secondaryImage) + '"',
-                'data-item-description="' + escapeAttribute(product.description || '') + '"',
-                'data-item-category="' + escapeAttribute(product.category || '') + '"',
-                'data-item-gender="' + escapeAttribute(product.gender || '') + '"',
-                'data-item-type="' + escapeAttribute(product.listingType || '') + '"',
-                'data-item-age="' + escapeAttribute(product.itemAgeLabel || '') + '"',
-                'data-item-seller="' + escapeAttribute(product.sellerName || '') + '"',
-                'data-item-detail-url="' + escapeAttribute(detailUrl) + '"'
-            ].join(' ');
-
-            return '<div class="col-sm-6 col-md-4 col-lg-3 p-b-35 isotope-item js-product-card ' + escapeAttribute(classes) + '" ' + dataAttributes + '>'
-                + '<div class="block2">'
-                + '<div class="block2-pic hov-img0">'
-                + '<img src="' + escapeAttribute(primaryImage) + '" alt="IMG-PRODUCT">'
-                + '<a href="/" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-show-modal1" ' + dataAttributes + '>Quick View</a>'
-                + '</div>'
-                + '<div class="block2-txt flex-w flex-t p-t-14">'
-                + '<div class="block2-txt-child1 flex-col-l ">'
-                + '<a href="' + escapeAttribute(detailUrl) + '" class="stext-104 cl4 hov-cl1 trans-04 js-name-b2 p-b-6">' + escapeHtml(name) + '</a>'
-                + '<span class="stext-105 cl3">' + escapeHtml(price) + '</span>'
-                + '</div>'
-                + '<div class="block2-txt-child2 flex-r p-t-3">'
-                + '<a href="/" class="btn-addwish-b2 dis-block pos-relative js-addwish-b2" data-item-id="' + escapeAttribute(id) + '" data-item-name="' + escapeAttribute(name) + '">'
-                + '<img class="icon-heart1 dis-block trans-04" src="/images/icons/icon-heart-01.png" alt="ICON">'
-                + '<img class="icon-heart2 dis-block trans-04 ab-t-l" src="/images/icons/icon-heart-02.png" alt="ICON">'
-                + '</a>'
-                + '</div>'
-                + '</div>'
-                + '</div>'
-                + '</div>';
-        }
 
         function readStateFromUrl() {
             const params = new URLSearchParams(window.location.search);
@@ -498,21 +514,14 @@
         }
 
         function appendProducts(products) {
-            const nextCards = products.map(function (product) {
-                return $(productCardHtml(product))[0];
-            });
+            const nextCards = appendProductCards($grid, products);
 
             if (nextCards.length === 0) return;
 
-            $grid.append(nextCards);
             $cards = $grid.find('.js-product-card');
             nextCards.forEach(function (card) {
                 originalCards.push(readProductCard(card, originalCards.length));
             });
-
-            if ($grid.data('isotope')) {
-                $grid.isotope('appended', $(nextCards));
-            }
         }
 
         function loadMoreProducts() {
@@ -612,6 +621,59 @@
     }
 
     initializeProductListingPage();
+
+    function initializeHomeProductListingPage() {
+        const $page = $('[data-home-product-listing-page="true"]').first();
+        if ($page.length === 0) return;
+
+        const $grid = $page.find('.isotope-grid').first();
+        const $loadMore = $page.find('.js-home-product-load-more').first();
+        const pageLimit = 8;
+        let hasMoreProducts = String($page.data('hasMoreProducts')) === 'true';
+        let isLoadingProducts = false;
+
+        function loadedCount() {
+            return $grid.find('.js-product-card').length;
+        }
+
+        function updateLoadMoreVisibility() {
+            $loadMore.toggleClass('dis-none', !hasMoreProducts);
+        }
+
+        function loadMoreProducts() {
+            if (isLoadingProducts || !hasMoreProducts) return;
+
+            isLoadingProducts = true;
+            $loadMore.prop('disabled', true).text('Loading...');
+
+            const params = new URLSearchParams();
+            params.set('collection', 'all');
+            params.set('offset', String(loadedCount()));
+            params.set('limit', String(pageLimit));
+
+            $.getJSON('/api/products?' + params.toString())
+                .done(function (response) {
+                    appendProductCards($grid, response.products || []);
+                    hasMoreProducts = Boolean(response.hasMore);
+                    updateLoadMoreVisibility();
+                })
+                .fail(function () {
+                    $loadMore.removeClass('dis-none');
+                })
+                .always(function () {
+                    isLoadingProducts = false;
+                    $loadMore.prop('disabled', false).text('Load More');
+                });
+        }
+
+        $loadMore.on('click', function () {
+            loadMoreProducts();
+        });
+
+        updateLoadMoreVisibility();
+    }
+
+    initializeHomeProductListingPage();
 
 
 

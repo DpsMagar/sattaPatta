@@ -4,8 +4,12 @@ import com.sattaPatta.DTO.Admin.AdminDonationReportResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationUpdateRequest;
 import com.sattaPatta.Models.Donation;
+import com.sattaPatta.Models.TokenTransaction;
+import com.sattaPatta.Models.TokenWallet;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.DonationRepository;
+import com.sattaPatta.Repositories.TokenTransactionRepository;
+import com.sattaPatta.Repositories.TokenWalletRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,6 +37,8 @@ public class AdminDonationService {
     );
 
     private final DonationRepository donationRepository;
+    private final TokenWalletRepository tokenWalletRepository;
+    private final TokenTransactionRepository tokenTransactionRepository;
 
     public List<AdminDonationResponse> listDonations(String status) {
         String normalizedStatus = normalizeStatus(status);
@@ -65,11 +71,8 @@ public class AdminDonationService {
     public AdminDonationResponse updateDonation(Long id, AdminDonationUpdateRequest request) {
         Donation donation = donationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Donation request not found"));
+        boolean wasCompleted = isCompleted(donation);
 
-        String status = normalizeStatus(request.getStatus());
-        if (status != null) {
-            transitionStatus(donation, status);
-        }
         if (request.getReward() != null) {
             donation.setReward(request.getReward());
         }
@@ -101,6 +104,12 @@ public class AdminDonationService {
             donation.setPreferredPickupWindow(trimToNull(request.getPreferredPickupWindow()));
         }
 
+        String status = normalizeStatus(request.getStatus());
+        if (status != null) {
+            transitionStatus(donation, status);
+        }
+
+        creditRewardIfCompleted(donation, wasCompleted);
         return toResponse(donationRepository.save(donation));
     }
 
@@ -108,6 +117,7 @@ public class AdminDonationService {
     public AdminDonationResponse applyAction(Long id, String action) {
         Donation donation = donationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Donation request not found"));
+        boolean wasCompleted = isCompleted(donation);
 
         switch (normalizeAction(action)) {
             case "APPROVE" -> transitionStatus(donation, "PICKUP_PENDING");
@@ -117,6 +127,7 @@ public class AdminDonationService {
             default -> throw new IllegalArgumentException("Unsupported donation action");
         }
 
+        creditRewardIfCompleted(donation, wasCompleted);
         return toResponse(donationRepository.save(donation));
     }
 
@@ -181,6 +192,10 @@ public class AdminDonationService {
         return status.trim().toUpperCase(Locale.ROOT);
     }
 
+    private boolean isCompleted(Donation donation) {
+        return "COMPLETED".equals(resolveStatus(donation.getStatus()));
+    }
+
     private void transitionStatus(Donation donation, String targetStatus) {
         String currentStatus = resolveStatus(donation.getStatus());
         if (currentStatus.equals(targetStatus)) {
@@ -199,6 +214,36 @@ public class AdminDonationService {
         }
 
         donation.setStatus(targetStatus);
+    }
+
+    private void creditRewardIfCompleted(Donation donation, boolean wasCompleted) {
+        if (wasCompleted || !isCompleted(donation)) {
+            return;
+        }
+
+        User user = donation.getUser();
+        if (user == null) {
+            return;
+        }
+
+        int reward = donation.getReward() == null ? 0 : donation.getReward();
+        if (reward <= 0) {
+            return;
+        }
+
+        TokenWallet wallet = tokenWalletRepository.findByUser(user)
+                .orElse(TokenWallet.builder()
+                        .user(user)
+                        .balance(0)
+                        .build());
+        wallet.setBalance(wallet.getBalance() + reward);
+        tokenWalletRepository.save(wallet);
+
+        tokenTransactionRepository.save(TokenTransaction.builder()
+                .user(user)
+                .tokensChanged(reward)
+                .reason("DONATION_REWARD")
+                .build());
     }
 
     private String trimToNull(String value) {

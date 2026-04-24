@@ -7,6 +7,7 @@ import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
 import com.sattaPatta.DTO.Customer.CollectionItemDto;
 import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
+import com.sattaPatta.DTO.Donation.DonationRequest;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
 import com.sattaPatta.Enums.ItemCategory;
@@ -19,6 +20,7 @@ import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
+import com.sattaPatta.Services.DonationService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -59,6 +61,7 @@ public class HomeController {
     private final UserRepository userRepository;
     private final BlogPostService blogPostService;
     private final AdminSettingsService settingsService;
+    private final DonationService donationService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -193,6 +196,52 @@ public class HomeController {
             model.addAttribute("checkoutForm", new CartCheckoutRequest());
         }
         return "shoping-cart";
+    }
+
+    @GetMapping("/donate")
+    public String donate(Model model) {
+        if (!model.containsAttribute("donationForm")) {
+            model.addAttribute("donationForm", new DonationRequest());
+        }
+        model.addAttribute("donations", donationService.getMyDonations());
+        return "donate";
+    }
+
+    @PostMapping("/donations")
+    public String createDonation(
+            @Valid @ModelAttribute("donationForm") DonationRequest donationForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (donationForm.getCollectionImageFile() == null || donationForm.getCollectionImageFile().isEmpty()) {
+            bindingResult.addError(new FieldError("donationForm", "collectionImageFile", "Collection image is required"));
+        } else {
+            String contentType = donationForm.getCollectionImageFile().getContentType();
+            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+                bindingResult.addError(new FieldError("donationForm", "collectionImageFile", "Only image uploads are allowed"));
+            }
+        }
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.donationForm", bindingResult);
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+            redirectAttributes.addFlashAttribute("errorMessage", "Please fix the highlighted donation details.");
+            return "redirect:/donate";
+        }
+
+        try {
+            donationService.createDonation(donationForm);
+            redirectAttributes.addFlashAttribute("successMessage", "Donation pickup request submitted successfully.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to submit donation request. Please try again.");
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+        }
+
+        return "redirect:/donate";
     }
 
     @GetMapping("/products")
@@ -360,6 +409,9 @@ public class HomeController {
         }
         if (path.startsWith("/shoping-cart")) {
             return "cart";
+        }
+        if (path.startsWith("/donate") || path.startsWith("/donations")) {
+            return "donate";
         }
         if (path.startsWith("/items/manage") || path.startsWith("/items/new") || path.startsWith("/items/mine")) {
             return "listings";

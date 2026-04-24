@@ -1,6 +1,9 @@
 package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
+import com.sattaPatta.DTO.Admin.AdminDonationReportResponse;
+import com.sattaPatta.DTO.Admin.AdminDonationResponse;
+import com.sattaPatta.DTO.Admin.AdminDonationUpdateRequest;
 import com.sattaPatta.DTO.Admin.AdminOrderResponse;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.DTO.Admin.AdminTokenReportResponse;
@@ -10,6 +13,7 @@ import com.sattaPatta.DTO.Admin.OrderActionRequest;
 import com.sattaPatta.DTO.Admin.ProductActionRequest;
 import com.sattaPatta.DTO.Admin.UserStatusUpdateRequest;
 import com.sattaPatta.Services.admin.AdminDashboardService;
+import com.sattaPatta.Services.admin.AdminDonationService;
 import com.sattaPatta.Services.admin.AdminOrderService;
 import com.sattaPatta.Services.admin.AdminProductService;
 import com.sattaPatta.Services.admin.AdminTokenReportService;
@@ -23,6 +27,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -37,6 +42,7 @@ public class DashboardController {
     private final AdminOrderService orderService;
     private final AdminTokenReportService tokenReportService;
     private final AdminUserService userService;
+    private final AdminDonationService donationService;
 
     @GetMapping("/dashboard/overview")
     public DashboardOverviewResponse loadOverview() {
@@ -79,6 +85,26 @@ public class DashboardController {
     @GetMapping("/token-reports")
     public List<AdminTokenReportResponse> listTokenReports() {
         return tokenReportService.listTokenReports();
+    }
+
+    @GetMapping("/donations")
+    public List<AdminDonationResponse> listDonations(
+            @RequestParam(value = "status", required = false) String status
+    ) {
+        return donationService.listDonations(status);
+    }
+
+    @GetMapping("/donations/report")
+    public AdminDonationReportResponse donationReport() {
+        return donationService.buildReport();
+    }
+
+    @PatchMapping("/donations/{id}")
+    public ResponseEntity<AdminDonationResponse> updateDonation(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminDonationUpdateRequest request
+    ) {
+        return ResponseEntity.ok(donationService.updateDonation(id, request));
     }
 
     @PatchMapping("/orders/{id}")

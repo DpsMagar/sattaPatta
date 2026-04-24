@@ -89,7 +89,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
                         .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**").authenticated()
+                        .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**", "/donate", "/donations").authenticated()
                         .requestMatchers(
                                 "/", "/login", "/register",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",

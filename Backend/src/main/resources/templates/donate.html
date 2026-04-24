@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Donate')">
+<body>
+<main>
+    <section class="bg0 p-t-80 p-b-70">
+        <div class="donate-shell">
+            <div class="donate-card p-b-5">
+                <div class="donate-header p-b-15">
+                    <div class="donate-title-stack">
+                        <h3 class="mtext-109 cl2">Donate Clothes</h3>
+                        <p class="stext-111 cl6 donate-subtitle">Request a pickup for clothes you want to pass on.</p>
+                    </div>
+                    <button
+                            type="button"
+                            id="toggleDonationForm"
+                            class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 donate-action-btn"
+                            aria-expanded="true"
+                            aria-controls="donationFormPanel">
+                        Donation Form
+                    </button>
+                </div>
+
+                <div
+                        id="donationFormPanel"
+                        class="donation-form-panel is-open"
+                        th:attr="data-start-open=${successMessage == null}">
+                    <div class="p-b-12" th:if="${successMessage}">
+                        <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${successMessage}">Donation submitted.</div>
+                    </div>
+                    <div class="p-b-12" th:if="${errorMessage}">
+                        <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">Unable to submit donation.</div>
+                    </div>
+
+                    <form th:action="@{/donations}" method="post" enctype="multipart/form-data" th:object="${donationForm}">
+                        <div class="donation-form-grid">
+                            <div class="field-group">
+                                <label>How many items are there?</label>
+                                <input class="stext-111 cl2" type="number" min="1" placeholder="Example: 12" th:field="*{itemCount}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('itemCount')}" th:errors="*{itemCount}">Item count error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Needs washing?</label>
+                                <select class="stext-111 cl2" th:field="*{needsWashing}">
+                                    <option value="">Select option</option>
+                                    <option th:value="true">Yes</option>
+                                    <option th:value="false">No</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('needsWashing')}" th:errors="*{needsWashing}">Washing error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Includes shoes or accessories?</label>
+                                <select class="stext-111 cl2" th:field="*{hasShoesOrAccessories}">
+                                    <option th:value="false">No</option>
+                                    <option th:value="true">Yes</option>
+                                </select>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Image of clothing collection</label>
+                                <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{collectionImageFile}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('collectionImageFile')}" th:errors="*{collectionImageFile}">Image error</span>
+                            </div>
+
+                            <div class="field-group field-wide">
+                                <label>Description of the items</label>
+                                <textarea class="stext-111 cl2" placeholder="Mention clothing types, condition, sizes, stains, and anything we should know." th:field="*{itemDescription}"></textarea>
+                                <span class="error-chip" th:if="${#fields.hasErrors('itemDescription')}" th:errors="*{itemDescription}">Description error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Contact Name</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Full name" th:field="*{contactName}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}">Contact name error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Contact Phone</label>
+                                <input class="stext-111 cl2" type="tel" placeholder="98XXXXXXXX" th:field="*{contactPhone}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}">Contact phone error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>City</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Kathmandu" th:field="*{pickupCity}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('pickupCity')}" th:errors="*{pickupCity}">City error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Area</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Baneshwor" th:field="*{pickupArea}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('pickupArea')}" th:errors="*{pickupArea}">Area error</span>
+                            </div>
+
+                            <div class="field-group field-wide">
+                                <label>Pickup Address</label>
+                                <textarea class="stext-111 cl2" placeholder="House number, street, apartment, gate color, or other pickup instructions." th:field="*{pickupAddress}"></textarea>
+                                <span class="error-chip" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}">Address error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Nearby Landmark</label>
+                                <input class="stext-111 cl2" type="text" placeholder="Near ..." th:field="*{pickupLandmark}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('pickupLandmark')}" th:errors="*{pickupLandmark}">Landmark error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Preferred Pickup Date</label>
+                                <input class="stext-111 cl2" type="date" th:field="*{preferredPickupDate}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('preferredPickupDate')}" th:errors="*{preferredPickupDate}">Date error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Preferred Pickup Time</label>
+                                <select class="stext-111 cl2" th:field="*{preferredPickupWindow}">
+                                    <option value="">Select time</option>
+                                    <option value="Morning, 8 AM - 11 AM">Morning, 8 AM - 11 AM</option>
+                                    <option value="Afternoon, 12 PM - 3 PM">Afternoon, 12 PM - 3 PM</option>
+                                    <option value="Evening, 4 PM - 7 PM">Evening, 4 PM - 7 PM</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('preferredPickupWindow')}" th:errors="*{preferredPickupWindow}">Pickup time error</span>
+                            </div>
+
+                            <div class="field-group">
+                                <label>Other Notes</label>
+                                <textarea class="stext-111 cl2" placeholder="Bag count, parking, call-before-pickup, or fragile items." th:field="*{donationNotes}"></textarea>
+                                <span class="error-chip" th:if="${#fields.hasErrors('donationNotes')}" th:errors="*{donationNotes}">Notes error</span>
+                            </div>
+                        </div>
+
+                        <div class="p-t-12">
+                            <button type="submit" class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 donate-primary-btn">
+                                Submit Donation Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="donate-card donate-list-card p-t-22">
+                <div class="donate-list-head p-b-12">
+                    <h3 class="mtext-109 cl2">My Donation Requests</h3>
+                    <p class="stext-111 cl6">Pickup requests and review status.</p>
+                </div>
+
+                <div th:if="${#lists.isEmpty(donations)}" class="empty-state">
+                    <p class="stext-111 cl6">No donation requests yet.</p>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(donations)}" class="donate-table-wrap">
+                    <table class="donate-list-table">
+                        <tr class="table_head">
+                            <th class="column-1">Image</th>
+                            <th class="column-2">Items</th>
+                            <th class="column-3">Pickup</th>
+                            <th class="column-4">Date</th>
+                            <th class="column-5">Status</th>
+                            <th class="column-6">Reward</th>
+                        </tr>
+                        <tr class="table_row" th:each="donation : ${donations}">
+                            <td class="column-1">
+                                <div class="donation-thumb">
+                                    <img th:if="${donation.collectionImage != null}" th:src="@{/images/uploads/{img}(img=${donation.collectionImage})}" alt="Donation image">
+                                    <img th:if="${donation.collectionImage == null}" th:src="@{/images/product-01.jpg}" alt="Donation image">
+                                </div>
+                            </td>
+                            <td class="column-2">
+                                <span class="donation-title" th:text="|${donation.itemCount} item(s)|">8 item(s)</span>
+                                <span class="donation-meta" th:text="${donation.needsWashing} ? 'Needs washing' : 'Ready to sort'">Ready to sort</span>
+                            </td>
+                            <td class="column-3">
+                                <span class="donation-meta" th:text="|${donation.pickupArea}, ${donation.pickupCity}|">Area, City</span>
+                            </td>
+                            <td class="column-4" th:text="${donation.preferredPickupDate != null ? #temporals.format(donation.preferredPickupDate, 'dd MMM yyyy') : '-'}">12 Mar 2026</td>
+                            <td class="column-5"><span class="status-pill" th:text="${donation.status}">PENDING</span></td>
+                            <td class="column-6" th:text="|${donation.reward} tokens|">25 tokens</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .donate-shell { width: min(95vw, 1400px); margin: 0 auto; }
+        .donate-card { background: #fff; border: 1px solid #eceef5; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 16px rgba(0,0,0,0.03); margin-bottom: 14px; }
+        .donate-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .donate-title-stack { display: flex; flex-direction: column; gap: 2px; }
+        .donate-subtitle,
+        .donate-list-head p { margin: 0; }
+        .donate-action-btn { width: auto; min-width: 170px; padding: 0 18px; background: #fff; }
+        .donate-primary-btn { width: auto; min-width: 220px; }
+        .donation-form-panel { display: none; border-top: 1px solid #edf0f8; padding-top: 12px; margin-top: 2px; }
+        .donation-form-panel.is-open { display: block; }
+        .donation-form-grid { display: grid; grid-template-columns: repeat(4, minmax(165px, 1fr)); gap: 8px 10px; }
+        .field-group { display: flex; flex-direction: column; gap: 4px; }
+        .field-group label { font-size: 12px; color: #55607a; font-weight: 600; }
+        .field-group input, .field-group select, .field-group textarea {
+            width: 100%; border: 1px solid #d6dcea; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; line-height: 1.35;
+        }
+        .field-group textarea { min-height: 60px; resize: vertical; }
+        .field-wide { grid-column: span 4; }
+        .error-chip { color: #b42318; font-size: 11px; }
+        .donate-list-card { padding-bottom: 16px; }
+        .donate-list-head { display: flex; flex-direction: column; gap: 2px; }
+        .donate-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 12px; }
+        .donate-list-table { width: 100%; border-collapse: collapse; min-width: 760px; margin: 0; }
+        .donate-list-table th,
+        .donate-list-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #edf0f8;
+            font-size: 13px;
+            color: #1f2937;
+            vertical-align: middle;
+            text-align: left;
+        }
+        .donate-list-table .table_head th {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #64748b;
+            background: #fbfcfe;
+        }
+        .donate-list-table .table_row:last-child td { border-bottom: none; }
+        .donate-list-table .column-1 { width: 92px; }
+        .donation-thumb {
+            width: 54px;
+            height: 66px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #edf0f8;
+        }
+        .donation-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .donation-title { display: block; font-size: 16px; font-weight: 600; color: #1f2937; }
+        .donation-meta { display: block; color: #475569; }
+        .status-pill {
+            background: #f3f4f6;
+            color: #475569;
+            padding: 4px 9px;
+            border-radius: 999px;
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 18px 14px; text-align: center; background: #fafbff; }
+        @media (max-width: 1220px) {
+            .donation-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+            .field-wide { grid-column: span 3; }
+        }
+        @media (max-width: 900px) {
+            .donation-form-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+            .field-wide { grid-column: span 2; }
+        }
+        @media (max-width: 640px) {
+            .donate-header { flex-direction: column; align-items: flex-start; }
+            .donate-action-btn,
+            .donate-primary-btn { width: 100%; }
+            .donation-form-grid { grid-template-columns: 1fr; }
+            .field-wide { grid-column: span 1; }
+        }
+    </style>
+
+    <script>
+        (function () {
+            const toggleFormButton = document.getElementById("toggleDonationForm");
+            const donationFormPanel = document.getElementById("donationFormPanel");
+
+            const syncFormPanel = (open) => {
+                if (!toggleFormButton || !donationFormPanel) return;
+                donationFormPanel.classList.toggle("is-open", open);
+                toggleFormButton.setAttribute("aria-expanded", open ? "true" : "false");
+            };
+
+            if (toggleFormButton && donationFormPanel) {
+                const startOpen = donationFormPanel.dataset.startOpen === "true";
+                syncFormPanel(startOpen);
+                toggleFormButton.addEventListener("click", () => {
+                    syncFormPanel(!donationFormPanel.classList.contains("is-open"));
+                });
+            }
+        })();
+    </script>
+</main>
+</body>
+</html>

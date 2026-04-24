@@ -168,6 +168,10 @@
 								<a href="/product" th:href="@{/product}">Shop</a>
 							</li>
 
+							<li th:classappend="${activePage == 'donate'} ? ' active-menu'">
+								<a href="/donate" th:href="@{/donate}">Donate</a>
+							</li>
+
 							<li th:classappend="${activePage == 'blog'} ? ' active-menu'">
 								<a href="/blog" th:href="@{/blog}">Blog</a>
 							</li>
@@ -315,6 +319,10 @@
 
 				<li th:classappend="${activePage == 'product'} ? ' active-menu'">
 					<a href="/product" th:href="@{/product}">Shop</a>
+				</li>
+
+				<li th:classappend="${activePage == 'donate'} ? ' active-menu'">
+					<a href="/donate" th:href="@{/donate}">Donate</a>
 				</li>
 
 				<li th:classappend="${activePage == 'blog'} ? ' active-menu'">

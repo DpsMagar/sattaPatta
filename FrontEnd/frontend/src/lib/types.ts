@@ -90,6 +90,46 @@ export type AdminTokenReport = {
     orderedAt: string;
 };
 
+export type AdminDonation = {
+    id: number;
+    donorName: string;
+    donorPhone?: string | null;
+    itemCount: number;
+    itemDescription: string;
+    needsWashing: boolean;
+    hasShoesOrAccessories: boolean;
+    collectionImage?: string | null;
+    contactName?: string | null;
+    contactPhone?: string | null;
+    pickupAddress?: string | null;
+    pickupCity?: string | null;
+    pickupArea?: string | null;
+    pickupLandmark?: string | null;
+    preferredPickupDate?: string | null;
+    preferredPickupWindow?: string | null;
+    donationNotes?: string | null;
+    adminNotes?: string | null;
+    status: DonationStatus;
+    reward?: number | null;
+    requestedAt: string;
+    updatedAt?: string | null;
+};
+
+export type DonationStatus = "REQUESTED" | "PICKUP_PENDING" | "DONATION_PENDING" | "COMPLETED" | "REJECTED";
+
+export type AdminDonationReport = {
+    totalRequests: number;
+    requested: number;
+    pickupPending: number;
+    donationPending: number;
+    completed: number;
+    rejected: number;
+    totalItems: number;
+    washingNeeded: number;
+    estimatedRewards: number;
+    recentDonations: AdminDonation[];
+};
+
 export type AdminUser = {
     id: number;
     name: string;

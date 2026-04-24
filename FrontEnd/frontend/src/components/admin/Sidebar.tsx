@@ -39,6 +39,17 @@ const headerMenus: HeaderMenu[] = [
         ],
     },
     {
+        id: "donation",
+        label: "Donation",
+        type: "dropdown",
+        items: [
+            { label: "Donation Request", href: "/admin/donation-requests" },
+            { label: "Pickup Pending", href: "/admin/pickup-pending" },
+            { label: "Donation Pending", href: "/admin/donation-pending" },
+            { label: "Donation Report", href: "/admin/donation-report" },
+        ],
+    },
+    {
         id: "setups",
         label: "Setups",
         type: "dropdown",

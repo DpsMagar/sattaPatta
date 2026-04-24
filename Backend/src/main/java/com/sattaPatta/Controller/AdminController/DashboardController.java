@@ -1,6 +1,7 @@
 package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
+import com.sattaPatta.DTO.Admin.AdminDonationActionRequest;
 import com.sattaPatta.DTO.Admin.AdminDonationReportResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationUpdateRequest;
@@ -105,6 +106,14 @@ public class DashboardController {
             @Valid @RequestBody AdminDonationUpdateRequest request
     ) {
         return ResponseEntity.ok(donationService.updateDonation(id, request));
+    }
+
+    @PostMapping("/donations/{id}/actions")
+    public ResponseEntity<AdminDonationResponse> actionDonation(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminDonationActionRequest request
+    ) {
+        return ResponseEntity.ok(donationService.applyAction(id, request.getAction()));
     }
 
     @PatchMapping("/orders/{id}")

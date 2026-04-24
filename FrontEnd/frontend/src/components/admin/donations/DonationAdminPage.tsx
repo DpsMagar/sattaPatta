@@ -35,8 +35,9 @@ type DonationAdminPageProps = {
     report?: boolean;
 };
 
+type DonationAction = "APPROVE" | "REJECT" | "MARK_PICKED_UP" | "MARK_DONATED";
+
 type EditDraft = {
-    status: DonationStatus;
     reward: string;
     adminNotes: string;
     contactName: string;
@@ -50,7 +51,6 @@ type EditDraft = {
 };
 
 const toDraft = (donation: AdminDonation): EditDraft => ({
-    status: donation.status,
     reward: String(donation.reward ?? 0),
     adminNotes: donation.adminNotes ?? "",
     contactName: donation.contactName ?? "",
@@ -62,6 +62,22 @@ const toDraft = (donation: AdminDonation): EditDraft => ({
     preferredPickupDate: donation.preferredPickupDate ?? "",
     preferredPickupWindow: donation.preferredPickupWindow ?? "",
 });
+
+const statusActions = (status: DonationStatus): Array<{ action: DonationAction; label: string; tone?: "danger" }> => {
+    switch (status) {
+        case "REQUESTED":
+            return [
+                { action: "APPROVE", label: "Approve" },
+                { action: "REJECT", label: "Reject", tone: "danger" },
+            ];
+        case "PICKUP_PENDING":
+            return [{ action: "MARK_PICKED_UP", label: "Mark Picked Up" }];
+        case "DONATION_PENDING":
+            return [{ action: "MARK_DONATED", label: "Mark Donated" }];
+        default:
+            return [];
+    }
+};
 
 export default function DonationAdminPage({ title, description, status, report = false }: DonationAdminPageProps) {
     const [rows, setRows] = useState<AdminDonation[]>([]);
@@ -126,6 +142,24 @@ export default function DonationAdminPage({ title, description, status, report =
         setDraft(null);
     };
 
+    const runAction = async (row: AdminDonation, action: DonationAction) => {
+        setSaving(row.id);
+        setError(null);
+        try {
+            const updated = await apiJson<AdminDonation>(`/admin/donations/${row.id}/actions`, {
+                method: "POST",
+                body: JSON.stringify({ action }),
+            });
+            setViewTarget((current) => (current?.id === updated.id ? updated : current));
+            setEditTarget((current) => (current?.id === updated.id ? updated : current));
+            await loadData();
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Unable to update donation status");
+        } finally {
+            setSaving(null);
+        }
+    };
+
     const saveEdit = async () => {
         if (!editTarget || !draft) return;
         setSaving(editTarget.id);
@@ -186,6 +220,17 @@ export default function DonationAdminPage({ title, description, status, report =
                             </div>
                         </div>
                         <div className="modal-footer">
+                            {statusActions(viewTarget.status).map((item) => (
+                                <button
+                                    key={item.action}
+                                    className={`btn ${item.tone === "danger" ? "btn-danger" : "btn-secondary"}`}
+                                    type="button"
+                                    disabled={saving === viewTarget.id}
+                                    onClick={() => void runAction(viewTarget, item.action)}
+                                >
+                                    {item.label}
+                                </button>
+                            ))}
                             <button className="btn btn-primary" type="button" onClick={() => openEdit(viewTarget)}>Edit</button>
                             <button className="btn btn-cancel" type="button" onClick={() => setViewTarget(null)}>Close</button>
                         </div>
@@ -205,7 +250,7 @@ export default function DonationAdminPage({ title, description, status, report =
                         </div>
                         <div className="modal-body">
                             <div className="donation-edit-grid">
-                                <label>Status<select value={draft.status} onChange={(event) => setDraft({ ...draft, status: event.target.value as DonationStatus })}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                                <label>Status<input value={statusLabels[editTarget.status]} readOnly /></label>
                                 <label>Reward<input type="number" min="0" value={draft.reward} onChange={(event) => setDraft({ ...draft, reward: event.target.value })} /></label>
                                 <label>Contact Name<input value={draft.contactName} onChange={(event) => setDraft({ ...draft, contactName: event.target.value })} /></label>
                                 <label>Contact Phone<input value={draft.contactPhone} onChange={(event) => setDraft({ ...draft, contactPhone: event.target.value })} /></label>
@@ -288,7 +333,22 @@ export default function DonationAdminPage({ title, description, status, report =
                             <td><span className={`badge ${statusBadgeClass(row.status)}`}>{statusLabels[row.status]}</span></td>
                             <td>{row.reward ?? 0} tokens</td>
                             <td>{formatDate(row.requestedAt)}</td>
-                            <td><div className="table-actions"><button className="link-action" onClick={() => setViewTarget(row)}>View</button><button className="link-action warn" onClick={() => openEdit(row)}>Edit</button></div></td>
+                            <td>
+                                <div className="table-actions donation-actions">
+                                    {statusActions(row.status).map((item) => (
+                                        <button
+                                            key={item.action}
+                                            className={`link-action ${item.tone === "danger" ? "danger" : ""}`}
+                                            disabled={saving === row.id}
+                                            onClick={() => void runAction(row, item.action)}
+                                        >
+                                            {item.label}
+                                        </button>
+                                    ))}
+                                    <button className="link-action" onClick={() => setViewTarget(row)}>View</button>
+                                    <button className="link-action warn" onClick={() => openEdit(row)}>Edit</button>
+                                </div>
+                            </td>
                         </tr>
                     ))}
                     </tbody>
@@ -320,8 +380,12 @@ export default function DonationAdminPage({ title, description, status, report =
                 .detail-grid p { margin-top: 4px; color: #2b3648; }
                 .btn { border: 1px solid #d5ddeb; border-radius: 8px; padding: 10px 14px; font-weight: 800; cursor: pointer; }
                 .btn-primary { background: #12b981; border-color: #12b981; color: #fff; }
+                .btn-secondary { background: #eff6ff; border-color: #c7dcff; color: #1459a6; }
+                .btn-danger { background: #fff1f2; border-color: #fecdd3; color: #b42318; }
                 .btn-cancel { background: #fff; color: #445266; }
                 .close-btn { border: 0; background: transparent; font-size: 26px; cursor: pointer; color: #617089; }
+                .donation-actions { flex-wrap: wrap; gap: 8px; }
+                .link-action.danger { color: #b42318; }
                 @media (max-width: 760px) {
                     .donation-edit-grid, .detail-grid, .donation-report-grid { grid-template-columns: 1fr; }
                 }

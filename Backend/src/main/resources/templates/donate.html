@@ -30,6 +30,12 @@
                     <div class="p-b-12" th:if="${errorMessage}">
                         <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${errorMessage}">Unable to submit donation.</div>
                     </div>
+                    <div class="p-b-12 donation-edit-banner" th:if="${editingDonationId != null}">
+                        <div class="stext-111 cl2">
+                            Editing donation request <strong th:text="|#${editingDonationId}|">#1</strong>. Only requested donations can be changed.
+                            <a th:href="@{/donate}" class="donation-edit-cancel">Cancel edit</a>
+                        </div>
+                    </div>
 
                     <form th:action="@{/donations}" method="post" enctype="multipart/form-data" th:object="${donationForm}">
                         <div class="donation-form-grid">
@@ -58,8 +64,9 @@
                             </div>
 
                             <div class="field-group">
-                                <label>Image of clothing collection</label>
+                                <label th:text="${editingDonationId != null} ? 'Update collection image' : 'Image of clothing collection'">Image of clothing collection</label>
                                 <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{collectionImageFile}">
+                                <span class="field-help" th:if="${editingDonationId != null}">Leave blank to keep the current image.</span>
                                 <span class="error-chip" th:if="${#fields.hasErrors('collectionImageFile')}" th:errors="*{collectionImageFile}">Image error</span>
                             </div>
 
@@ -130,9 +137,18 @@
                         </div>
 
                         <div class="p-t-12">
-                            <button type="submit" class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 donate-primary-btn">
-                                Submit Donation Request
-                            </button>
+                            <div class="donation-submit-row">
+                                <button th:if="${editingDonationId == null}" type="submit" class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 donate-primary-btn">
+                                    Submit Donation Request
+                                </button>
+                                <button th:if="${editingDonationId != null}"
+                                        type="submit"
+                                        class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04 donate-primary-btn"
+                                        th:formaction="@{/donations/{id}/edit(id=${editingDonationId})}">
+                                    Update Donation Request
+                                </button>
+                                <a th:if="${editingDonationId != null}" th:href="@{/donate}" class="donation-inline-cancel">Cancel</a>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -157,6 +173,7 @@
                             <th class="column-4">Date</th>
                             <th class="column-5">Status</th>
                             <th class="column-6">Reward</th>
+                            <th class="column-7">Action</th>
                         </tr>
                         <tr class="table_row" th:each="donation : ${donations}">
                             <td class="column-1">
@@ -173,8 +190,16 @@
                                 <span class="donation-meta" th:text="|${donation.pickupArea}, ${donation.pickupCity}|">Area, City</span>
                             </td>
                             <td class="column-4" th:text="${donation.preferredPickupDate != null ? #temporals.format(donation.preferredPickupDate, 'dd MMM yyyy') : '-'}">12 Mar 2026</td>
-                            <td class="column-5"><span class="status-pill" th:text="${donation.status}">PENDING</span></td>
+                            <td class="column-5"><span class="status-pill" th:text="${donation.status == 'REQUESTED' or donation.status == 'PENDING' ? 'Requested' : donation.status == 'PICKUP_PENDING' ? 'Pickup Pending' : donation.status == 'DONATION_PENDING' ? 'Donation Pending' : donation.status == 'COMPLETED' ? 'Donated' : donation.status == 'REJECTED' ? 'Rejected' : donation.status}">PENDING</span></td>
                             <td class="column-6" th:text="|${donation.reward} tokens|">25 tokens</td>
+                            <td class="column-7">
+                                <a th:if="${donation.status == 'REQUESTED' or donation.status == 'PENDING'}"
+                                   th:href="@{/donate(edit=${donation.id})}"
+                                   class="donation-row-action">
+                                    Edit
+                                </a>
+                                <span th:if="${donation.status != 'REQUESTED' and donation.status != 'PENDING'}" class="donation-locked-label">Locked</span>
+                            </td>
                         </tr>
                     </table>
                 </div>
@@ -200,8 +225,14 @@
             width: 100%; border: 1px solid #d6dcea; border-radius: 8px; padding: 7px 9px; font-size: 12px; background: #fff; line-height: 1.35;
         }
         .field-group textarea { min-height: 60px; resize: vertical; }
+        .field-help { color: #64748b; font-size: 11px; }
         .field-wide { grid-column: span 4; }
         .error-chip { color: #b42318; font-size: 11px; }
+        .donation-edit-banner { background: #f8fbff; border: 1px solid #d6e4ff; border-radius: 10px; padding: 10px 12px; }
+        .donation-edit-cancel,
+        .donation-inline-cancel,
+        .donation-row-action { color: #0f6cbd; font-weight: 600; text-decoration: none; }
+        .donation-submit-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
         .donate-list-card { padding-bottom: 16px; }
         .donate-list-head { display: flex; flex-direction: column; gap: 2px; }
         .donate-table-wrap { overflow: auto; border: 1px solid #edf0f8; border-radius: 12px; }
@@ -247,6 +278,7 @@
             letter-spacing: 0.04em;
             text-transform: uppercase;
         }
+        .donation-locked-label { color: #94a3b8; font-size: 12px; }
         .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 18px 14px; text-align: center; background: #fafbff; }
         @media (max-width: 1220px) {
             .donation-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }

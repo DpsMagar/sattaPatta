@@ -25,6 +25,12 @@ public class AdminDonationService {
             "COMPLETED",
             "REJECTED"
     );
+    private static final Set<String> ALLOWED_ACTIONS = Set.of(
+            "APPROVE",
+            "REJECT",
+            "MARK_PICKED_UP",
+            "MARK_DONATED"
+    );
 
     private final DonationRepository donationRepository;
 
@@ -62,7 +68,7 @@ public class AdminDonationService {
 
         String status = normalizeStatus(request.getStatus());
         if (status != null) {
-            donation.setStatus(status);
+            transitionStatus(donation, status);
         }
         if (request.getReward() != null) {
             donation.setReward(request.getReward());
@@ -93,6 +99,22 @@ public class AdminDonationService {
         }
         if (request.getPreferredPickupWindow() != null) {
             donation.setPreferredPickupWindow(trimToNull(request.getPreferredPickupWindow()));
+        }
+
+        return toResponse(donationRepository.save(donation));
+    }
+
+    @Transactional
+    public AdminDonationResponse applyAction(Long id, String action) {
+        Donation donation = donationRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Donation request not found"));
+
+        switch (normalizeAction(action)) {
+            case "APPROVE" -> transitionStatus(donation, "PICKUP_PENDING");
+            case "REJECT" -> transitionStatus(donation, "REJECTED");
+            case "MARK_PICKED_UP" -> transitionStatus(donation, "DONATION_PENDING");
+            case "MARK_DONATED" -> transitionStatus(donation, "COMPLETED");
+            default -> throw new IllegalArgumentException("Unsupported donation action");
         }
 
         return toResponse(donationRepository.save(donation));
@@ -141,11 +163,42 @@ public class AdminDonationService {
         return normalized;
     }
 
+    private String normalizeAction(String action) {
+        if (action == null || action.isBlank()) {
+            throw new IllegalArgumentException("Donation action is required");
+        }
+        String normalized = action.trim().toUpperCase(Locale.ROOT);
+        if (!ALLOWED_ACTIONS.contains(normalized)) {
+            throw new IllegalArgumentException("Unsupported donation action");
+        }
+        return normalized;
+    }
+
     private String resolveStatus(String status) {
         if (status == null || status.isBlank() || "PENDING".equalsIgnoreCase(status)) {
             return "REQUESTED";
         }
         return status.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private void transitionStatus(Donation donation, String targetStatus) {
+        String currentStatus = resolveStatus(donation.getStatus());
+        if (currentStatus.equals(targetStatus)) {
+            return;
+        }
+
+        boolean allowed = switch (currentStatus) {
+            case "REQUESTED" -> "PICKUP_PENDING".equals(targetStatus) || "REJECTED".equals(targetStatus);
+            case "PICKUP_PENDING" -> "DONATION_PENDING".equals(targetStatus);
+            case "DONATION_PENDING" -> "COMPLETED".equals(targetStatus);
+            default -> false;
+        };
+
+        if (!allowed) {
+            throw new IllegalArgumentException("Invalid donation status transition from " + currentStatus + " to " + targetStatus);
+        }
+
+        donation.setStatus(targetStatus);
     }
 
     private String trimToNull(String value) {

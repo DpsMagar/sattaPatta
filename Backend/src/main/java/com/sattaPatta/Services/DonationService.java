@@ -30,27 +30,14 @@ public class DonationService {
 
     public Donation createDonation(DonationRequest request) {
         User user = resolveCurrentUser();
-        String collectionImage = storeImage(request.getCollectionImageFile());
+        String collectionImage = storeImage(request.getCollectionImageFile(), true);
 
         Donation donation = Donation.builder()
                 .user(user)
-                .itemCount(request.getItemCount())
-                .itemDescription(request.getItemDescription())
-                .needsWashing(request.getNeedsWashing())
-                .hasShoesOrAccessories(Boolean.TRUE.equals(request.getHasShoesOrAccessories()))
                 .collectionImage(collectionImage)
-                .contactName(request.getContactName())
-                .contactPhone(request.getContactPhone())
-                .pickupAddress(request.getPickupAddress())
-                .pickupCity(request.getPickupCity())
-                .pickupArea(request.getPickupArea())
-                .pickupLandmark(request.getPickupLandmark())
-                .preferredPickupDate(request.getPreferredPickupDate())
-                .preferredPickupWindow(request.getPreferredPickupWindow())
-                .donationNotes(request.getDonationNotes())
                 .status("REQUESTED")
-                .reward(estimateReward(request.getItemCount()))
                 .build();
+        applyRequest(donation, request);
 
         return donationRepository.save(donation);
     }
@@ -59,11 +46,74 @@ public class DonationService {
         return donationRepository.findByUserOrderByCreatedAtDesc(resolveCurrentUser());
     }
 
+    public DonationRequest getEditableDonation(Long id) {
+        Donation donation = getOwnedDonation(id);
+        ensureEditable(donation);
+
+        DonationRequest request = new DonationRequest();
+        request.setItemCount(donation.getItemCount());
+        request.setItemDescription(donation.getItemDescription());
+        request.setNeedsWashing(donation.getNeedsWashing());
+        request.setHasShoesOrAccessories(Boolean.TRUE.equals(donation.getHasShoesOrAccessories()));
+        request.setContactName(donation.getContactName());
+        request.setContactPhone(donation.getContactPhone());
+        request.setPickupAddress(donation.getPickupAddress());
+        request.setPickupCity(donation.getPickupCity());
+        request.setPickupArea(donation.getPickupArea());
+        request.setPickupLandmark(donation.getPickupLandmark());
+        request.setPreferredPickupDate(donation.getPreferredPickupDate());
+        request.setPreferredPickupWindow(donation.getPreferredPickupWindow());
+        request.setDonationNotes(donation.getDonationNotes());
+        return request;
+    }
+
+    public Donation updateDonation(Long id, DonationRequest request) {
+        Donation donation = getOwnedDonation(id);
+        ensureEditable(donation);
+
+        MultipartFile collectionImageFile = request.getCollectionImageFile();
+        if (collectionImageFile != null && !collectionImageFile.isEmpty()) {
+            donation.setCollectionImage(storeImage(collectionImageFile, false));
+        }
+
+        applyRequest(donation, request);
+        return donationRepository.save(donation);
+    }
+
     private int estimateReward(Integer itemCount) {
         if (itemCount == null || itemCount <= 0) {
             return 0;
         }
         return Math.min(itemCount * 5, 100);
+    }
+
+    private void applyRequest(Donation donation, DonationRequest request) {
+        donation.setItemCount(request.getItemCount());
+        donation.setItemDescription(request.getItemDescription());
+        donation.setNeedsWashing(request.getNeedsWashing());
+        donation.setHasShoesOrAccessories(Boolean.TRUE.equals(request.getHasShoesOrAccessories()));
+        donation.setContactName(request.getContactName());
+        donation.setContactPhone(request.getContactPhone());
+        donation.setPickupAddress(request.getPickupAddress());
+        donation.setPickupCity(request.getPickupCity());
+        donation.setPickupArea(request.getPickupArea());
+        donation.setPickupLandmark(request.getPickupLandmark());
+        donation.setPreferredPickupDate(request.getPreferredPickupDate());
+        donation.setPreferredPickupWindow(request.getPreferredPickupWindow());
+        donation.setDonationNotes(request.getDonationNotes());
+        donation.setReward(estimateReward(request.getItemCount()));
+    }
+
+    private Donation getOwnedDonation(Long id) {
+        User user = resolveCurrentUser();
+        return donationRepository.findByIdAndUser(id, user)
+                .orElseThrow(() -> new IllegalArgumentException("Donation request not found"));
+    }
+
+    private void ensureEditable(Donation donation) {
+        if (!"REQUESTED".equals(resolveStatus(donation.getStatus()))) {
+            throw new IllegalStateException("Only requested donations can be edited");
+        }
     }
 
     private User resolveCurrentUser() {
@@ -76,8 +126,11 @@ public class DonationService {
                 .orElseThrow(() -> new IllegalStateException("Your account could not be found"));
     }
 
-    private String storeImage(MultipartFile file) {
+    private String storeImage(MultipartFile file, boolean required) {
         if (file == null || file.isEmpty()) {
+            if (!required) {
+                return null;
+            }
             throw new IllegalStateException("Collection image is required");
         }
 
@@ -102,5 +155,12 @@ public class DonationService {
         } catch (IOException ex) {
             throw new IllegalStateException("Unable to store image. Please try again.");
         }
+    }
+
+    private String resolveStatus(String status) {
+        if (status == null || status.isBlank() || "PENDING".equalsIgnoreCase(status)) {
+            return "REQUESTED";
+        }
+        return status.trim().toUpperCase(Locale.ROOT);
     }
 }

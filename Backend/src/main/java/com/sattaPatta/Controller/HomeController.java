@@ -199,9 +199,22 @@ public class HomeController {
     }
 
     @GetMapping("/donate")
-    public String donate(Model model) {
+    public String donate(
+            @RequestParam(value = "edit", required = false) Long editDonationId,
+            Model model
+    ) {
         if (!model.containsAttribute("donationForm")) {
-            model.addAttribute("donationForm", new DonationRequest());
+            if (editDonationId != null) {
+                try {
+                    model.addAttribute("donationForm", donationService.getEditableDonation(editDonationId));
+                    model.addAttribute("editingDonationId", editDonationId);
+                } catch (IllegalArgumentException | IllegalStateException ex) {
+                    model.addAttribute("donationForm", new DonationRequest());
+                    model.addAttribute("errorMessage", ex.getMessage());
+                }
+            } else {
+                model.addAttribute("donationForm", new DonationRequest());
+            }
         }
         model.addAttribute("donations", donationService.getMyDonations());
         return "donate";
@@ -213,14 +226,7 @@ public class HomeController {
             BindingResult bindingResult,
             RedirectAttributes redirectAttributes
     ) {
-        if (donationForm.getCollectionImageFile() == null || donationForm.getCollectionImageFile().isEmpty()) {
-            bindingResult.addError(new FieldError("donationForm", "collectionImageFile", "Collection image is required"));
-        } else {
-            String contentType = donationForm.getCollectionImageFile().getContentType();
-            if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
-                bindingResult.addError(new FieldError("donationForm", "collectionImageFile", "Only image uploads are allowed"));
-            }
-        }
+        validateDonationImage("donationForm", donationForm, bindingResult, true);
 
         if (bindingResult.hasErrors()) {
             redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.donationForm", bindingResult);
@@ -239,6 +245,42 @@ public class HomeController {
             ex.printStackTrace();
             redirectAttributes.addFlashAttribute("errorMessage", "Unable to submit donation request. Please try again.");
             redirectAttributes.addFlashAttribute("donationForm", donationForm);
+        }
+
+        return "redirect:/donate";
+    }
+
+    @PostMapping("/donations/{id}/edit")
+    public String updateDonation(
+            @PathVariable("id") Long donationId,
+            @Valid @ModelAttribute("donationForm") DonationRequest donationForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
+    ) {
+        validateDonationImage("donationForm", donationForm, bindingResult, false);
+
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.donationForm", bindingResult);
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+            redirectAttributes.addFlashAttribute("editingDonationId", donationId);
+            redirectAttributes.addFlashAttribute("errorMessage", "Please fix the highlighted donation details.");
+            return "redirect:/donate?edit=" + donationId;
+        }
+
+        try {
+            donationService.updateDonation(donationId, donationForm);
+            redirectAttributes.addFlashAttribute("successMessage", "Donation request updated successfully.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+            redirectAttributes.addFlashAttribute("editingDonationId", donationId);
+            return "redirect:/donate?edit=" + donationId;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to update donation request. Please try again.");
+            redirectAttributes.addFlashAttribute("donationForm", donationForm);
+            redirectAttributes.addFlashAttribute("editingDonationId", donationId);
+            return "redirect:/donate?edit=" + donationId;
         }
 
         return "redirect:/donate";
@@ -429,6 +471,25 @@ public class HomeController {
             if (itemForm.getCustomCategory() == null || itemForm.getCustomCategory().isBlank()) {
                 bindingResult.addError(new FieldError(objectName, "customCategory", "Please specify the category"));
             }
+        }
+    }
+
+    private void validateDonationImage(
+            String objectName,
+            DonationRequest donationForm,
+            BindingResult bindingResult,
+            boolean required
+    ) {
+        if (donationForm.getCollectionImageFile() == null || donationForm.getCollectionImageFile().isEmpty()) {
+            if (required) {
+                bindingResult.addError(new FieldError(objectName, "collectionImageFile", "Collection image is required"));
+            }
+            return;
+        }
+
+        String contentType = donationForm.getCollectionImageFile().getContentType();
+        if (contentType == null || !contentType.toLowerCase().startsWith("image/")) {
+            bindingResult.addError(new FieldError(objectName, "collectionImageFile", "Only image uploads are allowed"));
         }
     }
 

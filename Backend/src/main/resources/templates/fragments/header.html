@@ -280,37 +280,6 @@
 
 		<!-- Menu Mobile -->
 		<div class="menu-mobile">
-			<ul class="topbar-mobile">
-				<li>
-					<div class="left-top-bar">
-						Free shipping for standard order over $100
-					</div>
-				</li>
-
-				<li>
-					<div class="right-top-bar flex-w h-full">
-						<a href="/" th:href="@{/}" class="flex-c-m p-lr-10 trans-04">
-							Help & FAQs
-						</a>
-
-						<a th:if="${isLoggedIn}" href="/account" th:href="@{/account}" class="flex-c-m p-lr-10 trans-04">
-							My Account
-						</a>
-
-						<a th:if="${!isLoggedIn}" href="/login" th:href="@{/login}" class="flex-c-m p-lr-10 trans-04">
-							Login
-						</a>
-
-						<a href="/" th:href="@{/}" class="flex-c-m p-lr-10 trans-04">
-							EN
-						</a>
-
-						<a href="/" th:href="@{/}" class="flex-c-m p-lr-10 trans-04">
-							USD
-						</a>
-					</div>
-				</li>
-			</ul>
 
 			<ul class="main-menu-m">
 				<li th:classappend="${activePage == 'home'} ? ' active-menu'">

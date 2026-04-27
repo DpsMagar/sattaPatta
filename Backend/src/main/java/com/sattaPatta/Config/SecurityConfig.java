@@ -72,6 +72,11 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers( "/manifest.json",
+                                "/sw.js",
+                                "/icons/**",
+                                "/css/**",
+                                "/js/**").permitAll()
                         .requestMatchers("/api/products", "/api/items/*/quick-view").permitAll()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .anyRequest().authenticated()
@@ -99,7 +104,10 @@ public class SecurityConfig {
                                 "/contact", "/contact/**",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
                                 "/wallet/tokens/khalti/callback",
-                                "/checkout/esewa/success", "/checkout/esewa/failure"
+                                "/checkout/esewa/success", "/checkout/esewa/failure",
+                                "/manifest.json",
+                                "/sw.js",
+                                "/icons/**"
                         ).permitAll()
                         .anyRequest().authenticated()
                 )

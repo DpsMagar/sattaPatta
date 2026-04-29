@@ -52,7 +52,7 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class HomeController {
 
     private static final int PRODUCT_PAGE_SIZE = 8;
-    private static final int HOME_PRODUCT_PAGE_SIZE = 20;
+    private static final int HOME_PRODUCT_PAGE_SIZE = 16;
     private static final int MAX_PRODUCT_PAGE_SIZE = 32;
 
     private final CustomerItemService customerItemService;

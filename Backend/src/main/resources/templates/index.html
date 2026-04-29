@@ -69,7 +69,7 @@
 
 
 	<!-- Product -->
-	<section class="bg0 p-t-23 p-b-140"
+	<section class="bg0 p-t-23 p-b-70"
 			 data-home-product-listing-page="true"
 			 th:attr="data-product-limit=${productLimit},data-has-more-products=${hasMoreProducts},data-product-total=${productTotal}">
 		<div class="container">
@@ -147,88 +147,132 @@
 			</div>
 		</div>
 	</section>
-			<section style="padding: 20px 0; font-family: Arial, sans-serif; background: #fff; color: #000;">
-				<div style="display: flex; gap: 60px; flex-wrap: wrap; max-width: 80%; margin: 0 auto;">
-					<!-- LEFT SIDE -->
-					<div style="flex: 1; min-width: 300px;">
-						<h2 style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 32px; font-weight: 700; color: #000;">
-							Why use Thrift+?
-						</h2>
+			<section style="padding: 3rem 0; background: #fff; color: #000;">
+				<div style="max-width: 80%; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
 
-						<div style="display: flex; gap: 20px; margin-bottom: 36px; align-items: flex-start;">
-							<img src="http://localhost:8080/images/product-01.jpg" style="width: 100px; height: 100px; object-fit: cover; flex-shrink: 0;">
+					<!-- LEFT: Why use Thrift+ -->
+					<div>
+						<p style="font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; color: #888; margin-bottom: 1.5rem;">Why use Thrift+?</p>
+
+						<!-- Feature 1 -->
+						<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 1.5rem;">
+							<div style="width: 40px; height: 40px; border-radius: 8px; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/>
+								</svg>
+							</div>
 							<div>
-								<h3 style="font-size: 15px; font-weight: 700; margin: 0 0 8px; letter-spacing: 0.5px; color: #000;">Quality assured</h3>
-								<p style="font-size: 14px; color: #333; line-height: 1.7; margin: 0;">
-									We quality check every single item on Thrift+. No more surprise stains or fake brands.
-								</p>
+								<h3 style="font-size: 14px; font-weight: 700; color: #000; margin: 0 0 5px;">Quality assured</h3>
+								<p style="font-size: 13px; color: #555; line-height: 1.65; margin: 0;">Every item is individually checked. No surprise stains, no fake brands — ever.</p>
 							</div>
 						</div>
 
-						<div style="display: flex; gap: 20px; margin-bottom: 36px; align-items: flex-start;">
-							<img src="http://localhost:8080/images/product-01.jpg" style="width: 100px; height: 100px; object-fit: cover; flex-shrink: 0;">
+						<div style="width: 100%; height: 0.3px; background: #e0e0e0; margin: 1.5rem 0;"></div>
+
+						<!-- Feature 2 -->
+						<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 1.5rem;">
+							<div style="width: 40px; height: 40px; border-radius: 8px; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+									<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M12 12v4"/><path d="M10 14h4"/>
+								</svg>
+							</div>
 							<div>
-								<h3 style="font-size: 15px; font-weight: 700; margin: 0 0 8px; letter-spacing: 0.5px; color: #000;">Hassle-free</h3>
-								<p style="font-size: 14px; color: #333; line-height: 1.7; margin: 0;">
-									Your pre-loved packages come straight from our warehouse. With moneyback guarantees and 30 day returns.
-								</p>
+								<h3 style="font-size: 14px; font-weight: 700; color: #000; margin: 0 0 5px;">Hassle-free</h3>
+								<p style="font-size: 13px; color: #555; line-height: 1.65; margin: 0;">Ships straight from our warehouse. Moneyback guarantees and 30-day returns included.</p>
 							</div>
 						</div>
 
-						<div style="display: flex; gap: 20px; margin-bottom: 36px; align-items: flex-start;">
-							<img src="http://localhost:8080/images/product-01.jpg" style="width: 100px; height: 100px; object-fit: cover; flex-shrink: 0;">
+						<div style="width: 100%; height: 0.3px; background: #e0e0e0; margin: 1.5rem 0;"></div>
+
+						<!-- Feature 3 -->
+						<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 1.5rem;">
+							<div style="width: 40px; height: 40px; border-radius: 8px; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+									<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+								</svg>
+							</div>
 							<div>
-								<h3 style="font-size: 15px; font-weight: 700; margin: 0 0 8px; letter-spacing: 0.5px; color: #000;">Closing the loop</h3>
-								<p style="font-size: 14px; color: #333; line-height: 1.7; margin: 0;">
-									We make it easier to shop and resell pre-loved clothes. We partner with major brands to end fashion waste.
-								</p>
+								<h3 style="font-size: 14px; font-weight: 700; color: #000; margin: 0 0 5px;">Closing the loop</h3>
+								<p style="font-size: 13px; color: #555; line-height: 1.65; margin: 0;">We partner with major brands to make reselling easy and end fashion waste for good.</p>
+							</div>
+						</div>
+
+						<div style="width: 100%; height: 0.3px; background: #e0e0e0; margin: 1.5rem 0;"></div>
+
+						<!-- Feature 4 -->
+						<div style="display: flex; gap: 14px; align-items: flex-start; margin-bottom: 1.5rem;">
+							<div style="width: 40px; height: 40px; border-radius: 8px; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+									<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v6l4 2"/>
+								</svg>
+							</div>
+							<div>
+								<h3 style="font-size: 14px; font-weight: 700; color: #000; margin: 0 0 5px;">Save more, spend less</h3>
+								<p style="font-size: 13px; color: #555; line-height: 1.65; margin: 0;">Get premium brands at a fraction of the price. Great fashion shouldn't cost the earth — literally.</p>
 							</div>
 						</div>
 					</div>
 
-					<!-- RIGHT SIDE -->
-					<div style="flex: 1; min-width: 300px;">
-						<h2 style="font-size: 13px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 32px; font-weight: 700; color: #000;">
-							Hear it from the thrifters
-						</h2>
+					<!-- RIGHT: Testimonials -->
+					<div>
+						<p style="font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; color: #888; margin-bottom: 1.5rem;">Hear it from the thrifters</p>
 
-						<div style="display: flex; align-items: stretch; margin-bottom: 24px;">
-							<img src="http://localhost:8080/images/product-01.jpg" style="width: 130px; height: 130px; object-fit: cover; flex-shrink: 0;">
-							<div style="background: #f4f4f4; padding: 20px; flex: 1; border-left: 3px solid #000;">
-								<p style="font-size: 14px; color: #333; line-height: 1.7; margin: 0 0 10px;">
-									"I love secondhand for so many reasons, you can get beautiful vintage pieces that just aren't available anymore and buy brands that you couldn't always afford new. It's also a lovely way of looking after the environment."
-								</p>
-								<div style="font-size: 13px; font-weight: 700; color: #000;">Tracey, @traceyheath_</div>
+						<!-- Review 1 -->
+						<div style="padding: 1rem 1.25rem; background: #fff; border: 0.5px solid #e0e0e0; border-radius: 12px; margin-bottom: 1rem;">
+							<div style="display: flex; gap: 2px; margin-bottom: 8px;">
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+							</div>
+							<p style="font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 10px; font-style: italic;">"You can get beautiful vintage pieces that just aren't available anymore, and buy brands you couldn't always afford new. It's also a lovely way of looking after the environment."</p>
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<div style="width: 32px; height: 32px; border-radius: 50%; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #555; flex-shrink: 0;">TH</div>
+								<div>
+									<div style="font-size: 13px; font-weight: 700; color: #000;">Tracey</div>
+									<div style="font-size: 12px; color: #999;">@traceyheath_</div>
+								</div>
 							</div>
 						</div>
 
-						<div style="display: flex; align-items: stretch; margin-bottom: 24px; flex-direction: row-reverse;">
-							<img src="http://localhost:8080/images/product-01.jpg" style="width: 130px; height: 130px; object-fit: cover; flex-shrink: 0;">
-							<div style="background: #f4f4f4; padding: 20px; flex: 1; border-right: 3px solid #000;">
-								<p style="font-size: 14px; color: #333; line-height: 1.7; margin: 0 0 10px;">
-									"Websites like Thrift+ mean buying new is no longer the only easy option. I believe in quality over quantity and giving clothes the longest life possible. I couldn't recommend Thrift+ enough!"
-								</p>
-								<div style="font-size: 13px; font-weight: 700; color: #000;">Kitty, @rabbit_testino</div>
+						<!-- Review 2 -->
+						<div style="padding: 1rem 1.25rem; background: #fff; border: 0.5px solid #e0e0e0; border-radius: 12px; margin-bottom: 1rem;">
+							<div style="display: flex; gap: 2px; margin-bottom: 8px;">
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+								<svg width="12" height="12" viewBox="0 0 12 12" fill="#BA7517"><polygon points="6,1 7.5,4.5 11,5 8.5,7.5 9,11 6,9 3,11 3.5,7.5 1,5 4.5,4.5"/></svg>
+							</div>
+							<p style="font-size: 13px; color: #555; line-height: 1.7; margin: 0 0 10px; font-style: italic;">"Websites like Thrift+ mean buying new is no longer the only easy option. I believe in quality over quantity and giving clothes the longest life possible. Couldn't recommend it enough!"</p>
+							<div style="display: flex; align-items: center; gap: 10px;">
+								<div style="width: 32px; height: 32px; border-radius: 50%; background: #f5f5f5; border: 0.5px solid #e0e0e0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #555; flex-shrink: 0;">KR</div>
+								<div>
+									<div style="font-size: 13px; font-weight: 700; color: #000;">Kitty</div>
+									<div style="font-size: 12px; color: #999;">@rabbit_testino</div>
+								</div>
 							</div>
 						</div>
 
 					</div>
 				</div>
-			</section>	<style>
-		.block2-pic {
-			aspect-ratio: 4 / 5;
-			overflow: hidden;
-			background: #f8fafc;
-		}
-		.block2-pic img {
-			width: 100%;
-			height: 100%;
-			object-fit: cover;
-			display: block;
-		}
-	</style>
+			</section>
 
 		</main>
+		<style>
+			.block2-pic {
+				aspect-ratio: 4 / 5;
+				overflow: hidden;
+				background: #f8fafc;
+			}
+			.block2-pic img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				display: block;
+			}
+		</style>
 
 
 </body>

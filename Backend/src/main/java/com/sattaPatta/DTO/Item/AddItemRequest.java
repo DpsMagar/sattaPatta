@@ -40,6 +40,8 @@ public class AddItemRequest {
     @NotNull(message = "Please select the intended gender")
     private ItemGender gender = ItemGender.UNISEX;
 
+    private Long selectedPromoClaimId;
+
     private MultipartFile primaryImageFile;
 
     private MultipartFile secondaryImageFile;

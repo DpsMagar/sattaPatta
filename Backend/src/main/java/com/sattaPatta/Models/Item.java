@@ -379,7 +379,11 @@ import java.util.List;
                         @ColumnResult(name = "createdAt", type = LocalDateTime.class),
                         @ColumnResult(name = "verificationNotes", type = String.class),
                         @ColumnResult(name = "reviewedBy", type = String.class),
-                        @ColumnResult(name = "reviewedAt", type = LocalDateTime.class)
+                        @ColumnResult(name = "reviewedAt", type = LocalDateTime.class),
+                        @ColumnResult(name = "listingTokenCost", type = Integer.class),
+                        @ColumnResult(name = "promoTokensUsed", type = Integer.class),
+                        @ColumnResult(name = "walletTokensUsed", type = Integer.class),
+                        @ColumnResult(name = "listingChargeAppliedAt", type = LocalDateTime.class)
                 }
         )
 )
@@ -417,7 +421,11 @@ import java.util.List;
                 i.created_at AS createdAt,
                 latest_iv.remarks AS verificationNotes,
                 verifier.username AS reviewedBy,
-                latest_iv.created_at AS reviewedAt
+                latest_iv.created_at AS reviewedAt,
+                COALESCE(i.listing_token_cost, 0) AS listingTokenCost,
+                COALESCE(i.promo_tokens_used, 0) AS promoTokensUsed,
+                COALESCE(i.wallet_tokens_used, 0) AS walletTokensUsed,
+                i.listing_charge_applied_at AS listingChargeAppliedAt
             FROM items i
             LEFT JOIN users u ON u.id = i.user_id
             LEFT JOIN item_verifications latest_iv ON latest_iv.id = (
@@ -535,6 +543,17 @@ public class Item extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private ItemType itemType;
+
+    @ManyToOne
+    private PromoClaim selectedPromoClaim;
+
+    private Integer listingTokenCost;
+
+    private Integer promoTokensUsed;
+
+    private Integer walletTokensUsed;
+
+    private LocalDateTime listingChargeAppliedAt;
 
     public String getCategoryDisplay() {
         if (ItemCategory.OTHER.equals(category)) {

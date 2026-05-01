@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Promo Code')">
+<body>
+<main>
+    <section class="bg0 p-t-80 p-b-80">
+        <div class="container">
+            <div class="promo-detail-shell">
+                <div class="promo-detail-main">
+                    <p class="promo-detail-kicker">Promo Code</p>
+                    <h1 th:text="${promoDetail.title}">Promo title</h1>
+                    <div class="promo-code-chip" th:text="${promoDetail.code}">WELCOME10</div>
+                    <div class="promo-hero-image" th:if="${promoDetail.image != null}">
+                        <img th:src="${promoDetail.image}" alt="Promo image">
+                    </div>
+                    <p class="promo-detail-copy"
+                       th:text="${promoDetail.description != null and !promoDetail.description.isBlank() ? promoDetail.description : 'Collect this promo to use its token credit while listing an item.'}">
+                        Collect this promo to use its token credit while listing an item.
+                    </p>
+
+                    <div class="promo-detail-stats">
+                        <div class="promo-stat-card">
+                            <span>Token Credit</span>
+                            <strong th:text="${promoDetail.tokenValue} + ' tokens'">10 tokens</strong>
+                        </div>
+                        <div class="promo-stat-card">
+                            <span>Remaining Quantity</span>
+                            <strong th:text="${promoDetail.remainingQuantity != null ? promoDetail.remainingQuantity : 'Unlimited'}">Unlimited</strong>
+                        </div>
+                        <div class="promo-stat-card">
+                            <span>Valid Until</span>
+                            <strong th:text="${promoDetail.validUntil != null ? #temporals.format(promoDetail.validUntil, 'dd MMM yyyy HH:mm') : 'No expiry'}">No expiry</strong>
+                        </div>
+                    </div>
+
+                    <div class="promo-notice promo-notice-success" th:if="${promoSuccessMessage}" th:text="${promoSuccessMessage}">
+                        Promo code collected successfully.
+                    </div>
+                    <div class="promo-notice promo-notice-error" th:if="${promoErrorMessage}" th:text="${promoErrorMessage}">
+                        Unable to collect promo code.
+                    </div>
+
+                    <div class="promo-detail-actions" th:if="${isLoggedIn}">
+                        <form th:if="${promoDetail.collectible}" th:action="@{/promocodes/{id}/collect(id=${promoDetail.id})}" method="post">
+                            <button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 promo-primary-btn">Collect Promo</button>
+                        </form>
+                        <div th:if="${promoDetail.alreadyCollected}" class="promo-collected-box">
+                            <p>This promo has been collected.</p>
+                            <a th:href="@{/items/manage}" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 promo-secondary-btn">Go To Listings</a>
+                        </div>
+                    </div>
+
+                    <div class="promo-detail-actions" th:if="${!isLoggedIn}">
+                        <a th:href="@{/login}" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 promo-primary-btn">Login To Collect</a>
+                    </div>
+                </div>
+
+                <aside class="promo-detail-side">
+                    <h3>How To Use</h3>
+                    <ol>
+                        <li>Collect the promo code.</li>
+                        <li>Go to your listings page.</li>
+                        <li>Select the collected promo and click apply.</li>
+                        <li>Submit your listing for review.</li>
+                    </ol>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        .promo-detail-shell { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; }
+        .promo-detail-main, .promo-detail-side { background: #fff; border: 1px solid #eceef5; border-radius: 18px; padding: 28px; }
+        .promo-detail-kicker { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: #7a879b; font-weight: 700; }
+        .promo-detail-main h1 { margin: 0 0 12px; font-size: 34px; line-height: 1.15; color: #111827; }
+        .promo-code-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: #111827; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+        .promo-hero-image { margin-top: 18px; border-radius: 18px; overflow: hidden; border: 1px solid #eceef5; background: #f8fafc; }
+        .promo-hero-image img { width: 100%; max-height: 360px; object-fit: cover; display: block; }
+        .promo-detail-copy { margin: 18px 0 0; font-size: 15px; line-height: 1.7; color: #4b5563; }
+        .promo-detail-stats { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)); gap: 12px; margin: 22px 0; }
+        .promo-stat-card { border: 1px solid #edf1f7; border-radius: 14px; padding: 14px 16px; background: #fbfdff; }
+        .promo-stat-card span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #7a879b; font-weight: 700; margin-bottom: 6px; }
+        .promo-stat-card strong { font-size: 18px; color: #111827; }
+        .promo-detail-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .promo-primary-btn, .promo-secondary-btn { min-height: 44px; min-width: 180px; text-transform: uppercase; letter-spacing: 0.04em; background: #fff; }
+        .promo-collected-box { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .promo-collected-box p { margin: 0; color: #4b5563; }
+        .promo-detail-side h3 { margin: 0 0 14px; font-size: 20px; color: #111827; }
+        .promo-detail-side ol { margin: 0; padding-left: 18px; color: #4b5563; line-height: 1.8; }
+        .promo-notice { margin: 0 0 18px; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+        .promo-notice-success { background: #ecfdf3; color: #166534; border: 1px solid #bbf7d0; }
+        .promo-notice-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        @media (max-width: 900px) {
+            .promo-detail-shell { grid-template-columns: 1fr; }
+            .promo-detail-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</main>
+</body>
+</html>

@@ -1,45 +1,48 @@
 # SattaPatta Button UI Theme
 
-## Core Classes
+## Standard Button
 
-* `flex-c-m` center content
-* `stext-106` small text
-* `cl6` muted text
-* `size-105` base size
-* `bor4` border
-* `pointer` clickable
-* `hov-btn3` neutral hover
-* `trans-04` transition
-
-## Variants
-
-Neutral:
+Use the same button style as the `Collect` button in the listing page `Collect Promo Code` section.
 
 ```html
 class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04"
 ```
 
-Primary:
+## Core Classes
 
-```html
-class="flex-c-m stext-101 cl0 size-101 bg1 bor1 hov-btn1 p-lr-15 trans-04"
-```
+* `flex-c-m` centers content
+* `stext-106` button text sizing
+* `cl6` muted text color
+* `size-105` shared button sizing
+* `bor4` standard border
+* `pointer` clickable cursor
+* `hov-btn3` neutral hover behavior
+* `trans-04` transition
 
-## Layout Add-on
+## When To Use
+
+Use this for:
+
+* promo actions
+* homepage card CTAs
+* collect/login/listing navigation actions
+* admin secondary actions when matching storefront-style buttons is desired
+
+## Layout Add-On
+
+Only add custom CSS for layout and sizing adjustments. Do not redefine colors.
 
 ```css
-.invoice-action-btn {
+.custom-action-btn {
   width: auto;
   min-width: 170px;
   padding: 0 18px;
-  background: #fff;
 }
 ```
 
 ## Rules
 
 * reuse existing classes
-* `hov-btn3` = neutral
-* `hov-btn1 + bg1` = primary
+* this neutral button is the default reference
 * no new colors
 * custom CSS = layout only

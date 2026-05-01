@@ -5,8 +5,10 @@ import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Models.Item;
+import com.sattaPatta.Models.PromoClaim;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
+import com.sattaPatta.Repositories.PromoClaimRepository;
 import com.sattaPatta.Repositories.TokenWalletRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,7 @@ public class CustomerItemService {
     private final ItemRepository itemRepository;
     private final TokenWalletRepository tokenWalletRepository;
     private final UserRepository userRepository;
+    private final PromoClaimRepository promoClaimRepository;
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
 
     public Item createItem(AddItemRequest request) {
@@ -40,6 +43,7 @@ public class CustomerItemService {
         String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
 
         Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
+        PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
 
         Item item = Item.builder()
                 .user(user)
@@ -54,6 +58,7 @@ public class CustomerItemService {
                 .status(ItemStatus.PENDING_VERIFICATION)
                 .isStore(ItemType.SELL.equals(request.getItemType()))
                 .isDeleted(false)
+                .selectedPromoClaim(selectedPromoClaim)
                 .primaryImage(primaryImage)
                 .secondaryImage(secondaryImage)
                 .build();
@@ -74,6 +79,7 @@ public class CustomerItemService {
         String primaryImage = storeImage(request.getPrimaryImageFile(), false);
         String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
         Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
+        PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
 
         item.setTitle(request.getTitle());
         item.setDescription(request.getDescription());
@@ -86,6 +92,7 @@ public class CustomerItemService {
         item.setIsStore(ItemType.SELL.equals(request.getItemType()));
         item.setStatus(ItemStatus.PENDING_VERIFICATION);
         item.setIsDeleted(false);
+        item.setSelectedPromoClaim(selectedPromoClaim);
 
         if (primaryImage != null) {
             item.setPrimaryImage(primaryImage);
@@ -156,5 +163,19 @@ public class CustomerItemService {
         }
         String normalized = customCategory.trim();
         return normalized.isEmpty() ? null : normalized;
+    }
+
+    private PromoClaim resolveSelectedPromoClaim(User user, Long selectedPromoClaimId) {
+        if (selectedPromoClaimId == null) {
+            return null;
+        }
+
+        PromoClaim claim = promoClaimRepository.findByIdAndUser(selectedPromoClaimId, user)
+                .orElseThrow(() -> new IllegalStateException("Selected promo code could not be found."));
+
+        if (claim.getRemainingTokens() <= 0) {
+            throw new IllegalStateException("Selected promo code no longer has available token credit.");
+        }
+        return claim;
     }
 }

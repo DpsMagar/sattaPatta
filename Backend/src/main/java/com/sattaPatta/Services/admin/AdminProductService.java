@@ -14,6 +14,7 @@ import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.ItemVerificationRepository;
 import com.sattaPatta.Repositories.UserRepository;
+import com.sattaPatta.Services.ListingChargeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,6 +31,7 @@ public class AdminProductService {
     private final ItemRepository itemRepository;
     private final ItemVerificationRepository itemVerificationRepository;
     private final UserRepository userRepository;
+    private final ListingChargeService listingChargeService;
 
     @Transactional(readOnly = true)
     public List<AdminProductResponse> listProducts() {
@@ -74,7 +76,10 @@ public class AdminProductService {
         validateModerationAction(currentStatus, action);
 
         switch (action) {
-            case APPROVE -> item.setStatus(ItemStatus.VERIFIED);
+            case APPROVE -> {
+                listingChargeService.applyApprovalCharge(item);
+                item.setStatus(ItemStatus.VERIFIED);
+            }
             case REJECT -> item.setStatus(ItemStatus.REMOVED);
             default -> throw new IllegalArgumentException("Unsupported action");
         }
@@ -111,6 +116,10 @@ public class AdminProductService {
                 .verificationNotes(verification != null ? verification.getRemarks() : null)
                 .reviewedBy(verification != null && verification.getAdmin() != null ? verification.getAdmin().getUsername() : null)
                 .reviewedAt(verification != null ? verification.getCreatedAt() : null)
+                .listingTokenCost(item.getListingTokenCost())
+                .promoTokensUsed(item.getPromoTokensUsed())
+                .walletTokensUsed(item.getWalletTokensUsed())
+                .listingChargeAppliedAt(item.getListingChargeAppliedAt())
                 .build();
     }
 

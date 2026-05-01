@@ -1,22 +1,27 @@
 package com.sattaPatta.Controller.AdminController;
 
 import com.sattaPatta.DTO.Admin.AdminCreateProductRequest;
+import com.sattaPatta.DTO.Admin.AdminCreatePromoCodeRequest;
 import com.sattaPatta.DTO.Admin.AdminDonationActionRequest;
 import com.sattaPatta.DTO.Admin.AdminDonationReportResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationResponse;
 import com.sattaPatta.DTO.Admin.AdminDonationUpdateRequest;
 import com.sattaPatta.DTO.Admin.AdminOrderResponse;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
+import com.sattaPatta.DTO.Admin.AdminPromoCodeResponse;
+import com.sattaPatta.DTO.Admin.AdminPromoReportResponse;
 import com.sattaPatta.DTO.Admin.AdminTokenReportResponse;
 import com.sattaPatta.DTO.Admin.AdminUserResponse;
 import com.sattaPatta.DTO.Admin.DashboardOverviewResponse;
 import com.sattaPatta.DTO.Admin.OrderActionRequest;
+import com.sattaPatta.DTO.Admin.PromoCodeStatusUpdateRequest;
 import com.sattaPatta.DTO.Admin.ProductActionRequest;
 import com.sattaPatta.DTO.Admin.UserStatusUpdateRequest;
 import com.sattaPatta.Services.admin.AdminDashboardService;
 import com.sattaPatta.Services.admin.AdminDonationService;
 import com.sattaPatta.Services.admin.AdminOrderService;
 import com.sattaPatta.Services.admin.AdminProductService;
+import com.sattaPatta.Services.admin.AdminPromoCodeService;
 import com.sattaPatta.Services.admin.AdminTokenReportService;
 import com.sattaPatta.Services.admin.AdminUserService;
 import jakarta.validation.Valid;
@@ -26,10 +31,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.List;
 
@@ -44,6 +51,7 @@ public class DashboardController {
     private final AdminTokenReportService tokenReportService;
     private final AdminUserService userService;
     private final AdminDonationService donationService;
+    private final AdminPromoCodeService promoCodeService;
 
     @GetMapping("/dashboard/overview")
     public DashboardOverviewResponse loadOverview() {
@@ -66,6 +74,37 @@ public class DashboardController {
             @Valid @RequestBody ProductActionRequest request
     ) {
         return ResponseEntity.ok(productService.handleAction(id, request.getAction(), request.getNotes()));
+    }
+
+    @GetMapping("/promocodes")
+    public List<AdminPromoCodeResponse> listPromoCodes() {
+        return promoCodeService.listPromoCodes();
+    }
+
+    @PostMapping("/promocodes")
+    public ResponseEntity<AdminPromoCodeResponse> createPromoCode(@Valid @ModelAttribute AdminCreatePromoCodeRequest request) {
+        return ResponseEntity.ok(promoCodeService.createPromoCode(request));
+    }
+
+    @PutMapping("/promocodes/{id}")
+    public ResponseEntity<AdminPromoCodeResponse> updatePromoCode(
+            @PathVariable Long id,
+            @Valid @ModelAttribute AdminCreatePromoCodeRequest request
+    ) {
+        return ResponseEntity.ok(promoCodeService.updatePromoCode(id, request));
+    }
+
+    @PatchMapping("/promocodes/{id}")
+    public ResponseEntity<AdminPromoCodeResponse> updatePromoCodeStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody PromoCodeStatusUpdateRequest request
+    ) {
+        return ResponseEntity.ok(promoCodeService.updateStatus(id, request.getActive()));
+    }
+
+    @GetMapping("/promocodes/report")
+    public AdminPromoReportResponse promoCodeReport() {
+        return promoCodeService.getReport();
     }
 
     @GetMapping("/orders")

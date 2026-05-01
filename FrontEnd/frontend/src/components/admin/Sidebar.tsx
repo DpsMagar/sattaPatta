@@ -27,6 +27,7 @@ const headerMenus: HeaderMenu[] = [
         items: [
             { label: "Products", href: "/admin/products" },
             { label: "Users", href: "/admin/users" },
+            { label: "Promo Report", href: "/admin/promo-report" },
         ],
     },
     {
@@ -36,6 +37,15 @@ const headerMenus: HeaderMenu[] = [
         items: [
             { label: "Orders", href: "/admin/orders" },
             { label: "Token Report", href: "/admin/token-report" },
+        ],
+    },
+    {
+        id: "marketing",
+        label: "Marketing",
+        type: "dropdown",
+        items: [
+            { label: "Promo Codes", href: "/admin/promocodes" },
+            { label: "Promo Report", href: "/admin/promo-report" },
         ],
     },
     {

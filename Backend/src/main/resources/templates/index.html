@@ -68,6 +68,42 @@
 	</div>
 
 
+	<section class="home-discovery bg0 p-b-70">
+		<div class="container">
+			<div class="p-b-20">
+				<h3 class="ltext-103 cl5">Promos & Stories</h3>
+				<p class="stext-117 cl6">Collect promo credits for listing and explore the latest blog stories from the marketplace.</p>
+			</div>
+
+			<div class="home-discovery-grid">
+				<a class="home-discovery-card"
+				   th:each="entry : ${discoveryEntries}"
+				   th:href="${entry.href}"
+				   th:classappend="${entry.type == 'promo'} ? ' is-promo' : ' is-blog'">
+					<div class="home-discovery-top">
+						<div class="home-discovery-media" th:if="${entry.image != null}">
+							<img th:src="${entry.image}" alt="Discover image">
+						</div>
+						<div class="home-discovery-media home-discovery-media-placeholder" th:if="${entry.image == null}">
+							<span th:text="${entry.type == 'promo'} ? 'SP' : 'BL'">SP</span>
+						</div>
+					</div>
+					<div class="home-discovery-copy">
+						<span class="home-discovery-kicker" th:text="${entry.eyebrow}">Promo</span>
+						<h4 th:text="${entry.title}">Title</h4>
+						<p th:text="${entry.excerpt}">Excerpt</p>
+						<div class="home-discovery-meta-row">
+							<span class="home-discovery-meta" th:text="${entry.meta}">No expiry</span>
+						</div>
+						<span class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 home-discovery-cta"
+							  th:text="${entry.ctaLabel}">Read more</span>
+					</div>
+				</a>
+			</div>
+		</div>
+	</section>
+
+
 	<!-- Product -->
 	<section class="bg0 p-t-23 p-b-70"
 			 data-home-product-listing-page="true"
@@ -215,7 +251,7 @@
 
 					<!-- RIGHT: Testimonials -->
 					<div>
-						<p style="font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; color: #888; margin-bottom: 1.5rem;">Hear it from the thrifters</p>
+						<p style="font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700; color: #888; margin-bottom: 1.5rem;">Hear it from the thriftersss</p>
 
 						<!-- Review 1 -->
 						<div style="padding: 1rem 1.25rem; background: #fff; border: 0.5px solid #e0e0e0; border-radius: 12px; margin-bottom: 1rem;">
@@ -259,7 +295,6 @@
 				</div>
 			</section>
 
-		</main>
 		<style>
 			.block2-pic {
 				aspect-ratio: 4 / 5;
@@ -272,7 +307,120 @@
 				object-fit: cover;
 				display: block;
 			}
+			.home-discovery-grid {
+				display: grid;
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				gap: 18px;
+			}
+			.home-discovery-card {
+				display: flex;
+				flex-direction: column;
+				min-height: 100%;
+				border-radius: 18px;
+				border: 1px solid #eceef4;
+				background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%);
+				overflow: hidden;
+				box-shadow: 0 14px 30px rgba(15, 23, 42, 0.05);
+				transition: transform 0.24s ease, box-shadow 0.24s ease;
+			}
+			.home-discovery-card:hover {
+				transform: translateY(-4px);
+				box-shadow: 0 24px 44px rgba(15, 23, 42, 0.08);
+			}
+			.home-discovery-top {
+				height: 152px;
+				background: linear-gradient(180deg, #ffffff 0%, #f6f7fb 100%);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				position: relative;
+				border-bottom: 1px solid #edf1f6;
+			}
+			.home-discovery-media {
+				width: 122px;
+				height: 122px;
+				border-radius: 999px;
+				background: #f8f9fb;
+				border: 4px solid #ffffff;
+				box-shadow: 0 10px 18px rgba(15, 23, 42, 0.08);
+				overflow: hidden;
+			}
+			.home-discovery-media img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				display: block;
+			}
+			.home-discovery-media-placeholder {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				background: linear-gradient(180deg, #ffffff 0%, #eef1f6 100%);
+				color: #1f2937;
+				font-size: 28px;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+			}
+			.home-discovery-copy {
+				display: flex;
+				flex-direction: column;
+				gap: 10px;
+				padding: 18px 18px 20px;
+				height: 100%;
+				text-align: center;
+			}
+			.home-discovery-kicker {
+				font-size: 11px;
+				font-weight: 700;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: #6b7280;
+			}
+			.home-discovery-copy h4 {
+				font-size: 23px;
+				line-height: 1.25;
+				color: #111827;
+				margin: 0;
+			}
+			.home-discovery-copy p {
+				margin: 0;
+				font-size: 14px;
+				line-height: 1.65;
+				color: #4b5563;
+				display: -webkit-box;
+				-webkit-line-clamp: 3;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.home-discovery-meta-row {
+				margin-top: auto;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 10px;
+				font-size: 13px;
+			}
+			.home-discovery-meta {
+				color: #6b7280;
+			}
+			.home-discovery-cta {
+				align-self: center;
+				min-width: 154px;
+				min-height: 40px;
+				margin-top: 2px;
+			}
+			@media (max-width: 1100px) {
+				.home-discovery-grid {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
+				}
+			}
+			@media (max-width: 640px) {
+				.home-discovery-grid {
+					grid-template-columns: 1fr;
+				}
+			}
 		</style>
+		</main>
 
 </body>
 </html>

@@ -57,6 +57,53 @@ export type AdminProduct = {
     verificationNotes?: string | null;
     reviewedBy?: string | null;
     reviewedAt?: string | null;
+    listingTokenCost?: number | null;
+    promoTokensUsed?: number | null;
+    walletTokensUsed?: number | null;
+    listingChargeAppliedAt?: string | null;
+};
+
+export type AdminPromoCode = {
+    id: number;
+    code: string;
+    title: string;
+    description?: string | null;
+    image?: string | null;
+    tokenValue: number;
+    totalQuantity?: number | null;
+    collectedCount: number;
+    remainingQuantity?: number | null;
+    perUserLimit: number;
+    active: boolean;
+    validFrom?: string | null;
+    validUntil?: string | null;
+    totalIssuedTokens: number;
+    totalRemainingTokens: number;
+    totalUsedTokens: number;
+    createdBy?: string | null;
+    createdAt: string;
+};
+
+export type AdminPromoReportClaimRow = {
+    claimId: number;
+    code: string;
+    title: string;
+    userName: string;
+    claimedTokens: number;
+    remainingTokens: number;
+    status: string;
+    expiresAt?: string | null;
+    claimedAt: string;
+};
+
+export type AdminPromoReport = {
+    totalCodes: number;
+    activeCodes: number;
+    totalClaims: number;
+    totalIssuedTokens: number;
+    totalRemainingTokens: number;
+    totalUsedTokens: number;
+    recentClaims: AdminPromoReportClaimRow[];
 };
 
 export type AdminOrder = {

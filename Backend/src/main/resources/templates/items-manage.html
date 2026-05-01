@@ -9,7 +9,7 @@
                 <div class="manage-header p-b-15">
                     <div class="manage-title-stack">
                         <h3 class="mtext-109 cl2">Item Listings</h3>
-                        <p class="stext-111 cl6 manage-subtitle">Create a new listing only when you need it.</p>
+                        <p class="stext-111 cl6 manage-subtitle">Create a new listing only when you need it. Promo credit applies first when admin approves the listing.</p>
                     </div>
                     <div class="token-actions">
                         <button
@@ -21,11 +21,52 @@
                             Add New Item
                         </button>
                         <div class="token-summary">
-                            <span class="token-summary-label">Total tokens:</span>
+                            <span class="token-summary-label">Wallet tokens:</span>
                             <span class="token-summary-value" th:text="${totalTokens}">0</span>
+                        </div>
+                        <div class="token-summary">
+                            <span class="token-summary-label">Promo credit:</span>
+                            <span class="token-summary-value" th:text="${promoSummary.promoTokens}">0</span>
                         </div>
                         <a class="token-load-btn" th:href="@{/wallet/tokens/load}">Load Tokens</a>
                     </div>
+                </div>
+
+                <div class="promo-summary-grid">
+                    <div class="promo-summary-card">
+                        <span class="promo-summary-kicker">Listing Cost</span>
+                        <strong th:text="|${promoSummary.tokensPerListing} tokens|">1 token</strong>
+                    </div>
+                    <div class="promo-summary-card">
+                        <span class="promo-summary-kicker">Promo Applied First</span>
+                        <strong th:text="|${promoSummary.expectedPromoApplied} tokens|">0 tokens</strong>
+                    </div>
+                    <div class="promo-summary-card">
+                        <span class="promo-summary-kicker">Wallet Needed Next</span>
+                        <strong th:text="|${promoSummary.expectedWalletApplied} tokens|">0 tokens</strong>
+                    </div>
+                    <div class="promo-summary-card">
+                        <span class="promo-summary-kicker">Total Usable</span>
+                        <strong th:text="|${promoSummary.usableTokens} tokens|">0 tokens</strong>
+                    </div>
+                </div>
+
+                <div class="promo-collect-shell">
+                    <div class="promo-collect-copy">
+                        <h4 class="mtext-107 cl2">Collect Promo Code</h4>
+                        <p class="stext-111 cl6">Collect token-credit promo codes now. Collected credit is used before wallet tokens during listing approval.</p>
+                    </div>
+                    <form class="promo-collect-form" th:action="@{/items/promocodes/collect}" method="post">
+                        <input type="text" name="code" placeholder="Enter promo code" autocomplete="off" required>
+                        <button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04">Collect</button>
+                    </form>
+                </div>
+
+                <div class="p-b-12" th:if="${promoSuccessMessage}">
+                    <div class="stext-111 cl0 bg1 p-tb-10 p-lr-15" th:text="${promoSuccessMessage}">Promo collected successfully.</div>
+                </div>
+                <div class="p-b-12" th:if="${promoErrorMessage}">
+                    <div class="stext-111 cl0 bg3 p-tb-10 p-lr-15" th:text="${promoErrorMessage}">Unable to collect promo.</div>
                 </div>
 
                 <div
@@ -41,6 +82,21 @@
                     </div>
 
                     <form th:action="@{/items}" method="post" enctype="multipart/form-data" th:object="${itemForm}">
+                        <input type="hidden" id="selectedPromoClaimId" th:field="*{selectedPromoClaimId}">
+                        <div class="listing-cost-banner">
+                            <div>
+                                <span class="promo-summary-kicker">Expected approval-time split</span>
+                                <strong id="selectedPromoBreakdown" th:text="|${promoSummary.expectedPromoApplied} promo tokens + ${promoSummary.expectedWalletApplied} wallet tokens|">0 promo tokens + 0 wallet tokens</strong>
+                            </div>
+                            <span class="listing-cost-note" th:text="|Current listing cost: ${promoSummary.tokensPerListing} tokens|">Current listing cost: 1 tokens</span>
+                        </div>
+                        <div class="promo-applied-box">
+                            <div>
+                                <span class="promo-summary-kicker">Applied Promo</span>
+                                <strong id="selectedPromoLabel">No promo selected</strong>
+                            </div>
+                            <button type="button" class="promo-clear-btn" id="clearSelectedPromo">Clear</button>
+                        </div>
                         <div class="listing-form-grid">
                             <div class="field-group">
                                 <label>Item Title</label>
@@ -118,6 +174,50 @@
                 </div>
             </div>
 
+            <div class="manage-card p-t-22">
+                <div class="manage-listings-head p-b-12">
+                    <h3 class="mtext-109 cl2">Collected Promo Credits</h3>
+                    <p class="stext-111 cl6">Apply a collected promo to your next listing before submitting it.</p>
+                </div>
+
+                <div th:if="${#lists.isEmpty(promoSummary.claims)}" class="empty-state">
+                    <p class="stext-111 cl6">No promo codes collected yet.</p>
+                </div>
+
+                <div th:if="${!#lists.isEmpty(promoSummary.claims)}" class="manage-table-wrap">
+                    <table class="manage-list-table promo-table">
+                        <tr class="table_head">
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Claimed Tokens</th>
+                            <th>Remaining Tokens</th>
+                            <th>Status</th>
+                            <th>Expires</th>
+                            <th>Collected</th>
+                        </tr>
+                        <tbody>
+                        <tr class="table_row" th:each="claim : ${promoSummary.claims}">
+                            <td th:text="${claim.code}">WELCOME10</td>
+                            <td th:text="${claim.title}">Welcome Promo</td>
+                            <td th:text="${claim.claimedTokens}">10</td>
+                            <td>
+                                <span th:text="${claim.remainingTokens}">10</span>
+                                <button type="button"
+                                        class="promo-apply-btn"
+                                        th:if="${claim.status == 'ACTIVE' and claim.remainingTokens > 0}"
+                                        th:attr="data-claim-id=${claim.claimId},data-claim-code=${claim.code},data-claim-title=${claim.title},data-claim-remaining=${claim.remainingTokens},data-listing-cost=${promoSummary.tokensPerListing}">
+                                    Apply
+                                </button>
+                            </td>
+                            <td><span class="status-pill" th:text="${claim.status}">ACTIVE</span></td>
+                            <td th:text="${claim.expiresAt != null ? #temporals.format(claim.expiresAt, 'dd MMM yyyy HH:mm') : 'No expiry'}">No expiry</td>
+                            <td th:text="${#temporals.format(claim.claimedAt, 'dd MMM yyyy')}">12 Mar 2026</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
             <div class="manage-card manage-listings-card p-t-22">
                 <div class="manage-listings-head p-b-12">
                     <h3 class="mtext-109 cl2">My Listings</h3>
@@ -179,6 +279,7 @@
                                           th:action="@{/items/{id}/edit(id=${item.id})}"
                                           method="post"
                                           enctype="multipart/form-data">
+                                        <input type="hidden" name="selectedPromoClaimId" th:value="${item.selectedPromoClaim != null ? item.selectedPromoClaim.id : ''}">
                                         <div class="edit-listing-head">
                                             <div>
                                                 <strong class="mtext-107 cl2">Edit Listing</strong>
@@ -305,8 +406,110 @@
             transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
         }
         .token-load-btn:hover { background: #111827; color: #fff; border-color: #111827; }
+        .promo-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .promo-summary-card {
+            border: 1px solid #edf0f8;
+            border-radius: 12px;
+            padding: 12px 14px;
+            background: #fbfcfe;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .promo-summary-card strong {
+            font-size: 18px;
+            color: #111827;
+        }
+        .promo-summary-kicker {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            font-weight: 700;
+        }
+        .promo-collect-shell {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border: 1px solid #edf0f8;
+            border-radius: 12px;
+            padding: 14px 16px;
+            background: #fffdf6;
+            margin-bottom: 14px;
+        }
+        .promo-collect-copy p { margin: 4px 0 0; }
+        .promo-collect-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .promo-collect-form input {
+            min-width: 220px;
+            border: 1px solid #d6dcea;
+            border-radius: 8px;
+            padding: 9px 12px;
+            font-size: 13px;
+        }
+        .promo-applied-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            border: 1px dashed #d6dcea;
+            border-radius: 10px;
+            padding: 12px 14px;
+            background: #fff;
+            margin-bottom: 12px;
+        }
+        .promo-applied-box strong {
+            display: block;
+            margin-top: 4px;
+            color: #111827;
+        }
+        .promo-clear-btn,
+        .promo-apply-btn {
+            border: 1px solid #111827;
+            background: #fff;
+            color: #111827;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 7px 12px;
+        }
+        .promo-apply-btn { margin-left: 10px; }
         .item-form-panel { display: none; border-top: 1px solid #edf0f8; padding-top: 12px; margin-top: 2px; }
         .item-form-panel.is-open { display: block; }
+        .listing-cost-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            border: 1px solid #edf0f8;
+            border-radius: 10px;
+            background: #fbfcfe;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+        }
+        .listing-cost-banner strong {
+            display: block;
+            color: #111827;
+            margin-top: 4px;
+        }
+        .listing-cost-note {
+            color: #475569;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
         .listing-form-grid { display: grid; grid-template-columns: repeat(4, minmax(165px, 1fr)); gap: 8px 10px; }
         .field-group { display: flex; flex-direction: column; gap: 4px; }
         .field-group label { font-size: 12px; color: #55607a; font-weight: 600; }
@@ -420,21 +623,28 @@
         }
         .empty-state { border: 1px dashed #d6dceb; border-radius: 12px; padding: 18px 14px; text-align: center; background: #fafbff; }
         @media (max-width: 1220px) {
+            .promo-summary-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
             .listing-form-grid { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
             .field-wide { grid-column: span 3; }
             .edit-form-grid { grid-template-columns: repeat(2, minmax(160px, 1fr)); }
             .edit-form-grid .field-wide { grid-column: span 2; }
         }
         @media (max-width: 900px) {
+            .promo-collect-shell,
+            .listing-cost-banner,
+            .promo-applied-box { flex-direction: column; align-items: flex-start; }
             .listing-form-grid { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
             .field-wide { grid-column: span 2; }
             .edit-listing-head { flex-direction: column; align-items: flex-start; }
         }
         @media (max-width: 640px) {
+            .promo-summary-grid { grid-template-columns: 1fr; }
             .manage-header { flex-direction: column; align-items: flex-start; }
             .token-actions { margin-left: 0; flex-wrap: wrap; width: 100%; }
             .token-summary { margin-left: 0; text-align: left; }
             .toggle-form-btn { width: 100%; }
+            .promo-collect-form { width: 100%; }
+            .promo-collect-form input { min-width: 0; width: 100%; }
             .listing-form-grid { grid-template-columns: 1fr; }
             .field-wide { grid-column: span 1; }
             .edit-form-grid { grid-template-columns: 1fr; }
@@ -445,7 +655,7 @@
         }
     </style>
 
-    <script>
+    <script th:inline="javascript">
         (function () {
             const toggleFormButton = document.getElementById("toggleItemForm");
             const itemFormPanel = document.getElementById("itemFormPanel");
@@ -453,6 +663,10 @@
             const categorySelect = document.getElementById("categorySelect");
             const customCategoryWrap = document.getElementById("customCategoryWrap");
             const priceInput = document.getElementById("price");
+            const selectedPromoClaimInput = document.getElementById("selectedPromoClaimId");
+            const selectedPromoLabel = document.getElementById("selectedPromoLabel");
+            const selectedPromoBreakdown = document.getElementById("selectedPromoBreakdown");
+            const clearSelectedPromo = document.getElementById("clearSelectedPromo");
             const editButtons = document.querySelectorAll(".manage-edit-toggle, .manage-edit-close");
             const editRows = document.querySelectorAll(".edit_listing_row");
 
@@ -493,6 +707,41 @@
             if (categorySelect) {
                 categorySelect.addEventListener("change", syncCategory);
                 syncCategory();
+            }
+
+            const baseListingCost = [[${promoSummary.tokensPerListing}]];
+            const updateSelectedPromoUI = (button) => {
+                if (!selectedPromoClaimInput || !selectedPromoLabel || !selectedPromoBreakdown) return;
+                if (!button) {
+                    selectedPromoClaimInput.value = "";
+                    selectedPromoLabel.textContent = "No promo selected";
+                    selectedPromoBreakdown.textContent = "0 promo tokens + " + baseListingCost + " wallet tokens";
+                    return;
+                }
+
+                const claimId = button.dataset.claimId || "";
+                const code = button.dataset.claimCode || "";
+                const title = button.dataset.claimTitle || "";
+                const remaining = Number(button.dataset.claimRemaining || "0");
+                const listingCost = Number(button.dataset.listingCost || baseListingCost || "0");
+                const promoUsed = Math.min(remaining, listingCost);
+                const walletUsed = Math.max(listingCost - promoUsed, 0);
+                selectedPromoClaimInput.value = claimId;
+                selectedPromoLabel.textContent = code + " - " + title + " (" + remaining + " tokens left)";
+                selectedPromoBreakdown.textContent = promoUsed + " promo tokens + " + walletUsed + " wallet tokens";
+            };
+
+            document.querySelectorAll(".promo-apply-btn").forEach((button) => {
+                button.addEventListener("click", () => updateSelectedPromoUI(button));
+            });
+
+            if (clearSelectedPromo) {
+                clearSelectedPromo.addEventListener("click", () => updateSelectedPromoUI(null));
+            }
+
+            if (selectedPromoClaimInput && selectedPromoClaimInput.value) {
+                const selectedButton = document.querySelector('.promo-apply-btn[data-claim-id="' + selectedPromoClaimInput.value + '"]');
+                updateSelectedPromoUI(selectedButton);
             }
 
             editButtons.forEach((button) => {

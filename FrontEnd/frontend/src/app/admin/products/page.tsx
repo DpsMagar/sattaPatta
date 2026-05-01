@@ -212,6 +212,22 @@ export default function ProductsPage() {
                                     <label>Reviewed At</label>
                                     <p>{viewTarget.reviewedAt ? new Date(viewTarget.reviewedAt).toLocaleString("en-IN") : "-"}</p>
                                 </div>
+                                <div>
+                                    <label>Listing Token Cost</label>
+                                    <p>{viewTarget.listingTokenCost ?? 0}</p>
+                                </div>
+                                <div>
+                                    <label>Promo Tokens Used</label>
+                                    <p>{viewTarget.promoTokensUsed ?? 0}</p>
+                                </div>
+                                <div>
+                                    <label>Wallet Tokens Used</label>
+                                    <p>{viewTarget.walletTokensUsed ?? 0}</p>
+                                </div>
+                                <div>
+                                    <label>Charge Applied At</label>
+                                    <p>{viewTarget.listingChargeAppliedAt ? new Date(viewTarget.listingChargeAppliedAt).toLocaleString("en-IN") : "-"}</p>
+                                </div>
                                 <div style={{ gridColumn: "1 / -1" }}>
                                     <label>Verification Notes</label>
                                     <p>{viewTarget.verificationNotes ?? "-"}</p>
@@ -266,7 +282,7 @@ export default function ProductsPage() {
                         <div className="modal-body">
                             <p className="modal-copy">
                                 {moderationTarget.action === "APPROVE"
-                                    ? `Approve "${moderationTarget.row.title}" and publish it to the storefront?`
+                                    ? `Approve "${moderationTarget.row.title}" and publish it to the storefront? Promo credit will be consumed first, then wallet tokens if needed.`
                                     : `Reject "${moderationTarget.row.title}" and keep it hidden from the storefront.`}
                             </p>
                             <div className="form-field">

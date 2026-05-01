@@ -11,6 +11,8 @@ const labels: Record<string, string> = {
     "cancellation-requests": "Cancellation Requests",
     "refund-processing": "Refund Processing",
     "token-report": "Token Report",
+    promocodes: "Promo Codes",
+    "promo-report": "Promo Report",
     users: "Users",
     "donation-requests": "Donation Request",
     "pickup-pending": "Pickup Pending",

@@ -7,6 +7,9 @@ import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
 import com.sattaPatta.DTO.Customer.CollectionItemDto;
 import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
+import com.sattaPatta.DTO.Customer.PromoDetailDto;
+import com.sattaPatta.DTO.Customer.PromoPublicCardDto;
+import com.sattaPatta.DTO.Customer.PromoCollectionSummaryDto;
 import com.sattaPatta.DTO.Donation.DonationRequest;
 import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.DTO.Item.StorefrontQuickViewDto;
@@ -20,6 +23,7 @@ import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Services.BlogPostService;
 import com.sattaPatta.Services.CustomerItemService;
+import com.sattaPatta.Services.CustomerPromoCodeService;
 import com.sattaPatta.Services.DonationService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
@@ -62,6 +66,7 @@ public class HomeController {
     private final BlogPostService blogPostService;
     private final AdminSettingsService settingsService;
     private final DonationService donationService;
+    private final CustomerPromoCodeService customerPromoCodeService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -79,6 +84,7 @@ public class HomeController {
                 new HeroSlide(heroSetup.getLandingImageTwo(), heroSetup.getLandingSubHeadingTwo(), heroSetup.getLandingHeadingTwo())
         ));
         model.addAttribute("heroSetupTwoItems", heroSetupTwo.getItems());
+        model.addAttribute("discoveryEntries", buildDiscoveryEntries());
 
         return "index";
     }
@@ -157,6 +163,27 @@ public class HomeController {
         List<ProductView> products = loadProductsWithFallback();
         model.addAttribute("featuredProducts", products.stream().limit(3).toList());
         return "blog-detail";
+    }
+
+    @GetMapping("/promocodes/{id}")
+    public String promoDetail(@PathVariable("id") Long promoCodeId, Model model) {
+        PromoDetailDto promoDetail = customerPromoCodeService.getPromoDetail(promoCodeId);
+        model.addAttribute("promoDetail", promoDetail);
+        return "promocode-detail";
+    }
+
+    @PostMapping("/promocodes/{id}/collect")
+    public String collectPromoCodeFromDetail(
+            @PathVariable("id") Long promoCodeId,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            customerPromoCodeService.collectPromoCode(promoCodeId);
+            redirectAttributes.addFlashAttribute("promoSuccessMessage", "Promo code collected successfully.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("promoErrorMessage", ex.getMessage());
+        }
+        return "redirect:/promocodes/" + promoCodeId;
     }
 
     @GetMapping({"/about", "/about.html"})
@@ -323,7 +350,9 @@ public class HomeController {
         model.addAttribute("itemGenders", ItemGender.values());
         model.addAttribute("itemTypes", ItemType.values());
         model.addAttribute("items", customerItemService.getMyItems());
-        model.addAttribute("totalTokens", customerItemService.getMyTokenBalance());
+        PromoCollectionSummaryDto promoSummary = customerPromoCodeService.getMyPromoSummary();
+        model.addAttribute("totalTokens", promoSummary.getWalletTokens());
+        model.addAttribute("promoSummary", promoSummary);
         return "items-manage";
     }
 
@@ -367,6 +396,20 @@ public class HomeController {
             redirectAttributes.addFlashAttribute("itemForm", itemForm);
         }
 
+        return "redirect:/items/manage";
+    }
+
+    @PostMapping("/items/promocodes/collect")
+    public String collectPromoCode(
+            @RequestParam("code") String code,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            customerPromoCodeService.collectPromoCode(code);
+            redirectAttributes.addFlashAttribute("promoSuccessMessage", "Promo code collected successfully.");
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("promoErrorMessage", ex.getMessage());
+        }
         return "redirect:/items/manage";
     }
 
@@ -442,6 +485,9 @@ public class HomeController {
         }
         if (path.startsWith("/blog")) {
             return "blog";
+        }
+        if (path.startsWith("/promocodes")) {
+            return "promocodes";
         }
         if (path.startsWith("/about")) {
             return "about";
@@ -604,6 +650,41 @@ public class HomeController {
                 .toList();
     }
 
+    private List<DiscoveryEntry> buildDiscoveryEntries() {
+        List<DiscoveryEntry> promoEntries = customerPromoCodeService.getFeaturedPromoCodes().stream()
+                .map(promo -> new DiscoveryEntry(
+                        "Promo",
+                        promo.getTitle(),
+                        promo.getDescription() == null || promo.getDescription().isBlank()
+                                ? promo.getTokenValue() + " token credit for your next listing."
+                                : promo.getDescription(),
+                        promo.getValidUntil() != null ? "Valid until " + promo.getValidUntil().toLocalDate() : "No expiry set",
+                        "Collect Promo",
+                        "/promocodes/" + promo.getId(),
+                        null,
+                        "promo"
+                ))
+                .toList();
+
+        List<DiscoveryEntry> blogEntries = buildBlogPosts(blogPostService.loadBlogPosts()).stream()
+                .limit(3)
+                .map(post -> new DiscoveryEntry(
+                        "Blog",
+                        post.title(),
+                        post.excerpt(),
+                        post.category(),
+                        "Read Story",
+                        "/blog-detail?post=" + post.id(),
+                        post.image(),
+                        "blog"
+                ))
+                .toList();
+
+        return Stream.concat(promoEntries.stream(), blogEntries.stream())
+                .limit(4)
+                .toList();
+    }
+
     public record BlogPostCard(
             Long id,
             String title,
@@ -641,6 +722,18 @@ public class HomeController {
             CollectionItemDto item,
             String lineTotalDisplay,
             String availabilityLabel
+    ) {
+    }
+
+    public record DiscoveryEntry(
+            String eyebrow,
+            String title,
+            String excerpt,
+            String meta,
+            String ctaLabel,
+            String href,
+            String image,
+            String type
     ) {
     }
 

@@ -26,5 +26,9 @@ public class AdminProductResponse {
     private String verificationNotes;
     private String reviewedBy;
     private LocalDateTime reviewedAt;
+    private Integer listingTokenCost;
+    private Integer promoTokensUsed;
+    private Integer walletTokensUsed;
+    private LocalDateTime listingChargeAppliedAt;
 }
 

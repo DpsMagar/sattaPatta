@@ -656,7 +656,9 @@ public class HomeController {
                         "Promo",
                         promo.getTitle(),
                         promo.getDescription() == null || promo.getDescription().isBlank()
-                                ? promo.getTokenValue() + " token credit for your next listing."
+                                ? (promo.getPromoType() != null && promo.getPromoType().name().equals("FREE_LISTING")
+                                    ? promo.getFreeListingCount() + " free listing" + (promo.getFreeListingCount() != null && promo.getFreeListingCount() > 1 ? "s" : "") + " for your next item."
+                                    : promo.getTokenValue() + " token credit for your next listing.")
                                 : promo.getDescription(),
                         promo.getValidUntil() != null ? "Valid until " + promo.getValidUntil().toLocalDate() : "No expiry set",
                         "Collect Promo",

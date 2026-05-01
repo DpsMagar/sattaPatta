@@ -69,7 +69,9 @@ export type AdminPromoCode = {
     title: string;
     description?: string | null;
     image?: string | null;
-    tokenValue: number;
+    promoType: "FREE_LISTING" | "TOKEN_CREDIT";
+    tokenValue?: number | null;
+    freeListingCount?: number | null;
     totalQuantity?: number | null;
     collectedCount: number;
     remainingQuantity?: number | null;
@@ -80,6 +82,9 @@ export type AdminPromoCode = {
     totalIssuedTokens: number;
     totalRemainingTokens: number;
     totalUsedTokens: number;
+    totalIssuedFreeListings: number;
+    totalRemainingFreeListings: number;
+    totalUsedFreeListings: number;
     createdBy?: string | null;
     createdAt: string;
 };
@@ -88,9 +93,12 @@ export type AdminPromoReportClaimRow = {
     claimId: number;
     code: string;
     title: string;
+    promoType: "FREE_LISTING" | "TOKEN_CREDIT";
     userName: string;
     claimedTokens: number;
     remainingTokens: number;
+    claimedFreeListings: number;
+    remainingFreeListings: number;
     status: string;
     expiresAt?: string | null;
     claimedAt: string;
@@ -103,6 +111,9 @@ export type AdminPromoReport = {
     totalIssuedTokens: number;
     totalRemainingTokens: number;
     totalUsedTokens: number;
+    totalIssuedFreeListings: number;
+    totalRemainingFreeListings: number;
+    totalUsedFreeListings: number;
     recentClaims: AdminPromoReportClaimRow[];
 };
 

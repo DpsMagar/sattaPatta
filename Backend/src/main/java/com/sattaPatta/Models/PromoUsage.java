@@ -28,4 +28,7 @@ public class PromoUsage extends BaseEntity {
 
     @Column(nullable = false)
     private int tokensUsed;
+
+    @Column(nullable = false)
+    private int freeListingsUsed;
 }

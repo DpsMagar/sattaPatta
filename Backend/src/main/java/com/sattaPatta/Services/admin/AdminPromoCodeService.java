@@ -4,6 +4,7 @@ import com.sattaPatta.DTO.Admin.AdminCreatePromoCodeRequest;
 import com.sattaPatta.DTO.Admin.AdminPromoCodeResponse;
 import com.sattaPatta.DTO.Admin.AdminPromoReportClaimRow;
 import com.sattaPatta.DTO.Admin.AdminPromoReportResponse;
+import com.sattaPatta.Enums.PromoCodeType;
 import com.sattaPatta.Models.PromoClaim;
 import com.sattaPatta.Models.PromoCode;
 import com.sattaPatta.Models.User;
@@ -61,6 +62,18 @@ public class AdminPromoCodeService {
                 .map(this::toResponse)
                 .mapToInt(response -> response.getTotalUsedTokens() == null ? 0 : response.getTotalUsedTokens())
                 .sum();
+        int totalIssuedFreeListings = promoCodes.stream()
+                .map(this::toResponse)
+                .mapToInt(response -> response.getTotalIssuedFreeListings() == null ? 0 : response.getTotalIssuedFreeListings())
+                .sum();
+        int totalRemainingFreeListings = promoCodes.stream()
+                .map(this::toResponse)
+                .mapToInt(response -> response.getTotalRemainingFreeListings() == null ? 0 : response.getTotalRemainingFreeListings())
+                .sum();
+        int totalUsedFreeListings = promoCodes.stream()
+                .map(this::toResponse)
+                .mapToInt(response -> response.getTotalUsedFreeListings() == null ? 0 : response.getTotalUsedFreeListings())
+                .sum();
 
         return AdminPromoReportResponse.builder()
                 .totalCodes(promoCodes.size())
@@ -69,6 +82,9 @@ public class AdminPromoCodeService {
                 .totalIssuedTokens(totalIssuedTokens)
                 .totalRemainingTokens(totalRemainingTokens)
                 .totalUsedTokens(totalUsedTokens)
+                .totalIssuedFreeListings(totalIssuedFreeListings)
+                .totalRemainingFreeListings(totalRemainingFreeListings)
+                .totalUsedFreeListings(totalUsedFreeListings)
                 .recentClaims(recentClaims.stream().map(this::toClaimRow).toList())
                 .build();
     }
@@ -86,7 +102,9 @@ public class AdminPromoCodeService {
                 .title(request.getTitle().trim())
                 .description(normalizeNullable(request.getDescription()))
                 .image(storeImage(request.getImageFile(), normalizedCode))
+                .promoType(request.getPromoType())
                 .tokenValue(request.getTokenValue())
+                .freeListingCount(request.getFreeListingCount())
                 .totalQuantity(request.getTotalQuantity())
                 .collectedCount(0)
                 .perUserLimit(Math.max(request.getPerUserLimit(), 1))
@@ -120,7 +138,9 @@ public class AdminPromoCodeService {
             deleteImageIfPresent(promoCode.getImage());
             promoCode.setImage(newImage);
         }
+        promoCode.setPromoType(request.getPromoType());
         promoCode.setTokenValue(request.getTokenValue());
+        promoCode.setFreeListingCount(request.getFreeListingCount());
         promoCode.setTotalQuantity(request.getTotalQuantity());
         promoCode.setPerUserLimit(Math.max(request.getPerUserLimit(), 1));
         promoCode.setActive(request.isActive());
@@ -139,6 +159,19 @@ public class AdminPromoCodeService {
     }
 
     private void validateRequest(AdminCreatePromoCodeRequest request) {
+        PromoCodeType promoType = request.getPromoType() == null ? PromoCodeType.TOKEN_CREDIT : request.getPromoType();
+        request.setPromoType(promoType);
+        if (promoType == PromoCodeType.TOKEN_CREDIT) {
+            if (request.getTokenValue() == null || request.getTokenValue() < 1) {
+                throw new IllegalArgumentException("Token value is required for token credit promo codes.");
+            }
+            request.setFreeListingCount(null);
+        } else if (promoType == PromoCodeType.FREE_LISTING) {
+            if (request.getFreeListingCount() == null || request.getFreeListingCount() < 1) {
+                throw new IllegalArgumentException("Free listing count is required for free listing promo codes.");
+            }
+            request.setTokenValue(null);
+        }
         if (request.getValidFrom() != null && request.getValidUntil() != null
                 && request.getValidUntil().isBefore(request.getValidFrom())) {
             throw new IllegalArgumentException("Promo validity window is invalid.");
@@ -149,7 +182,10 @@ public class AdminPromoCodeService {
         List<PromoClaim> claims = promoClaimRepository.findByPromoCode(promoCode);
         int totalIssuedTokens = claims.stream().mapToInt(PromoClaim::getClaimedTokens).sum();
         int totalRemainingTokens = claims.stream().mapToInt(PromoClaim::getRemainingTokens).sum();
+        int totalIssuedFreeListings = claims.stream().mapToInt(PromoClaim::getClaimedFreeListings).sum();
+        int totalRemainingFreeListings = claims.stream().mapToInt(PromoClaim::getRemainingFreeListings).sum();
         int totalUsedTokens = promoUsageRepository.sumTokensUsedByPromoCode(promoCode.getId());
+        int totalUsedFreeListings = promoUsageRepository.sumFreeListingsUsedByPromoCode(promoCode.getId());
         Integer remainingQuantity = promoCode.getTotalQuantity() == null
                 ? null
                 : Math.max(promoCode.getTotalQuantity() - promoCode.getCollectedCount(), 0);
@@ -160,7 +196,9 @@ public class AdminPromoCodeService {
                 .title(promoCode.getTitle())
                 .description(promoCode.getDescription())
                 .image(resolvePublicImage(promoCode.getImage()))
+                .promoType(resolvePromoType(promoCode))
                 .tokenValue(promoCode.getTokenValue())
+                .freeListingCount(promoCode.getFreeListingCount())
                 .totalQuantity(promoCode.getTotalQuantity())
                 .collectedCount(promoCode.getCollectedCount())
                 .remainingQuantity(remainingQuantity)
@@ -171,9 +209,16 @@ public class AdminPromoCodeService {
                 .totalIssuedTokens(totalIssuedTokens)
                 .totalRemainingTokens(totalRemainingTokens)
                 .totalUsedTokens(totalUsedTokens)
+                .totalIssuedFreeListings(totalIssuedFreeListings)
+                .totalRemainingFreeListings(totalRemainingFreeListings)
+                .totalUsedFreeListings(totalUsedFreeListings)
                 .createdBy(promoCode.getCreatedBy() != null ? promoCode.getCreatedBy().getUsername() : null)
                 .createdAt(promoCode.getCreatedAt())
                 .build();
+    }
+
+    private PromoCodeType resolvePromoType(PromoCode promoCode) {
+        return promoCode.getPromoType() == null ? PromoCodeType.TOKEN_CREDIT : promoCode.getPromoType();
     }
 
     private String normalizeNullable(String value) {
@@ -249,9 +294,12 @@ public class AdminPromoCodeService {
                 .claimId(claim.getId())
                 .code(claim.getPromoCode().getCode())
                 .title(claim.getPromoCode().getTitle())
+                .promoType(resolvePromoType(claim.getPromoCode()))
                 .userName(claim.getUser() != null ? claim.getUser().getUsername() : "Unknown")
                 .claimedTokens(claim.getClaimedTokens())
                 .remainingTokens(claim.getRemainingTokens())
+                .claimedFreeListings(claim.getClaimedFreeListings())
+                .remainingFreeListings(claim.getRemainingFreeListings())
                 .status(claim.getStatus().name())
                 .expiresAt(claim.getExpiresAt())
                 .claimedAt(claim.getCreatedAt())

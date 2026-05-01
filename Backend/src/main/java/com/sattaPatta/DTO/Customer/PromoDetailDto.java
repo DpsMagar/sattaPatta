@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Customer;
 
+import com.sattaPatta.Enums.PromoCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,9 @@ public class PromoDetailDto {
     private String title;
     private String description;
     private String image;
+    private PromoCodeType promoType;
     private Integer tokenValue;
+    private Integer freeListingCount;
     private Integer totalQuantity;
     private Integer collectedCount;
     private Integer remainingQuantity;

@@ -1,6 +1,7 @@
 package com.sattaPatta.Services;
 
 import com.sattaPatta.Enums.PromoClaimStatus;
+import com.sattaPatta.Enums.PromoCodeType;
 import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.PlatformSettings;
@@ -45,6 +46,7 @@ public class ListingChargeService {
             item.setListingTokenCost(0);
             item.setPromoTokensUsed(0);
             item.setWalletTokensUsed(0);
+            item.setFreeListingsUsed(0);
             item.setListingChargeAppliedAt(LocalDateTime.now());
             return;
         }
@@ -54,14 +56,13 @@ public class ListingChargeService {
             item.setListingTokenCost(0);
             item.setPromoTokensUsed(0);
             item.setWalletTokensUsed(0);
+            item.setFreeListingsUsed(0);
             item.setListingChargeAppliedAt(LocalDateTime.now());
             return;
         }
 
         expireClaimsIfNeeded();
 
-        PromoClaim selectedPromoClaim = item.getSelectedPromoClaim();
-        int promoTokensAvailable = resolveSelectedPromoTokens(owner, selectedPromoClaim);
         TokenWallet wallet = tokenWalletRepository.findByUser(owner)
                 .orElseGet(() -> tokenWalletRepository.save(TokenWallet.builder()
                         .user(owner)
@@ -69,80 +70,68 @@ public class ListingChargeService {
                         .build()));
 
         int walletBalance = Math.max(wallet.getBalance(), 0);
-        if (promoTokensAvailable + walletBalance < requiredTokens) {
-            throw new IllegalStateException("User does not have enough promo credit and wallet tokens to publish this listing.");
+        PromoClaim freeListingClaim = resolveAutoFreeListingClaim(owner);
+        if (freeListingClaim != null) {
+            applyFreeListingCharge(owner, item, freeListingClaim, requiredTokens);
+            return;
         }
 
-        int promoToUse = Math.min(requiredTokens, promoTokensAvailable);
-        int walletToUse = requiredTokens - promoToUse;
-
-        if (promoToUse > 0) {
-            consumePromoTokens(owner, item, selectedPromoClaim, promoToUse);
+        if (walletBalance < requiredTokens) {
+            throw new IllegalStateException("User does not have enough wallet tokens to publish this listing.");
         }
 
-        if (walletToUse > 0) {
-            wallet.setBalance(walletBalance - walletToUse);
-            tokenWalletRepository.save(wallet);
-            tokenTransactionRepository.save(TokenTransaction.builder()
-                    .user(owner)
-                    .tokensChanged(-walletToUse)
-                    .reason("LISTING_TOKEN_DEBIT")
-                    .build());
-        }
+        wallet.setBalance(walletBalance - requiredTokens);
+        tokenWalletRepository.save(wallet);
+        tokenTransactionRepository.save(TokenTransaction.builder()
+                .user(owner)
+                .tokensChanged(-requiredTokens)
+                .reason("LISTING_TOKEN_DEBIT")
+                .build());
 
         item.setListingTokenCost(requiredTokens);
-        item.setPromoTokensUsed(promoToUse);
-        item.setWalletTokensUsed(walletToUse);
+        item.setPromoTokensUsed(0);
+        item.setWalletTokensUsed(requiredTokens);
+        item.setFreeListingsUsed(0);
+        item.setSelectedPromoClaim(freeListingClaim);
         item.setListingChargeAppliedAt(LocalDateTime.now());
     }
 
-    private int resolveSelectedPromoTokens(User owner, PromoClaim selectedPromoClaim) {
-        if (selectedPromoClaim == null) {
-            return 0;
-        }
-
-        PromoClaim claim = promoClaimRepository.findById(selectedPromoClaim.getId())
-                .orElseThrow(() -> new IllegalStateException("Selected promo code could not be found."));
-        if (claim.getUser() == null || !claim.getUser().getId().equals(owner.getId())) {
-            throw new IllegalStateException("Selected promo code does not belong to the listing owner.");
-        }
-        if (claim.getStatus() != PromoClaimStatus.ACTIVE || claim.getRemainingTokens() <= 0) {
-            throw new IllegalStateException("Selected promo code no longer has available token credit.");
-        }
-        if (claim.getExpiresAt() != null && claim.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalStateException("Selected promo code has expired.");
-        }
-        return claim.getRemainingTokens();
+    private PromoClaim resolveAutoFreeListingClaim(User owner) {
+        return promoClaimRepository.findConsumableClaims(owner, PromoClaimStatus.ACTIVE, LocalDateTime.now()).stream()
+                .filter(this::isFreeListingClaim)
+                .findFirst()
+                .orElse(null);
     }
 
-    private void consumePromoTokens(User owner, Item item, PromoClaim selectedPromoClaim, int promoToUse) {
-        if (selectedPromoClaim == null) {
-            throw new IllegalStateException("No promo code was selected for this listing.");
+    private void applyFreeListingCharge(User owner, Item item, PromoClaim claim, int requiredTokens) {
+        if (claim.getRemainingFreeListings() <= 0) {
+            throw new IllegalStateException("Collected free-listing promo is no longer available.");
         }
 
-        PromoClaim claim = promoClaimRepository.findById(selectedPromoClaim.getId())
-                .orElseThrow(() -> new IllegalStateException("Selected promo code could not be found."));
-        int usable = Math.min(claim.getRemainingTokens(), promoToUse);
-        if (usable < promoToUse) {
-            throw new IllegalStateException("Selected promo code does not have enough remaining token credit.");
-        }
-
-        claim.setRemainingTokens(claim.getRemainingTokens() - usable);
-        if (claim.getRemainingTokens() == 0) {
+        claim.setRemainingFreeListings(claim.getRemainingFreeListings() - 1);
+        if (claim.getRemainingFreeListings() == 0 && claim.getRemainingTokens() == 0) {
             claim.setStatus(PromoClaimStatus.USED);
         }
         promoClaimRepository.save(claim);
         promoUsageRepository.save(PromoUsage.builder()
                 .promoClaim(claim)
                 .item(item)
-                .tokensUsed(usable)
+                .tokensUsed(0)
+                .freeListingsUsed(1)
                 .build());
 
         tokenTransactionRepository.save(TokenTransaction.builder()
                 .user(owner)
-                .tokensChanged(-promoToUse)
-                .reason("PROMO_APPLIED_TO_LISTING")
+                .tokensChanged(0)
+                .reason("FREE_LISTING_PROMO_APPLIED")
                 .build());
+
+        item.setListingTokenCost(requiredTokens);
+        item.setPromoTokensUsed(0);
+        item.setWalletTokensUsed(0);
+        item.setFreeListingsUsed(1);
+        item.setSelectedPromoClaim(claim);
+        item.setListingChargeAppliedAt(LocalDateTime.now());
     }
 
     private void expireClaimsIfNeeded() {
@@ -160,5 +149,15 @@ public class ListingChargeService {
                         .tokensPerListing(1)
                         .boostCost(2)
                         .build());
+    }
+
+    private PromoCodeType resolvePromoType(PromoClaim claim) {
+        return claim.getPromoCode() != null && claim.getPromoCode().getPromoType() != null
+                ? claim.getPromoCode().getPromoType()
+                : PromoCodeType.TOKEN_CREDIT;
+    }
+
+    private boolean isFreeListingClaim(PromoClaim claim) {
+        return resolvePromoType(claim) == PromoCodeType.FREE_LISTING && claim.getRemainingFreeListings() > 0;
     }
 }

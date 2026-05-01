@@ -13,14 +13,14 @@
                         <img th:src="${promoDetail.image}" alt="Promo image">
                     </div>
                     <p class="promo-detail-copy"
-                       th:text="${promoDetail.description != null and !promoDetail.description.isBlank() ? promoDetail.description : 'Collect this promo to use its token credit while listing an item.'}">
+                       th:text="${promoDetail.description != null and !promoDetail.description.isBlank() ? promoDetail.description : (promoDetail.promoType != null and promoDetail.promoType.name() == 'FREE_LISTING' ? 'Collect this promo and your next eligible listing will be free automatically.' : 'Collect this promo and its token credit will be added to your wallet immediately.')}">
                         Collect this promo to use its token credit while listing an item.
                     </p>
 
                     <div class="promo-detail-stats">
                         <div class="promo-stat-card">
-                            <span>Token Credit</span>
-                            <strong th:text="${promoDetail.tokenValue} + ' tokens'">10 tokens</strong>
+                            <span th:text="${promoDetail.promoType != null and promoDetail.promoType.name() == 'FREE_LISTING' ? 'Free Listings' : 'Token Credit'}">Token Credit</span>
+                            <strong th:text="${promoDetail.promoType != null and promoDetail.promoType.name() == 'FREE_LISTING' ? promoDetail.freeListingCount + ' free listing' + (promoDetail.freeListingCount == 1 ? '' : 's') : promoDetail.tokenValue + ' tokens'}">10 tokens</strong>
                         </div>
                         <div class="promo-stat-card">
                             <span>Remaining Quantity</span>
@@ -59,8 +59,8 @@
                     <ol>
                         <li>Collect the promo code.</li>
                         <li>Go to your listings page.</li>
-                        <li>Select the collected promo and click apply.</li>
-                        <li>Submit your listing for review.</li>
+                        <li th:text="${promoDetail.promoType != null and promoDetail.promoType.name() == 'FREE_LISTING' ? 'If you have a collected free-listing promo, no listing tokens will be charged.' : 'Your collected token credit is already in your wallet balance.'}">Your collected token credit is already in your wallet balance.</li>
+                        <li th:text="${promoDetail.promoType != null and promoDetail.promoType.name() == 'FREE_LISTING' ? 'Submit your listing normally.' : 'Submit your listing normally using your updated wallet balance.'}">Submit your listing normally.</li>
                     </ol>
                 </aside>
             </div>

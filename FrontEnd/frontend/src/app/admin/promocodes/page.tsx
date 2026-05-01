@@ -8,7 +8,9 @@ type PromoCodeForm = {
     code: string;
     title: string;
     description: string;
-    tokenValue: number;
+    promoType: "FREE_LISTING" | "TOKEN_CREDIT";
+    tokenValue: string;
+    freeListingCount: string;
     totalQuantity: string;
     perUserLimit: number;
     validFrom: string;
@@ -21,7 +23,9 @@ const initialForm: PromoCodeForm = {
     code: "",
     title: "",
     description: "",
-    tokenValue: 1,
+    promoType: "TOKEN_CREDIT",
+    tokenValue: "1",
+    freeListingCount: "1",
     totalQuantity: "",
     perUserLimit: 1,
     validFrom: "",
@@ -90,7 +94,9 @@ export default function PromoCodesPage() {
             code: row.code ?? "",
             title: row.title ?? "",
             description: row.description ?? "",
-            tokenValue: row.tokenValue ?? 1,
+            promoType: row.promoType ?? "TOKEN_CREDIT",
+            tokenValue: row.tokenValue == null ? "1" : String(row.tokenValue),
+            freeListingCount: row.freeListingCount == null ? "1" : String(row.freeListingCount),
             totalQuantity: row.totalQuantity == null ? "" : String(row.totalQuantity),
             perUserLimit: row.perUserLimit ?? 1,
             validFrom: row.validFrom ? toDateTimeLocal(row.validFrom) : "",
@@ -110,7 +116,9 @@ export default function PromoCodesPage() {
             body.append("code", form.code);
             body.append("title", form.title);
             body.append("description", form.description);
-            body.append("tokenValue", String(form.tokenValue));
+            body.append("promoType", form.promoType);
+            if (form.promoType === "TOKEN_CREDIT") body.append("tokenValue", form.tokenValue);
+            if (form.promoType === "FREE_LISTING") body.append("freeListingCount", form.freeListingCount);
             if (form.totalQuantity) body.append("totalQuantity", form.totalQuantity);
             body.append("perUserLimit", String(form.perUserLimit));
             if (form.validFrom) body.append("validFrom", form.validFrom);
@@ -159,9 +167,11 @@ export default function PromoCodesPage() {
                 acc.issued += row.totalIssuedTokens ?? 0;
                 acc.remaining += row.totalRemainingTokens ?? 0;
                 acc.used += row.totalUsedTokens ?? 0;
+                acc.issuedFreeListings += row.totalIssuedFreeListings ?? 0;
+                acc.remainingFreeListings += row.totalRemainingFreeListings ?? 0;
                 return acc;
             },
-            { codes: 0, issued: 0, remaining: 0, used: 0 },
+            { codes: 0, issued: 0, remaining: 0, used: 0, issuedFreeListings: 0, remainingFreeListings: 0 },
         );
     }, [rows]);
 
@@ -206,6 +216,21 @@ export default function PromoCodesPage() {
                                         onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                                     />
                                 </div>
+                                <div className="field-row">
+                                    <label>Promo Type</label>
+                                    <select
+                                        value={form.promoType}
+                                        onChange={(e) =>
+                                            setForm((prev) => ({
+                                                ...prev,
+                                                promoType: e.target.value as PromoCodeForm["promoType"],
+                                            }))
+                                        }
+                                    >
+                                        <option value="TOKEN_CREDIT">Token Credit</option>
+                                        <option value="FREE_LISTING">Free Listing</option>
+                                    </select>
+                                </div>
                                 <div className="field-row promo-field-wide">
                                     <label>Promo Image</label>
                                     <input
@@ -214,15 +239,27 @@ export default function PromoCodesPage() {
                                         onChange={(e) => setForm((prev) => ({ ...prev, imageFile: e.target.files?.[0] ?? null }))}
                                     />
                                 </div>
-                                <div className="field-row">
-                                    <label>Token Value</label>
-                                    <input
-                                        type="number"
-                                        min={1}
-                                        value={form.tokenValue}
-                                        onChange={(e) => setForm((prev) => ({ ...prev, tokenValue: Number(e.target.value) }))}
-                                    />
-                                </div>
+                                {form.promoType === "TOKEN_CREDIT" ? (
+                                    <div className="field-row">
+                                        <label>Token Value</label>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            value={form.tokenValue}
+                                            onChange={(e) => setForm((prev) => ({ ...prev, tokenValue: e.target.value }))}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className="field-row">
+                                        <label>Free Listing Count</label>
+                                        <input
+                                            type="number"
+                                            min={1}
+                                            value={form.freeListingCount}
+                                            onChange={(e) => setForm((prev) => ({ ...prev, freeListingCount: e.target.value }))}
+                                        />
+                                    </div>
+                                )}
                                 <div className="field-row">
                                     <label>Total Quantity</label>
                                     <input
@@ -293,7 +330,7 @@ export default function PromoCodesPage() {
             <div className="panel-head">
                 <div>
                     <h1>Promo Codes</h1>
-                    <p className="panel-sub">List, enable, and disable token-credit promo codes.</p>
+                    <p className="panel-sub">Create and manage both free-listing promos and token-credit promos.</p>
                 </div>
                 <div className="panel-tools">
                     <button
@@ -329,8 +366,8 @@ export default function PromoCodesPage() {
                     <p>{summary.remaining.toLocaleString("en-IN")}</p>
                 </article>
                 <article className="settings-card promo-metric-card">
-                    <h2>Used Tokens</h2>
-                    <p>{summary.used.toLocaleString("en-IN")}</p>
+                    <h2>Issued Free Listings</h2>
+                    <p>{summary.issuedFreeListings.toLocaleString("en-IN")}</p>
                 </article>
             </section>
 
@@ -341,10 +378,11 @@ export default function PromoCodesPage() {
                         <th>Code</th>
                         <th>Title</th>
                         <th>Image</th>
-                        <th>Tokens</th>
+                        <th>Type</th>
+                        <th>Benefit</th>
                         <th>Claims</th>
                         <th>Remaining Qty</th>
-                        <th>Remaining Tokens</th>
+                        <th>Remaining Benefit</th>
                         <th>Valid Until</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -365,10 +403,25 @@ export default function PromoCodesPage() {
                                     <div className="promo-thumb promo-thumb-placeholder">No image</div>
                                 )}
                             </td>
-                            <td>{row?.tokenValue?.toLocaleString("en-IN") ?? "..."}</td>
+                            <td>
+                                <span className="badge gray">{row?.promoType === "FREE_LISTING" ? "Free Listing" : row?.promoType === "TOKEN_CREDIT" ? "Token Credit" : "..."}</span>
+                            </td>
+                            <td>
+                                {row
+                                    ? row.promoType === "FREE_LISTING"
+                                        ? `${row.freeListingCount ?? 0} free listing${(row.freeListingCount ?? 0) === 1 ? "" : "s"}`
+                                        : `${row.tokenValue?.toLocaleString("en-IN") ?? 0} tokens`
+                                    : "..."}
+                            </td>
                             <td>{row ? `${row.collectedCount} / ${row.totalQuantity ?? "Unlimited"}` : "..."}</td>
                             <td>{row ? row.remainingQuantity ?? "Unlimited" : "..."}</td>
-                            <td>{row?.totalRemainingTokens?.toLocaleString("en-IN") ?? "..."}</td>
+                            <td>
+                                {row
+                                    ? row.promoType === "FREE_LISTING"
+                                        ? `${row.totalRemainingFreeListings ?? 0} free listing${(row.totalRemainingFreeListings ?? 0) === 1 ? "" : "s"}`
+                                        : `${row.totalRemainingTokens?.toLocaleString("en-IN") ?? 0} tokens`
+                                    : "..."}
+                            </td>
                             <td>{row?.validUntil ? new Date(row.validUntil).toLocaleString("en-IN") : "No expiry"}</td>
                             <td>
                                 {row ? (

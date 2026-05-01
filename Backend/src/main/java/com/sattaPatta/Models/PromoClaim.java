@@ -35,6 +35,12 @@ public class PromoClaim extends BaseEntity {
     @Column(nullable = false)
     private int remainingTokens;
 
+    @Column(nullable = false)
+    private int claimedFreeListings;
+
+    @Column(nullable = false)
+    private int remainingFreeListings;
+
     private LocalDateTime expiresAt;
 
     @Enumerated(EnumType.STRING)

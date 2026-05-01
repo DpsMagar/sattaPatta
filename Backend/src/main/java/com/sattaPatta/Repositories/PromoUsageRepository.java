@@ -13,4 +13,11 @@ public interface PromoUsageRepository extends JpaRepository<PromoUsage, Long> {
             WHERE pu.promoClaim.promoCode.id = :promoCodeId
             """)
     Integer sumTokensUsedByPromoCode(@Param("promoCodeId") Long promoCodeId);
+
+    @Query("""
+            SELECT COALESCE(SUM(pu.freeListingsUsed), 0)
+            FROM PromoUsage pu
+            WHERE pu.promoClaim.promoCode.id = :promoCodeId
+            """)
+    Integer sumFreeListingsUsedByPromoCode(@Param("promoCodeId") Long promoCodeId);
 }

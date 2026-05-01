@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Admin;
 
+import com.sattaPatta.Enums.PromoCodeType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,7 +18,9 @@ public class AdminPromoCodeResponse {
     private String title;
     private String description;
     private String image;
+    private PromoCodeType promoType;
     private Integer tokenValue;
+    private Integer freeListingCount;
     private Integer totalQuantity;
     private Integer collectedCount;
     private Integer remainingQuantity;
@@ -28,6 +31,9 @@ public class AdminPromoCodeResponse {
     private Integer totalIssuedTokens;
     private Integer totalRemainingTokens;
     private Integer totalUsedTokens;
+    private Integer totalIssuedFreeListings;
+    private Integer totalRemainingFreeListings;
+    private Integer totalUsedFreeListings;
     private String createdBy;
     private LocalDateTime createdAt;
 }

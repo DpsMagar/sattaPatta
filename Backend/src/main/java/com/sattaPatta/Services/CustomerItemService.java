@@ -4,6 +4,7 @@ import com.sattaPatta.DTO.Item.AddItemRequest;
 import com.sattaPatta.Enums.ItemCategory;
 import com.sattaPatta.Enums.ItemStatus;
 import com.sattaPatta.Enums.ItemType;
+import com.sattaPatta.Enums.PromoCodeType;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.PromoClaim;
 import com.sattaPatta.Models.User;
@@ -173,8 +174,14 @@ public class CustomerItemService {
         PromoClaim claim = promoClaimRepository.findByIdAndUser(selectedPromoClaimId, user)
                 .orElseThrow(() -> new IllegalStateException("Selected promo code could not be found."));
 
-        if (claim.getRemainingTokens() <= 0) {
-            throw new IllegalStateException("Selected promo code no longer has available token credit.");
+        PromoCodeType promoType = claim.getPromoCode() != null && claim.getPromoCode().getPromoType() != null
+                ? claim.getPromoCode().getPromoType()
+                : PromoCodeType.TOKEN_CREDIT;
+        if (promoType != PromoCodeType.FREE_LISTING) {
+            return null;
+        }
+        if (claim.getRemainingFreeListings() <= 0) {
+            throw new IllegalStateException("Selected promo code no longer has available free listings.");
         }
         return claim;
     }

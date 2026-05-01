@@ -1,5 +1,6 @@
 package com.sattaPatta.Models;
 
+import com.sattaPatta.Enums.PromoCodeType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -31,8 +32,13 @@ public class PromoCode extends BaseEntity {
 
     private String image;
 
-    @Column(nullable = false)
-    private int tokenValue;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 32)
+    private PromoCodeType promoType;
+
+    private Integer tokenValue;
+
+    private Integer freeListingCount;
 
     private Integer totalQuantity;
 

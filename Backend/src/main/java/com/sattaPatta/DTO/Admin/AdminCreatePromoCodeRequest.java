@@ -1,5 +1,6 @@
 package com.sattaPatta.DTO.Admin;
 
+import com.sattaPatta.Enums.PromoCodeType;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,8 +25,14 @@ public class AdminCreatePromoCodeRequest {
     @Size(max = 500)
     private String description;
 
+    @NotNull
+    private PromoCodeType promoType;
+
     @Min(1)
-    private int tokenValue;
+    private Integer tokenValue;
+
+    @Min(1)
+    private Integer freeListingCount;
 
     @Min(1)
     private Integer totalQuantity;

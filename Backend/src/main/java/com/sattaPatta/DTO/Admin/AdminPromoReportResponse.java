@@ -18,5 +18,8 @@ public class AdminPromoReportResponse {
     private Integer totalIssuedTokens;
     private Integer totalRemainingTokens;
     private Integer totalUsedTokens;
+    private Integer totalIssuedFreeListings;
+    private Integer totalRemainingFreeListings;
+    private Integer totalUsedFreeListings;
     private List<AdminPromoReportClaimRow> recentClaims;
 }

@@ -40,11 +40,25 @@ public interface PromoClaimRepository extends JpaRepository<PromoClaim, Long> {
     );
 
     @Query("""
+            SELECT COALESCE(SUM(pc.remainingFreeListings), 0)
+            FROM PromoClaim pc
+            WHERE pc.user = :user
+              AND pc.status = :status
+              AND pc.remainingFreeListings > 0
+              AND (pc.expiresAt IS NULL OR pc.expiresAt >= :now)
+            """)
+    Integer sumAvailableFreeListings(
+            @Param("user") User user,
+            @Param("status") PromoClaimStatus status,
+            @Param("now") LocalDateTime now
+    );
+
+    @Query("""
             SELECT pc
             FROM PromoClaim pc
             WHERE pc.user = :user
               AND pc.status = :status
-              AND pc.remainingTokens > 0
+              AND (pc.remainingTokens > 0 OR pc.remainingFreeListings > 0)
               AND (pc.expiresAt IS NULL OR pc.expiresAt >= :now)
             ORDER BY
               CASE WHEN pc.expiresAt IS NULL THEN 1 ELSE 0 END,
@@ -61,7 +75,7 @@ public interface PromoClaimRepository extends JpaRepository<PromoClaim, Long> {
             SELECT pc
             FROM PromoClaim pc
             WHERE pc.status = :status
-              AND pc.remainingTokens > 0
+              AND (pc.remainingTokens > 0 OR pc.remainingFreeListings > 0)
               AND pc.expiresAt IS NOT NULL
               AND pc.expiresAt < :now
             """)

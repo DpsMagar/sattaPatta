@@ -553,6 +553,8 @@ public class Item extends BaseEntity {
 
     private Integer walletTokensUsed;
 
+    private Integer freeListingsUsed;
+
     private LocalDateTime listingChargeAppliedAt;
 
     public String getCategoryDisplay() {

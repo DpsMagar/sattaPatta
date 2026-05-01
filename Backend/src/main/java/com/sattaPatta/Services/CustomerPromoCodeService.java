@@ -5,14 +5,17 @@ import com.sattaPatta.DTO.Customer.PromoCollectionSummaryDto;
 import com.sattaPatta.DTO.Customer.PromoDetailDto;
 import com.sattaPatta.DTO.Customer.PromoPublicCardDto;
 import com.sattaPatta.Enums.PromoClaimStatus;
+import com.sattaPatta.Enums.PromoCodeType;
 import com.sattaPatta.Models.PlatformSettings;
 import com.sattaPatta.Models.PromoClaim;
 import com.sattaPatta.Models.PromoCode;
+import com.sattaPatta.Models.TokenTransaction;
 import com.sattaPatta.Models.TokenWallet;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.PlatformSettingsRepository;
 import com.sattaPatta.Repositories.PromoClaimRepository;
 import com.sattaPatta.Repositories.PromoCodeRepository;
+import com.sattaPatta.Repositories.TokenTransactionRepository;
 import com.sattaPatta.Repositories.TokenWalletRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ public class CustomerPromoCodeService {
     private final PromoCodeRepository promoCodeRepository;
     private final PromoClaimRepository promoClaimRepository;
     private final TokenWalletRepository tokenWalletRepository;
+    private final TokenTransactionRepository tokenTransactionRepository;
     private final UserRepository userRepository;
     private final PlatformSettingsRepository platformSettingsRepository;
 
@@ -64,14 +68,42 @@ public class CustomerPromoCodeService {
             throw new IllegalStateException("You have reached the collection limit for this promo code.");
         }
 
-        promoClaimRepository.save(PromoClaim.builder()
-                .promoCode(promoCode)
-                .user(user)
-                .claimedTokens(promoCode.getTokenValue())
-                .remainingTokens(promoCode.getTokenValue())
-                .expiresAt(promoCode.getValidUntil())
-                .status(PromoClaimStatus.ACTIVE)
-                .build());
+        if (resolvePromoType(promoCode) == PromoCodeType.TOKEN_CREDIT) {
+            int creditedTokens = resolveClaimedTokens(promoCode);
+            TokenWallet wallet = tokenWalletRepository.findByUser(user)
+                    .orElseGet(() -> tokenWalletRepository.save(TokenWallet.builder()
+                            .user(user)
+                            .balance(0)
+                            .build()));
+            wallet.setBalance(Math.max(wallet.getBalance(), 0) + creditedTokens);
+            tokenWalletRepository.save(wallet);
+            tokenTransactionRepository.save(TokenTransaction.builder()
+                    .user(user)
+                    .tokensChanged(creditedTokens)
+                    .reason("PROMO_TOKEN_CREDIT_COLLECTED")
+                    .build());
+            promoClaimRepository.save(PromoClaim.builder()
+                    .promoCode(promoCode)
+                    .user(user)
+                    .claimedTokens(creditedTokens)
+                    .remainingTokens(0)
+                    .claimedFreeListings(0)
+                    .remainingFreeListings(0)
+                    .expiresAt(promoCode.getValidUntil())
+                    .status(PromoClaimStatus.USED)
+                    .build());
+        } else {
+            promoClaimRepository.save(PromoClaim.builder()
+                    .promoCode(promoCode)
+                    .user(user)
+                    .claimedTokens(0)
+                    .remainingTokens(0)
+                    .claimedFreeListings(resolveClaimedFreeListings(promoCode))
+                    .remainingFreeListings(resolveClaimedFreeListings(promoCode))
+                    .expiresAt(promoCode.getValidUntil())
+                    .status(PromoClaimStatus.ACTIVE)
+                    .build());
+        }
 
         promoCode.setCollectedCount(promoCode.getCollectedCount() + 1);
         promoCodeRepository.save(promoCode);
@@ -92,10 +124,11 @@ public class CustomerPromoCodeService {
         int walletTokens = tokenWalletRepository.findByUser(user)
                 .map(TokenWallet::getBalance)
                 .orElse(0);
-        int promoTokens = promoClaimRepository.sumAvailableTokens(user, PromoClaimStatus.ACTIVE, LocalDateTime.now());
+        int promoTokens = 0;
+        int freeListingCredits = promoClaimRepository.sumAvailableFreeListings(user, PromoClaimStatus.ACTIVE, LocalDateTime.now());
         int tokensPerListing = Math.max(loadSettings().getTokensPerListing(), 0);
         int expectedPromoApplied = 0;
-        int expectedWalletApplied = tokensPerListing;
+        int expectedWalletApplied = freeListingCredits > 0 ? 0 : tokensPerListing;
 
         List<PromoClaimViewDto> claims = promoClaimRepository.findByUserOrderByCreatedAtDesc(user).stream()
                 .map(this::toClaimView)
@@ -104,10 +137,12 @@ public class CustomerPromoCodeService {
         return PromoCollectionSummaryDto.builder()
                 .walletTokens(walletTokens)
                 .promoTokens(promoTokens)
-                .usableTokens(walletTokens + promoTokens)
+                .freeListingCredits(freeListingCredits)
+                .usableTokens(walletTokens)
                 .tokensPerListing(tokensPerListing)
                 .expectedPromoApplied(expectedPromoApplied)
                 .expectedWalletApplied(expectedWalletApplied)
+                .expectedFreeListingApplied(false)
                 .claims(claims)
                 .build();
     }
@@ -156,7 +191,9 @@ public class CustomerPromoCodeService {
                 .title(promoCode.getTitle())
                 .description(promoCode.getDescription())
                 .image(resolvePublicImage(promoCode.getImage()))
+                .promoType(resolvePromoType(promoCode))
                 .tokenValue(promoCode.getTokenValue())
+                .freeListingCount(promoCode.getFreeListingCount())
                 .totalQuantity(promoCode.getTotalQuantity())
                 .collectedCount(promoCode.getCollectedCount())
                 .remainingQuantity(remainingQuantity)
@@ -184,8 +221,11 @@ public class CustomerPromoCodeService {
                 .claimId(claim.getId())
                 .code(claim.getPromoCode().getCode())
                 .title(claim.getPromoCode().getTitle())
+                .promoType(resolvePromoType(claim.getPromoCode()))
                 .claimedTokens(claim.getClaimedTokens())
                 .remainingTokens(claim.getRemainingTokens())
+                .claimedFreeListings(claim.getClaimedFreeListings())
+                .remainingFreeListings(claim.getRemainingFreeListings())
                 .status(claim.getStatus().name())
                 .expiresAt(claim.getExpiresAt())
                 .claimedAt(claim.getCreatedAt())
@@ -199,7 +239,9 @@ public class CustomerPromoCodeService {
                 .title(promoCode.getTitle())
                 .description(promoCode.getDescription())
                 .image(resolvePublicImage(promoCode.getImage()))
+                .promoType(resolvePromoType(promoCode))
                 .tokenValue(promoCode.getTokenValue())
+                .freeListingCount(promoCode.getFreeListingCount())
                 .remainingQuantity(promoCode.getTotalQuantity() == null ? null : Math.max(promoCode.getTotalQuantity() - promoCode.getCollectedCount(), 0))
                 .validUntil(promoCode.getValidUntil())
                 .build();
@@ -219,6 +261,22 @@ public class CustomerPromoCodeService {
             throw new IllegalArgumentException("Promo code is required.");
         }
         return rawCode.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private int resolveClaimedTokens(PromoCode promoCode) {
+        return resolvePromoType(promoCode) == PromoCodeType.TOKEN_CREDIT
+                ? Math.max(promoCode.getTokenValue() == null ? 0 : promoCode.getTokenValue(), 0)
+                : 0;
+    }
+
+    private int resolveClaimedFreeListings(PromoCode promoCode) {
+        return resolvePromoType(promoCode) == PromoCodeType.FREE_LISTING
+                ? Math.max(promoCode.getFreeListingCount() == null ? 0 : promoCode.getFreeListingCount(), 0)
+                : 0;
+    }
+
+    private PromoCodeType resolvePromoType(PromoCode promoCode) {
+        return promoCode.getPromoType() == null ? PromoCodeType.TOKEN_CREDIT : promoCode.getPromoType();
     }
 
     private User resolveCurrentUser() {

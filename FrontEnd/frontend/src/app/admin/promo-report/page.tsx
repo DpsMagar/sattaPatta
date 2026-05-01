@@ -38,8 +38,8 @@ export default function PromoReportPage() {
         { label: "Active Codes", value: report?.activeCodes ?? 0 },
         { label: "Claims", value: report?.totalClaims ?? 0 },
         { label: "Issued Tokens", value: report?.totalIssuedTokens ?? 0 },
-        { label: "Remaining Tokens", value: report?.totalRemainingTokens ?? 0 },
-        { label: "Used Tokens", value: report?.totalUsedTokens ?? 0 },
+        { label: "Issued Free Listings", value: report?.totalIssuedFreeListings ?? 0 },
+        { label: "Used Free Listings", value: report?.totalUsedFreeListings ?? 0 },
     ];
 
     return (
@@ -47,7 +47,7 @@ export default function PromoReportPage() {
             <div className="panel-head">
                 <div>
                     <h1>Promo Report</h1>
-                    <p className="panel-sub">Track promo code issuance, claims, remaining credit, and recent collections.</p>
+                    <p className="panel-sub">Track promo code issuance, free-listing usage, token-credit usage, and recent collections.</p>
                 </div>
                 <div className="panel-tools">
                     <button className="ops-btn-line" onClick={() => void loadReport()} disabled={loading}>
@@ -73,6 +73,7 @@ export default function PromoReportPage() {
                     <tr>
                         <th>Claim ID</th>
                         <th>Code</th>
+                        <th>Type</th>
                         <th>User</th>
                         <th>Claimed</th>
                         <th>Remaining</th>
@@ -89,9 +90,22 @@ export default function PromoReportPage() {
                                 <div>{row?.code ?? "..."}</div>
                                 <small>{row?.title ?? ""}</small>
                             </td>
+                            <td>{row ? row.promoType === "FREE_LISTING" ? "Free Listing" : "Token Credit" : "..."}</td>
                             <td>{row?.userName ?? "..."}</td>
-                            <td>{row ? row.claimedTokens.toLocaleString("en-IN") : "..."}</td>
-                            <td>{row ? row.remainingTokens.toLocaleString("en-IN") : "..."}</td>
+                            <td>
+                                {row
+                                    ? row.promoType === "FREE_LISTING"
+                                        ? `${row.claimedFreeListings.toLocaleString("en-IN")} free listing${row.claimedFreeListings === 1 ? "" : "s"}`
+                                        : `${row.claimedTokens.toLocaleString("en-IN")} tokens`
+                                    : "..."}
+                            </td>
+                            <td>
+                                {row
+                                    ? row.promoType === "FREE_LISTING"
+                                        ? `${row.remainingFreeListings.toLocaleString("en-IN")} free listing${row.remainingFreeListings === 1 ? "" : "s"}`
+                                        : `${row.remainingTokens.toLocaleString("en-IN")} tokens`
+                                    : "..."}
+                            </td>
                             <td>
                                 {row ? (
                                     <span className={`badge ${row.status === "ACTIVE" ? "success" : row.status === "EXPIRED" ? "danger" : "gray"}`}>

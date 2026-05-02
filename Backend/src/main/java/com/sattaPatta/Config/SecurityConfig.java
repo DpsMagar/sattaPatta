@@ -103,6 +103,7 @@ public class SecurityConfig {
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",
                                 "/contact", "/contact/**",
+                                "/chatbot/message",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
                                 "/wallet/tokens/khalti/callback",
                                 "/checkout/esewa/success", "/checkout/esewa/failure",

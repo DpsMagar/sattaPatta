@@ -158,6 +158,169 @@
 			height: 46px;
 			border-radius: 999px;
 		}
+		.chatbot-launcher {
+			position: fixed;
+			right: 24px;
+			bottom: 28px;
+			z-index: 1200;
+			width: 58px;
+			height: 58px;
+			border-radius: 999px;
+			border: 1px solid #d6dcea;
+			background: #fff;
+			box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			cursor: pointer;
+		}
+		.chatbot-panel {
+			position: fixed;
+			right: 24px;
+			bottom: 98px;
+			z-index: 1200;
+			width: min(360px, calc(100vw - 24px));
+			background: #fff;
+			border: 1px solid #e5e7eb;
+			border-radius: 18px;
+			box-shadow: 0 26px 60px rgba(15, 23, 42, 0.16);
+			display: none;
+			overflow: hidden;
+		}
+		.chatbot-panel.is-open { display: flex; flex-direction: column; }
+		.chatbot-head {
+			padding: 16px 18px 14px;
+			border-bottom: 1px solid #eef2f7;
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 12px;
+		}
+		.chatbot-head h4 {
+			margin: 0;
+			font-size: 16px;
+			color: #111827;
+		}
+		.chatbot-head p {
+			margin: 4px 0 0;
+			font-size: 12px;
+			line-height: 1.5;
+			color: #64748b;
+		}
+		.chatbot-close {
+			border: none;
+			background: transparent;
+			color: #64748b;
+			font-size: 20px;
+			line-height: 1;
+			cursor: pointer;
+		}
+		.chatbot-body {
+			padding: 14px 16px;
+			max-height: 420px;
+			overflow-y: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			background: #fbfcfe;
+		}
+		.chatbot-message {
+			max-width: 88%;
+			padding: 11px 13px;
+			border-radius: 14px;
+			font-size: 13px;
+			line-height: 1.55;
+			white-space: pre-wrap;
+		}
+		.chatbot-message.user {
+			align-self: flex-end;
+			background: #111827;
+			color: #fff;
+			border-bottom-right-radius: 6px;
+		}
+		.chatbot-message.bot {
+			align-self: flex-start;
+			background: #fff;
+			color: #1f2937;
+			border: 1px solid #e5e7eb;
+			border-bottom-left-radius: 6px;
+		}
+		.chatbot-products {
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 10px;
+		}
+		.chatbot-product {
+			display: grid;
+			grid-template-columns: 64px minmax(0, 1fr);
+			gap: 12px;
+			padding: 10px;
+			border: 1px solid #e8edf5;
+			border-radius: 14px;
+			background: #fff;
+		}
+		.chatbot-product img {
+			width: 64px;
+			height: 80px;
+			object-fit: cover;
+			border-radius: 10px;
+			background: #f8fafc;
+		}
+		.chatbot-product h5 {
+			margin: 0 0 4px;
+			font-size: 13px;
+			color: #111827;
+		}
+		.chatbot-product p {
+			margin: 0 0 8px;
+			font-size: 12px;
+			color: #64748b;
+		}
+		.chatbot-product .price {
+			font-size: 13px;
+			font-weight: 700;
+			color: #111827;
+			margin-bottom: 8px;
+		}
+		.chatbot-suggestions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.chatbot-suggestion {
+			border: 1px solid #d6dcea;
+			background: #fff;
+			color: #475569;
+			font-size: 12px;
+			font-weight: 600;
+			border-radius: 999px;
+			padding: 6px 10px;
+			cursor: pointer;
+		}
+		.chatbot-foot {
+			border-top: 1px solid #eef2f7;
+			padding: 12px 14px 14px;
+			background: #fff;
+		}
+		.chatbot-form {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) auto;
+			gap: 8px;
+			align-items: end;
+		}
+		.chatbot-input {
+			border: 1px solid #d6dcea;
+			border-radius: 12px;
+			padding: 10px 12px;
+			font-size: 13px;
+			line-height: 1.4;
+			min-height: 44px;
+			resize: vertical;
+		}
+		.chatbot-send {
+			min-width: 96px;
+			padding: 0 16px;
+		}
 		.quick-view-extra { display: none !important; }
 		@media (max-width: 991px) {
 			.quick-view-main .wrap-pic-w img,
@@ -174,6 +337,22 @@
 			}
 			.quick-view-meta { grid-template-columns: 1fr; }
 			.quick-view-actions .size-101 { width: 100%; min-width: 0; }
+			.chatbot-launcher {
+				right: 16px;
+				bottom: 18px;
+			}
+			.chatbot-panel {
+				right: 12px;
+				left: 12px;
+				bottom: 88px;
+				width: auto;
+			}
+			.chatbot-form {
+				grid-template-columns: 1fr;
+			}
+			.chatbot-send {
+				width: 100%;
+			}
 		}
 	</style>
 
@@ -279,6 +458,29 @@
 		<span class="symbol-btn-back-to-top">
 			<i class="zmdi zmdi-chevron-up"></i>
 		</span>
+	</div>
+
+	<button type="button" class="chatbot-launcher" id="chatbotLauncher" aria-controls="chatbotPanel" aria-expanded="false" aria-label="Open chat assistant">
+		<i class="fa fa-comments-o" aria-hidden="true"></i>
+	</button>
+
+	<div class="chatbot-panel" id="chatbotPanel" aria-hidden="true">
+		<div class="chatbot-head">
+			<div>
+				<h4>Chat Assistant</h4>
+				<p>Ask about products, listings, promo codes, and tokens.</p>
+			</div>
+			<button type="button" class="chatbot-close" id="chatbotClose" aria-label="Close chat assistant">&times;</button>
+		</div>
+		<div class="chatbot-body" id="chatbotBody">
+			<div class="chatbot-message bot">Ask me things like "show affordable jackets" or "how do promo codes work".</div>
+		</div>
+		<div class="chatbot-foot">
+			<form class="chatbot-form" id="chatbotForm">
+				<textarea class="chatbot-input" id="chatbotInput" rows="2" placeholder="Type your message"></textarea>
+				<button type="submit" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 chatbot-send">Send</button>
+			</form>
+		</div>
 	</div>
 
 	<!-- Modal1 -->
@@ -388,6 +590,136 @@
 			</div>
 		</div>
 	</div>
+
+	<script>
+		(function () {
+			const launcher = document.getElementById("chatbotLauncher");
+			const panel = document.getElementById("chatbotPanel");
+			const closeBtn = document.getElementById("chatbotClose");
+			const body = document.getElementById("chatbotBody");
+			const form = document.getElementById("chatbotForm");
+			const input = document.getElementById("chatbotInput");
+
+			if (!launcher || !panel || !closeBtn || !body || !form || !input) return;
+
+			const togglePanel = (open) => {
+				panel.classList.toggle("is-open", open);
+				panel.setAttribute("aria-hidden", open ? "false" : "true");
+				launcher.setAttribute("aria-expanded", open ? "true" : "false");
+				if (open) {
+					setTimeout(() => input.focus(), 60);
+				}
+			};
+
+			const appendMessage = (text, tone) => {
+				const el = document.createElement("div");
+				el.className = "chatbot-message " + tone;
+				el.textContent = text;
+				body.appendChild(el);
+				body.scrollTop = body.scrollHeight;
+				return el;
+			};
+
+			const appendProducts = (products) => {
+				if (!Array.isArray(products) || products.length === 0) return;
+				const wrap = document.createElement("div");
+				wrap.className = "chatbot-products";
+				products.forEach((product) => {
+					const card = document.createElement("div");
+					card.className = "chatbot-product";
+					const image = document.createElement("img");
+					image.src = product.image || "/images/product-01.jpg";
+					image.alt = product.name || "Product";
+					card.appendChild(image);
+
+					const content = document.createElement("div");
+					const title = document.createElement("h5");
+					title.textContent = product.name || "Product";
+					const category = document.createElement("p");
+					category.textContent = product.category || "Marketplace item";
+					const price = document.createElement("div");
+					price.className = "price";
+					price.textContent = product.priceDisplay || "";
+					const link = document.createElement("a");
+					link.href = product.detailUrl || "#";
+					link.className = "flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04";
+					link.style.width = "auto";
+					link.style.minWidth = "132px";
+					link.style.padding = "0 16px";
+					link.textContent = "View Item";
+					content.appendChild(title);
+					content.appendChild(category);
+					content.appendChild(price);
+					content.appendChild(link);
+					card.appendChild(content);
+					wrap.appendChild(card);
+				});
+				body.appendChild(wrap);
+				body.scrollTop = body.scrollHeight;
+			};
+
+			const appendSuggestions = (suggestions) => {
+				if (!Array.isArray(suggestions) || suggestions.length === 0) return;
+				const wrap = document.createElement("div");
+				wrap.className = "chatbot-suggestions";
+				suggestions.slice(0, 3).forEach((suggestion) => {
+					const button = document.createElement("button");
+					button.type = "button";
+					button.className = "chatbot-suggestion";
+					button.textContent = suggestion;
+					button.addEventListener("click", () => {
+						input.value = suggestion;
+						void sendMessage();
+					});
+					wrap.appendChild(button);
+				});
+				body.appendChild(wrap);
+				body.scrollTop = body.scrollHeight;
+			};
+
+			const sendMessage = async () => {
+				const message = input.value.trim();
+				if (!message) return;
+
+				appendMessage(message, "user");
+				input.value = "";
+				const loading = appendMessage("Thinking...", "bot");
+
+				try {
+					const response = await fetch("/chatbot/message", {
+						method: "POST",
+						headers: {
+							"Content-Type": "application/json"
+						},
+						body: JSON.stringify({ message })
+					});
+					if (!response.ok) {
+						throw new Error("Unable to reach the chat assistant right now.");
+					}
+					const payload = await response.json();
+					loading.remove();
+					appendMessage(payload.reply || "I could not understand that. Please try again.", "bot");
+					appendProducts(payload.products || []);
+					appendSuggestions(payload.suggestions || []);
+				} catch (error) {
+					loading.textContent = error instanceof Error ? error.message : "Something went wrong.";
+				}
+			};
+
+			launcher.addEventListener("click", () => togglePanel(!panel.classList.contains("is-open")));
+			closeBtn.addEventListener("click", () => togglePanel(false));
+			form.addEventListener("submit", (event) => {
+				event.preventDefault();
+				void sendMessage();
+			});
+			input.addEventListener("keydown", (event) => {
+				if (event.key === "Enter" && !event.shiftKey) {
+					event.preventDefault();
+					void sendMessage();
+				}
+			});
+		})();
+	</script>
 </th:block>
 </body>
 </html>

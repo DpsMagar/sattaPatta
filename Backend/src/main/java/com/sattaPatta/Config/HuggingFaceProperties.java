@@ -14,5 +14,6 @@ public class HuggingFaceProperties {
     private boolean enabled = false;
     private String apiKey = "";
     private String modelUrl = "";
+    private String model = "";
     private int timeoutMs = 15000;
 }

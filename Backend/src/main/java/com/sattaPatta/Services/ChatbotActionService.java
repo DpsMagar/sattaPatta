@@ -20,30 +20,41 @@ public class ChatbotActionService {
 
     public ChatbotMessageResponse handle(String rawMessage, ChatbotInterpreterResult interpreted) {
         String intent = interpreted.getIntent() == null ? "unknown" : interpreted.getIntent();
+        String llmReply = defaultReply(interpreted);
         return switch (intent) {
+            case "greeting" -> helpResponse(
+                    llmReply,
+                    "greeting",
+                    List.of("Show affordable jackets", "How do promo codes work?", "How do I load tokens?")
+            );
+            case "casual_chat" -> helpResponse(
+                    llmReply,
+                    "casual_chat",
+                    List.of("Show women jackets", "What can you help with?", "How many tokens do I need to list?")
+            );
             case "product_search" -> handleProductSearch(interpreted);
             case "promo_help" -> helpResponse(
-                    "Promo codes come in two types. Token-credit promos add tokens directly to your wallet when collected. Free-listing promos waive listing charges automatically when available.",
+                    llmReply,
                     "promo_help",
                     List.of("Show affordable jackets", "How many tokens do I need to list?", "How do I load tokens?")
             );
             case "listing_help" -> helpResponse(
-                    "Listings use the current listing token cost from platform settings. If you have an available free-listing promo, no token charge is applied. Otherwise listing tokens are charged from your wallet.",
+                    llmReply,
                     "listing_help",
                     List.of("How do promo codes work?", "How do I load tokens?", "Show cheap jackets")
             );
             case "token_help" -> helpResponse(
-                    "Tokens are used for listing costs. Token-credit promos increase your wallet balance immediately when collected, and you can also load more tokens from the wallet page.",
+                    llmReply,
                     "token_help",
                     List.of("Open load tokens page", "How do promo codes work?", "Show affordable jackets")
             );
             case "general_faq" -> helpResponse(
-                    "I can help with product search, listing rules, promo codes, and tokens. Ask me things like 'show affordable jackets' or 'how do promo codes work'.",
+                    llmReply,
                     "general_faq",
                     List.of("Show women jackets", "How do promo codes work?", "How many tokens do I need to list?")
             );
             default -> helpResponse(
-                    "I can help you find products or explain listings, promos, and tokens. Try asking for something like 'show affordable jackets'.",
+                    llmReply,
                     "unknown",
                     List.of("Show affordable jackets", "How do promo codes work?", "How do I load tokens?")
             );
@@ -62,17 +73,15 @@ public class ChatbotActionService {
         if (matches.isEmpty()) {
             return ChatbotMessageResponse.builder()
                     .intent("product_search")
-                    .reply("I could not find matching items right now. Try a broader search like jackets, accessories, or a higher price range.")
+                    .reply(defaultReply(interpreted))
                     .products(List.of())
                     .suggestions(List.of("Show jackets", "Show women items", "Show new arrivals"))
                     .build();
         }
 
-        String categoryLabel = interpreted.getCategory() == null ? "items" : interpreted.getCategory().toLowerCase(Locale.ROOT);
-        String reply = "Here are some " + describePriceTier(interpreted.getPriceTier()) + categoryLabel + " you may like.";
         return ChatbotMessageResponse.builder()
                 .intent("product_search")
-                .reply(reply)
+                .reply(defaultReply(interpreted))
                 .products(matches.stream().map(this::toCard).toList())
                 .suggestions(List.of("Show cheaper options", "Show newest items", "Show women jackets"))
                 .build();
@@ -171,5 +180,12 @@ public class ChatbotActionService {
 
     private String nullSafe(String value) {
         return value == null ? "" : value;
+    }
+
+    private String defaultReply(ChatbotInterpreterResult interpreted) {
+        if (interpreted != null && interpreted.getReply() != null && !interpreted.getReply().isBlank()) {
+            return interpreted.getReply();
+        }
+        return "I can help with products, promos, listings, or tokens.";
     }
 }

@@ -10,6 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ChatbotInterpreterResult {
+    private String reply;
     private String intent;
     private String category;
     private String gender;

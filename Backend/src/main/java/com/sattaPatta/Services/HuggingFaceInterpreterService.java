@@ -26,6 +26,8 @@ public class HuggingFaceInterpreterService {
     private static final Pattern PRICE_PATTERN = Pattern.compile("(under|below|max|less than)\\s*(rs\\.?|npr)?\\s*(\\d{3,6})", Pattern.CASE_INSENSITIVE);
     private static final Pattern MIN_PRICE_PATTERN = Pattern.compile("(above|over|min|more than)\\s*(rs\\.?|npr)?\\s*(\\d{3,6})", Pattern.CASE_INSENSITIVE);
     private static final int MIN_TIMEOUT_MS = 5000;
+    private static final int TOO_MANY_REQUESTS = 429;
+    private static final int MAX_RATE_LIMIT_RETRY_DELAY_SECONDS = 10;
 
     private final HuggingFaceProperties huggingFaceProperties;
     private final HttpClient httpClient = HttpClient.newHttpClient();
@@ -33,13 +35,13 @@ public class HuggingFaceInterpreterService {
 
     public ChatbotInterpreterResult interpret(String message) {
         if (message == null || message.isBlank()) {
-            log.info("Skipping Hugging Face interpretation because message was blank");
+            log.info("Skipping AI interpretation because message was blank");
             return heuristicInterpret("");
         }
         if (!huggingFaceProperties.isEnabled()
                 || huggingFaceProperties.getApiKey() == null || huggingFaceProperties.getApiKey().isBlank()
                 || huggingFaceProperties.getModelUrl() == null || huggingFaceProperties.getModelUrl().isBlank()) {
-            log.info("Hugging Face interpreter unavailable: enabled={}, modelUrlConfigured={}, apiKeyConfigured={}",
+            log.info("AI interpreter unavailable: enabled={}, modelUrlConfigured={}, apiKeyConfigured={}",
                     huggingFaceProperties.isEnabled(),
                     hasText(huggingFaceProperties.getModelUrl()),
                     hasText(huggingFaceProperties.getApiKey()));
@@ -47,7 +49,7 @@ public class HuggingFaceInterpreterService {
         }
 
         try {
-            log.info("Calling Hugging Face: endpoint={}, model={}",
+            log.info("Calling AI provider: endpoint={}, model={}",
                     huggingFaceProperties.getModelUrl(),
                     safeModelName());
             String prompt = buildPrompt(message);
@@ -63,15 +65,33 @@ public class HuggingFaceInterpreterService {
 
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             String body = response.body();
-            log.info("Hugging Face raw response: endpoint={}, model={}, status={}, body={}",
+            log.info("AI provider raw response: endpoint={}, model={}, status={}, body={}",
                     huggingFaceProperties.getModelUrl(),
                     safeModelName(),
                     response.statusCode(),
                     abbreviate(body));
 
+            if (response.statusCode() == TOO_MANY_REQUESTS) {
+                int retryDelaySeconds = Math.min(resolveRetryDelaySeconds(response, body), MAX_RATE_LIMIT_RETRY_DELAY_SECONDS);
+                if (retryDelaySeconds > 0) {
+                    log.warn("AI provider rate limited; retrying once in {} seconds: endpoint={}, model={}",
+                            retryDelaySeconds,
+                            huggingFaceProperties.getModelUrl(),
+                            safeModelName());
+                    Thread.sleep(retryDelaySeconds * 1000L);
+                    response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+                    body = response.body();
+                    log.info("AI provider retry response: endpoint={}, model={}, status={}, body={}",
+                            huggingFaceProperties.getModelUrl(),
+                            safeModelName(),
+                            response.statusCode(),
+                            abbreviate(body));
+                }
+            }
+
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 log.warn(
-                        "Hugging Face request failed: endpoint={}, model={}, status={}, body={}",
+                        "AI provider request failed: endpoint={}, model={}, status={}, body={}",
                         huggingFaceProperties.getModelUrl(),
                         safeModelName(),
                         response.statusCode(),
@@ -82,19 +102,19 @@ public class HuggingFaceInterpreterService {
 
             String generated = extractGeneratedText(body);
             if (generated == null || generated.isBlank()) {
-                log.warn("Hugging Face response missing generated text: endpoint={}, model={}",
+                log.warn("AI provider response missing generated text: endpoint={}, model={}",
                         huggingFaceProperties.getModelUrl(),
                         safeModelName());
                 return heuristicInterpret(message);
             }
-            log.info("Hugging Face generated content: endpoint={}, model={}, content={}",
+            log.info("AI provider generated content: endpoint={}, model={}, content={}",
                     huggingFaceProperties.getModelUrl(),
                     safeModelName(),
                     abbreviate(generated));
 
             String json = extractJsonObject(generated);
             if (json == null || json.isBlank()) {
-                log.warn("Hugging Face response missing JSON object: endpoint={}, model={}, content={}",
+                log.warn("AI provider response missing JSON object: endpoint={}, model={}, content={}",
                         huggingFaceProperties.getModelUrl(),
                         safeModelName(),
                         abbreviate(generated));
@@ -103,14 +123,14 @@ public class HuggingFaceInterpreterService {
 
             try {
                 ChatbotInterpreterResult parsed = objectMapper.readValue(json, ChatbotInterpreterResult.class);
-                log.info("Hugging Face interpretation succeeded: endpoint={}, model={}, intent={}, confidence={}",
+                log.info("AI interpretation succeeded: endpoint={}, model={}, intent={}, confidence={}",
                         huggingFaceProperties.getModelUrl(),
                         safeModelName(),
                         parsed.getIntent(),
                         parsed.getConfidence());
                 return normalize(parsed, message);
             } catch (Exception ex) {
-                log.error("Failed to parse Hugging Face JSON response: endpoint={}, model={}, json={}",
+                log.error("Failed to parse AI provider JSON response: endpoint={}, model={}, json={}",
                         huggingFaceProperties.getModelUrl(),
                         safeModelName(),
                         abbreviate(json),
@@ -118,7 +138,7 @@ public class HuggingFaceInterpreterService {
                 return heuristicInterpret(message);
             }
         } catch (Exception ex) {
-            log.error("Hugging Face transport failure: endpoint={}, model={}",
+            log.error("AI provider transport failure: endpoint={}, model={}",
                     huggingFaceProperties.getModelUrl(),
                     safeModelName(),
                     ex);
@@ -212,6 +232,29 @@ public class HuggingFaceInterpreterService {
             return root.asText();
         }
         return body;
+    }
+
+    private int resolveRetryDelaySeconds(HttpResponse<String> response, String body) {
+        try {
+            String retryAfter = response.headers().firstValue("Retry-After").orElse("");
+            if (!retryAfter.isBlank()) {
+                return Integer.parseInt(retryAfter.trim());
+            }
+        } catch (Exception ignored) {
+            // Fall through to the JSON metadata used by OpenRouter provider errors.
+        }
+        try {
+            JsonNode retryAfterSeconds = objectMapper.readTree(body)
+                    .path("error")
+                    .path("metadata")
+                    .path("retry_after_seconds");
+            if (retryAfterSeconds.isNumber()) {
+                return Math.max(0, retryAfterSeconds.asInt());
+            }
+        } catch (Exception ignored) {
+            // Use a small default below if no parseable retry hint exists.
+        }
+        return 3;
     }
 
     private String extractJsonObject(String text) {

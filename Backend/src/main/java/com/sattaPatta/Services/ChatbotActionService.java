@@ -95,15 +95,15 @@ public class ChatbotActionService {
         if (matches.isEmpty()) {
             return ChatbotMessageResponse.builder()
                     .intent("product_search")
-                    .reply(defaultReply(interpreted))
+                    .reply(noProductReply(interpreted))
                     .products(List.of())
-                    .suggestions(List.of("Show jackets", "Show women items", "Show new arrivals"))
+                    .suggestions(noProductSuggestions(interpreted))
                     .build();
         }
 
         return ChatbotMessageResponse.builder()
                 .intent("product_search")
-                .reply(defaultReply(interpreted))
+                .reply(productSearchReply(interpreted, matches.size()))
                 .products(matches.stream().map(this::toCard).toList())
                 .suggestions(List.of("Show cheaper options", "Show newest items", "Show women jackets"))
                 .build();
@@ -209,6 +209,68 @@ public class ChatbotActionService {
             return interpreted.getReply();
         }
         return "I can help with products, promos, listings, or tokens.";
+    }
+
+    private String productSearchReply(ChatbotInterpreterResult interpreted, int count) {
+        String category = displayCategory(interpreted.getCategory());
+        String gender = displayGender(interpreted.getGender());
+        String price = displayPriceFilter(interpreted);
+        return "I found " + count + " " + gender + price + category + " for you.";
+    }
+
+    private String noProductReply(ChatbotInterpreterResult interpreted) {
+        String category = displayCategory(interpreted.getCategory());
+        String gender = displayGender(interpreted.getGender());
+        String price = displayPriceFilter(interpreted);
+        return "I could not find any " + gender + price + category
+                + " right now. Try increasing the budget or removing one filter.";
+    }
+
+    private List<String> noProductSuggestions(ChatbotInterpreterResult interpreted) {
+        String category = displayCategory(interpreted.getCategory()).trim();
+        if (interpreted.getMaxPrice() != null && !category.isBlank()) {
+            return List.of("Show " + category, "Show affordable " + category, "Show new arrivals");
+        }
+        return List.of("Show jackets", "Show women items", "Show new arrivals");
+    }
+
+    private String displayCategory(String category) {
+        String normalized = normalize(category);
+        return switch (normalized) {
+            case "JACKET" -> "jackets";
+            case "SHOES" -> "shoes";
+            case "PANTS" -> "pants";
+            case "SHIRT" -> "shirts";
+            case "TSHIRT" -> "t-shirts";
+            case "SWEATER" -> "sweaters";
+            case "DRESS" -> "dresses";
+            case "SKIRT" -> "skirts";
+            case "ACCESSORY" -> "accessories";
+            default -> "items";
+        };
+    }
+
+    private String displayGender(String gender) {
+        String normalized = normalize(gender);
+        return switch (normalized) {
+            case "FEMALE" -> "women's ";
+            case "MALE" -> "men's ";
+            case "UNISEX" -> "unisex ";
+            default -> "";
+        };
+    }
+
+    private String displayPriceFilter(ChatbotInterpreterResult interpreted) {
+        if (interpreted.getMinPrice() != null && interpreted.getMaxPrice() != null) {
+            return "between NPR " + interpreted.getMinPrice() + " and NPR " + interpreted.getMaxPrice() + " ";
+        }
+        if (interpreted.getMaxPrice() != null) {
+            return "under NPR " + interpreted.getMaxPrice() + " ";
+        }
+        if (interpreted.getMinPrice() != null) {
+            return "above NPR " + interpreted.getMinPrice() + " ";
+        }
+        return describePriceTier(interpreted.getPriceTier());
     }
 
     private String summarize(String value) {

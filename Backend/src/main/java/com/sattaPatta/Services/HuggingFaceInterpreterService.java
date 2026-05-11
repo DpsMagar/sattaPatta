@@ -87,6 +87,10 @@ public class HuggingFaceInterpreterService {
                         safeModelName());
                 return heuristicInterpret(message);
             }
+            log.info("Hugging Face generated content: endpoint={}, model={}, content={}",
+                    huggingFaceProperties.getModelUrl(),
+                    safeModelName(),
+                    abbreviate(generated));
 
             String json = extractJsonObject(generated);
             if (json == null || json.isBlank()) {
@@ -145,7 +149,7 @@ public class HuggingFaceInterpreterService {
                 - reply must be a short natural response to the user message.
                 - Use null for unknown fields.
                 - confidence must be a number between 0 and 1.
-                - category should be a short uppercase label like JACKET, SHOE, DRESS, ACCESSORY when clear.
+                - category should be a short uppercase label like JACKET, SHOES, PANTS, SHIRT, TSHIRT, SWEATER, DRESS, SKIRT, ACCESSORY when clear.
                 - gender should be FEMALE, MALE, UNISEX, or null.
                 - If the user is greeting or making casual conversation, reply naturally and set an appropriate intent.
                 - If the user wants products, keep the reply brief and helpful.
@@ -260,10 +264,20 @@ public class HuggingFaceInterpreterService {
 
         if (containsAny(normalized, "jacket", "jackets")) {
             builder.category("JACKET");
-        } else if (containsAny(normalized, "shoe", "shoes")) {
-            builder.category("SHOE");
+        } else if (containsAny(normalized, "shoe", "shoes", "sneaker", "sneakers", "boot", "boots")) {
+            builder.category("SHOES");
+        } else if (containsAny(normalized, "pant", "pants", "trouser", "trousers", "jean", "jeans")) {
+            builder.category("PANTS");
+        } else if (containsAny(normalized, "shirt", "shirts")) {
+            builder.category("SHIRT");
+        } else if (containsAny(normalized, "tshirt", "t-shirt", "tee", "tees")) {
+            builder.category("TSHIRT");
+        } else if (containsAny(normalized, "sweater", "sweaters", "hoodie", "hoodies")) {
+            builder.category("SWEATER");
         } else if (containsAny(normalized, "dress", "dresses")) {
             builder.category("DRESS");
+        } else if (containsAny(normalized, "skirt", "skirts")) {
+            builder.category("SKIRT");
         } else if (containsAny(normalized, "accessory", "accessories")) {
             builder.category("ACCESSORY");
         }
@@ -310,6 +324,7 @@ public class HuggingFaceInterpreterService {
         if (result == null) {
             return heuristicInterpret(message);
         }
+        applyDeterministicOverrides(result, message);
         if (result.getIntent() == null || result.getIntent().isBlank()) {
             result.setIntent("unknown");
         }
@@ -323,6 +338,48 @@ public class HuggingFaceInterpreterService {
             result.setConfidence(0.5);
         }
         return result;
+    }
+
+    private void applyDeterministicOverrides(ChatbotInterpreterResult result, String message) {
+        String normalized = message == null ? "" : message.trim().toLowerCase(Locale.ROOT);
+        String category = extractCategoryFromMessage(normalized);
+        if (category != null) {
+            result.setCategory(category);
+            if ("unknown".equalsIgnoreCase(nullSafe(result.getIntent()))) {
+                result.setIntent("product_search");
+            }
+        }
+    }
+
+    private String extractCategoryFromMessage(String normalized) {
+        if (containsAny(normalized, "jacket", "jackets")) {
+            return "JACKET";
+        }
+        if (containsAny(normalized, "shoe", "shoes", "sneaker", "sneakers", "boot", "boots")) {
+            return "SHOES";
+        }
+        if (containsAny(normalized, "pant", "pants", "trouser", "trousers", "jean", "jeans")) {
+            return "PANTS";
+        }
+        if (containsAny(normalized, "shirt", "shirts")) {
+            return "SHIRT";
+        }
+        if (containsAny(normalized, "tshirt", "t-shirt", "tee", "tees")) {
+            return "TSHIRT";
+        }
+        if (containsAny(normalized, "sweater", "sweaters", "hoodie", "hoodies")) {
+            return "SWEATER";
+        }
+        if (containsAny(normalized, "dress", "dresses")) {
+            return "DRESS";
+        }
+        if (containsAny(normalized, "skirt", "skirts")) {
+            return "SKIRT";
+        }
+        if (containsAny(normalized, "accessory", "accessories", "bag", "bags", "watch", "watches")) {
+            return "ACCESSORY";
+        }
+        return null;
     }
 
     private boolean containsAny(String value, String... needles) {
@@ -355,5 +412,9 @@ public class HuggingFaceInterpreterService {
 
     private String safeModelName() {
         return hasText(huggingFaceProperties.getModel()) ? huggingFaceProperties.getModel() : "<none>";
+    }
+
+    private String nullSafe(String value) {
+        return value == null ? "" : value;
     }
 }

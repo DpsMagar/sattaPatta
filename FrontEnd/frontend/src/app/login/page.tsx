@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { API_BASE } from "@/src/lib/api";
 
-export default function LoginPage() {
+function LoginForm() {
     const router = useRouter();
     const params = useSearchParams();
     const [phone, setPhone] = useState("");
@@ -104,5 +103,13 @@ export default function LoginPage() {
                 </section>
             </main>
         </div>
+    );
+}
+
+export default function LoginPage() {
+    return (
+        <Suspense fallback={<div className="auth-wait">Loading...</div>}>
+            <LoginForm />
+        </Suspense>
     );
 }

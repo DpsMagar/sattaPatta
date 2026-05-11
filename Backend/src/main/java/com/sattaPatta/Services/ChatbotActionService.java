@@ -5,6 +5,7 @@ import com.sattaPatta.DTO.Customer.ChatbotMessageResponse;
 import com.sattaPatta.DTO.Customer.ChatbotProductCardDto;
 import com.sattaPatta.Models.ProductView;
 import com.sattaPatta.Repositories.ItemRepository;
+import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Locale;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class ChatbotActionService {
 
@@ -21,6 +23,12 @@ public class ChatbotActionService {
     public ChatbotMessageResponse handle(String rawMessage, ChatbotInterpreterResult interpreted) {
         String intent = interpreted.getIntent() == null ? "unknown" : interpreted.getIntent();
         String llmReply = defaultReply(interpreted);
+        log.info(
+                "Chatbot action dispatch: intent={}, rawMessage={}, llmReply={}",
+                intent,
+                summarize(rawMessage),
+                summarize(llmReply)
+        );
         return switch (intent) {
             case "greeting" -> helpResponse(
                     llmReply,
@@ -62,13 +70,27 @@ public class ChatbotActionService {
     }
 
     private ChatbotMessageResponse handleProductSearch(ChatbotInterpreterResult interpreted) {
-        List<ProductView> matches = itemRepository.listStorefrontProductViews().stream()
+        List<ProductView> allProducts = itemRepository.listStorefrontProductViews();
+        log.info("Chatbot product search: dbReturned={} products before filtering", allProducts.size());
+
+        List<ProductView> matches = allProducts.stream()
                 .filter(product -> matchesCategory(product, interpreted.getCategory()))
                 .filter(product -> matchesGender(product, interpreted.getGender()))
                 .filter(product -> matchesPrice(product, interpreted))
                 .sorted(resolveComparator(interpreted.getSort()))
                 .limit(6)
                 .toList();
+
+        log.info(
+                "Chatbot product search filters: category={}, gender={}, priceTier={}, minPrice={}, maxPrice={}, sort={}, matched={}",
+                interpreted.getCategory(),
+                interpreted.getGender(),
+                interpreted.getPriceTier(),
+                interpreted.getMinPrice(),
+                interpreted.getMaxPrice(),
+                interpreted.getSort(),
+                matches.size()
+        );
 
         if (matches.isEmpty()) {
             return ChatbotMessageResponse.builder()
@@ -187,5 +209,12 @@ public class ChatbotActionService {
             return interpreted.getReply();
         }
         return "I can help with products, promos, listings, or tokens.";
+    }
+
+    private String summarize(String value) {
+        if (value == null || value.isBlank()) {
+            return "<empty>";
+        }
+        return value.length() <= 300 ? value : value.substring(0, 300) + "...";
     }
 }

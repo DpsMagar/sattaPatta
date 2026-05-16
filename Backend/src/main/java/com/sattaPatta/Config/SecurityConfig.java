@@ -77,10 +77,14 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers( "/manifest.json",
-                                "/sw.js",
-                                "/icons/**",
-                                "/css/**",
+                        /*
+                         * PWA STATIC ROUTES DISABLED
+                         * Uncomment this matcher later if manifest/service worker are
+                         * re-enabled in layout.html.
+                         *
+                         * .requestMatchers("/manifest.json", "/sw.js", "/icons/**").permitAll()
+                         */
+                        .requestMatchers( "/css/**",
                                 "/js/**").permitAll()
                         .requestMatchers("/api/products", "/api/items/*/quick-view").permitAll()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
@@ -110,11 +114,14 @@ public class SecurityConfig {
                                 "/chatbot/message",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
                                 "/wallet/tokens/khalti/callback",
-                                "/checkout/esewa/success", "/checkout/esewa/failure",
-                                "/manifest.json",
-                                "/sw.js",
-                                "/icons/**"
+                                "/checkout/esewa/success", "/checkout/esewa/failure"
                         ).permitAll()
+                        /*
+                         * PWA STATIC ROUTES DISABLED
+                         * Uncomment this matcher later when PWA is restored.
+                         *
+                         * .requestMatchers("/manifest.json", "/sw.js", "/icons/**").permitAll()
+                         */
                         .requestMatchers(HttpMethod.GET, "/promocodes/**").permitAll()
                         .anyRequest().authenticated()
                 )

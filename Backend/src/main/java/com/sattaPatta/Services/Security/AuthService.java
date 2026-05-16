@@ -5,7 +5,9 @@ import com.sattaPatta.DTO.Security.AuthResponse;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.Enums.AccountStatus;
 import com.sattaPatta.Enums.Role;
+import com.sattaPatta.Models.EmailVerificationToken;
 import com.sattaPatta.Models.User;
+import com.sattaPatta.Repositories.EmailVerificationTokenRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -13,17 +15,23 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
-    public void register(RegisterRequest registerRequest) {
+    @Transactional
+    public String register(RegisterRequest registerRequest) {
 
         if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
@@ -31,13 +39,16 @@ public class AuthService {
         if (registerRequest.getRole() == null ) {
             registerRequest.setRole(Role.USER);
         }
-//
-//        if (userRepository.existsByUsername(request.getUsername())) {
-//            throw new IllegalArgumentException("Username already taken");
-//        }
+        if (userRepository.existsByUsername(registerRequest.getUsername())) {
+            throw new IllegalArgumentException("Username already taken");
+        }
 
         if (userRepository.existsByPhone(registerRequest.getPhone())) {
             throw new IllegalArgumentException("Phone number already registered");
+        }
+
+        if (userRepository.findByEmailIgnoreCase(registerRequest.getEmail()).isPresent()) {
+            throw new IllegalArgumentException("Email address already registered");
         }
 
         User user = User.builder()
@@ -47,10 +58,52 @@ public class AuthService {
                 .password(passwordEncoder.encode(registerRequest.getPassword()))
                 .role(registerRequest.getRole())
                 .accountStatus(AccountStatus.ACTIVE)
-                .enabled(true)
+                .enabled(false)
+                .emailVerified(false)
                 .build();
 
+        User savedUser = userRepository.save(user);
+        String token = UUID.randomUUID().toString();
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+                .token(token)
+                .user(savedUser)
+                .expiresAt(LocalDateTime.now().plusHours(24))
+                .build());
+
+        return token;
+    }
+
+    @Transactional
+    public void verifyEmail(String token) {
+        EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByToken(token)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid verification link"));
+
+        if (verificationToken.getVerifiedAt() != null) {
+            return;
+        }
+
+        if (verificationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Verification link has expired. Please register again or request a new link.");
+        }
+
+        User user = verificationToken.getUser();
+        user.setEmailVerified(true);
+        user.setAccountStatus(AccountStatus.ACTIVE);
+        user.setEnabled(true);
+        verificationToken.setVerifiedAt(LocalDateTime.now());
+
         userRepository.save(user);
+        emailVerificationTokenRepository.save(verificationToken);
+    }
+
+    @Transactional
+    public void deleteUnverifiedRegistration(String email) {
+        userRepository.findByEmailIgnoreCase(email)
+                .filter(user -> !Boolean.TRUE.equals(user.getEmailVerified()))
+                .ifPresent(user -> {
+                    emailVerificationTokenRepository.deleteByUser(user);
+                    userRepository.delete(user);
+                });
     }
 
     public AuthResponse login(AuthRequest request) {

@@ -38,13 +38,15 @@ public class AdminUserService {
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
 
         switch (action) {
-            case ACTIVATE -> user.setAccountStatus(AccountStatus.ACTIVE);
+            case ACTIVATE -> {
+                user.setAccountStatus(AccountStatus.ACTIVE);
+                user.setEmailVerified(true);
+            }
             case SUSPEND -> user.setAccountStatus(AccountStatus.SUSPENDED);
             case BAN -> user.setAccountStatus(AccountStatus.BANNED);
             default -> throw new IllegalArgumentException("Unsupported action");
         }
 
-        user.setEnabled(AccountStatus.ACTIVE.equals(user.getAccountStatus()));
         User saved = userRepository.save(user);
 
         Map<Long, Integer> balances = resolveBalances(List.of(saved));

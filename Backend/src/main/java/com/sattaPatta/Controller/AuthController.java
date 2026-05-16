@@ -6,10 +6,14 @@ import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.DTO.ResponseDto;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.Security.AuthService;
+import com.sattaPatta.Services.Security.EmailVerificationMailService;
 import com.sattaPatta.Services.Security.JwtService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -21,17 +25,34 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthController.class);
+
     private final JwtService jwtService;
     private final AuthService authService;
+    private final EmailVerificationMailService emailVerificationMailService;
+
+    @Value("${app.base-url:http://localhost:8080}")
+    private String appBaseUrl;
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
         try {
-            authService.register(request);
-            return ResponseHelper.getResponse(200, "User registered successfully");
+            String token = authService.register(request);
+            String verificationLink = buildVerificationLink(httpRequest, token);
+            emailVerificationMailService.sendVerificationEmail(
+                    request.getEmail(),
+                    request.getUsername(),
+                    verificationLink
+            );
+            return ResponseHelper.getResponse(200, "User registered successfully. Verification email sent.");
         } catch (IllegalArgumentException e) {
             return ResponseHelper.getResponse(400, e.getMessage());
+        } catch (RuntimeException e) {
+            log.error("Unable to send verification email to {}", request.getEmail(), e);
+            authService.deleteUnverifiedRegistration(request.getEmail());
+            return ResponseHelper.getResponse(500, "Unable to send verification email. Check SMTP settings and try again.");
         } catch (Exception e) {
+            log.error("Registration failed for {}", request.getEmail(), e);
             return ResponseHelper.getResponse(500, "Registration failed");
         }
     }
@@ -157,5 +178,12 @@ public class AuthController {
                 .header(HttpHeaders.SET_COOKIE, accessCookie.toString())
                 .header(HttpHeaders.SET_COOKIE, refreshCookie.toString())
                 .body(auth);
+    }
+
+    private String buildVerificationLink(HttpServletRequest request, String token) {
+        String baseUrl = appBaseUrl == null || appBaseUrl.isBlank()
+                ? request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort()
+                : appBaseUrl;
+        return baseUrl.replaceAll("/+$", "") + request.getContextPath() + "/verify-email?token=" + token;
     }
 }

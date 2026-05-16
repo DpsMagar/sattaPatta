@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
@@ -19,6 +20,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.http.HttpMethod;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 
 @Configuration
@@ -97,7 +101,7 @@ public class SecurityConfig {
                         .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**", "/donate", "/donations").authenticated()
                         .requestMatchers(
-                                "/", "/login", "/register",
+                                "/", "/login", "/register", "/verify-email",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
                                 "/product", "/product/**", "/product-detail", "/product-detail/**",
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
@@ -120,7 +124,10 @@ public class SecurityConfig {
                         .passwordParameter("password")
                         .loginProcessingUrl("/login")
                         .defaultSuccessUrl("/", true)
-                        .failureUrl("/login?error=true")
+                        .failureHandler((request, response, exception) -> {
+                            String reason = exception instanceof DisabledException ? "unverified" : "invalid";
+                            response.sendRedirect("/login?error=" + URLEncoder.encode(reason, StandardCharsets.UTF_8));
+                        })
                         .permitAll()
                 )
                 .rememberMe(remember -> remember

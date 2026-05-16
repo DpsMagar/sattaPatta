@@ -81,6 +81,8 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private Boolean enabled = true;
 
+    private Boolean emailVerified = true;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "account_status", nullable = false)
     private AccountStatus accountStatus = AccountStatus.ACTIVE;
@@ -94,7 +96,10 @@ public class User extends BaseEntity {
         if (accountStatus == null) {
             accountStatus = AccountStatus.ACTIVE;
         }
-        this.enabled = AccountStatus.ACTIVE.equals(accountStatus);
+        if (emailVerified == null) {
+            emailVerified = true;
+        }
+        this.enabled = AccountStatus.ACTIVE.equals(accountStatus) && Boolean.TRUE.equals(emailVerified);
     }
 }
 

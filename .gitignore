@@ -12,5 +12,10 @@ FrontEnd/dist/
 # OS
 .DS_Store
 
+# Root notes/docs
+/*.md
+
+# Local application secrets/config
 application.properties
+Backend/src/main/resources/application.properties
 

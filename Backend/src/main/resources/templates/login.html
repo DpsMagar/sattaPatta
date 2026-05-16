@@ -12,7 +12,7 @@
                     </div>
 
                     <form action="/login" method="post" th:action="@{/login}">
-                        <div class="auth-message-list" th:if="${errorMessage != null or logoutMessage != null or registeredMessage != null}">
+                        <div class="auth-message-list" th:if="${errorMessage != null or logoutMessage != null or registeredMessage != null or verifiedMessage != null or verificationErrorMessage != null}">
                             <div class="auth-message auth-message-error" th:if="${errorMessage}">
                                 <span th:text="${errorMessage}">Invalid phone or password</span>
                             </div>
@@ -21,6 +21,12 @@
                             </div>
                             <div class="auth-message auth-message-success" th:if="${registeredMessage}">
                                 <span th:text="${registeredMessage}">Account created! Please log in.</span>
+                            </div>
+                            <div class="auth-message auth-message-success" th:if="${verifiedMessage}">
+                                <span th:text="${verifiedMessage}">Email verified. You can log in now.</span>
+                            </div>
+                            <div class="auth-message auth-message-error" th:if="${verificationErrorMessage}">
+                                <span th:text="${verificationErrorMessage}">Verification link is invalid or expired.</span>
                             </div>
                         </div>
 
@@ -42,7 +48,7 @@
 
                         <div class="auth-options">
                             <label class="stext-111 cl2 auth-check">
-                                <input type="checkbox" name="remember"> Remember me
+                                <input type="checkbox" name="remember" value="true"> Remember me
                             </label>
 
                             <a href="/" th:href="@{/}" class="stext-111 cl2 hov-cl1">

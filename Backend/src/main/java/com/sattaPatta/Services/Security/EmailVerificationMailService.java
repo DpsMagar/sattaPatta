@@ -19,7 +19,7 @@ public class EmailVerificationMailService {
     @Value("${app.mail.from:}")
     private String mailFrom;
 
-    public void sendVerificationEmail(String toEmail, String username, String verificationLink) {
+    public void sendVerificationEmail(String toEmail, String username, String verificationCode) {
         JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
         String fromAddress = resolveFromAddress();
 
@@ -34,14 +34,14 @@ public class EmailVerificationMailService {
         message.setText("""
                 Hi %s,
 
-                Please verify your SattaPatta account by opening this link:
+                Your SattaPatta verification code is:
 
                 %s
 
-                This link expires in 24 hours.
+                This code expires in 15 minutes.
 
                 If you did not create this account, you can ignore this email.
-                """.formatted(username, verificationLink));
+                """.formatted(username, verificationCode));
 
         mailSender.send(message);
     }

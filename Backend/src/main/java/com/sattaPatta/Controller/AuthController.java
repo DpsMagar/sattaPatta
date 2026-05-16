@@ -13,7 +13,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -31,18 +30,14 @@ public class AuthController {
     private final AuthService authService;
     private final EmailVerificationMailService emailVerificationMailService;
 
-    @Value("${app.base-url:http://localhost:8080}")
-    private String appBaseUrl;
-
     @PostMapping("/register")
-    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         try {
-            String token = authService.register(request);
-            String verificationLink = buildVerificationLink(httpRequest, token);
+            String verificationCode = authService.register(request);
             emailVerificationMailService.sendVerificationEmail(
                     request.getEmail(),
                     request.getUsername(),
-                    verificationLink
+                    verificationCode
             );
             return ResponseHelper.getResponse(200, "User registered successfully. Verification email sent.");
         } catch (IllegalArgumentException e) {
@@ -180,10 +175,4 @@ public class AuthController {
                 .body(auth);
     }
 
-    private String buildVerificationLink(HttpServletRequest request, String token) {
-        String baseUrl = appBaseUrl == null || appBaseUrl.isBlank()
-                ? request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort()
-                : appBaseUrl;
-        return baseUrl.replaceAll("/+$", "") + request.getContextPath() + "/verify-email?token=" + token;
-    }
 }

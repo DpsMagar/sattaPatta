@@ -18,7 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 @RequiredArgsConstructor
@@ -63,27 +63,32 @@ public class AuthService {
                 .build();
 
         User savedUser = userRepository.save(user);
-        String token = UUID.randomUUID().toString();
+        String token = generateUniqueVerificationCode();
         emailVerificationTokenRepository.save(EmailVerificationToken.builder()
                 .token(token)
                 .user(savedUser)
-                .expiresAt(LocalDateTime.now().plusHours(24))
+                .expiresAt(LocalDateTime.now().plusMinutes(15))
                 .build());
 
         return token;
     }
 
     @Transactional
-    public void verifyEmail(String token) {
-        EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByToken(token)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid verification link"));
+    public void verifyEmail(String email, String code) {
+        EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByUserEmailLatestFirst(email).stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Verification code not found"));
 
         if (verificationToken.getVerifiedAt() != null) {
             return;
         }
 
+        if (!verificationToken.getToken().equals(code)) {
+            throw new IllegalArgumentException("Invalid verification code");
+        }
+
         if (verificationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Verification link has expired. Please register again or request a new link.");
+            throw new IllegalArgumentException("Verification code has expired. Please register again or request a new code.");
         }
 
         User user = verificationToken.getUser();
@@ -169,5 +174,13 @@ public class AuthService {
                 .username(user.getUsername())
                 .phone(user.getPhone())
                 .build();
+    }
+
+    private String generateUniqueVerificationCode() {
+        String code;
+        do {
+            code = String.valueOf(ThreadLocalRandom.current().nextInt(100000, 1000000));
+        } while (emailVerificationTokenRepository.findByToken(code).isPresent());
+        return code;
     }
 }

@@ -1,368 +1,359 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Blog')">
 <body>
-<main class="blog-page-shell">
+<main class="blog-page">
 	<style>
-		.blog-page-shell {
-			padding-top: 84px;
-			background:
-				radial-gradient(circle at top left, rgba(255, 241, 229, 0.9), transparent 38%),
-				linear-gradient(180deg, #fcfaf7 0%, #f4efe8 100%);
-		}
-		.blog-hero {
-			padding: 42px 0 24px;
-		}
-		.blog-kicker {
-			display: inline-flex;
-			align-items: center;
-			gap: 10px;
-			padding: 8px 14px;
-			border-radius: 999px;
-			background: rgba(34, 34, 34, 0.06);
-			font-size: 12px;
-			letter-spacing: 0.24em;
-			text-transform: uppercase;
-			color: #5f554a;
-		}
-		.blog-heading {
-			max-width: 760px;
-			margin: 20px 0 12px;
-			font-size: clamp(34px, 5vw, 58px);
-			line-height: 1.02;
-			color: #1f1a16;
-		}
-		.blog-dek {
-			max-width: 620px;
-			font-size: 17px;
-			line-height: 1.8;
-			color: #5c5349;
-		}
-		.blog-spotlight {
-			margin-top: 34px;
-		}
-		.blog-feature-card,
-		.blog-side-card {
-			display: block;
-			border-radius: 28px;
-			overflow: hidden;
+		.blog-page {
+			padding-top: 80px;
 			background: #fff;
-			box-shadow: 0 22px 60px rgba(35, 24, 11, 0.12);
 		}
-		.blog-feature-media {
-			position: relative;
-			min-height: 430px;
-			background-size: cover;
-			background-position: center;
+		.blog-section {
+			padding: 0 0 80px;
 		}
-		.blog-feature-overlay {
-			position: absolute;
-			inset: 0;
+		.blog-head {
 			display: flex;
 			align-items: flex-end;
-			padding: 34px;
-			background: linear-gradient(180deg, rgba(17,17,17,0.08) 0%, rgba(17,17,17,0.7) 100%);
-		}
-		.blog-feature-copy {
-			max-width: 560px;
-			color: #fff;
-		}
-		.blog-meta-pill {
-			display: inline-flex;
-			align-items: center;
-			gap: 10px;
-			padding: 8px 14px;
-			border-radius: 999px;
-			background: rgba(255,255,255,0.16);
-			backdrop-filter: blur(8px);
-			font-size: 12px;
-			letter-spacing: 0.12em;
-			text-transform: uppercase;
-		}
-		.blog-feature-title {
-			margin: 18px 0 12px;
-			font-size: clamp(28px, 3vw, 40px);
-			line-height: 1.08;
-			color: #fff;
-		}
-		.blog-feature-excerpt {
-			font-size: 16px;
-			line-height: 1.75;
-			color: rgba(255,255,255,0.86);
-		}
-		.blog-feature-footer {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 10px 18px;
-			margin-top: 18px;
-			font-size: 13px;
-			letter-spacing: 0.04em;
-			text-transform: uppercase;
-			color: rgba(255,255,255,0.84);
-		}
-		.blog-side-stack {
-			display: grid;
+			justify-content: space-between;
 			gap: 24px;
+			padding: 28px 0 30px;
+			border-bottom: 1px solid #eceef4;
+			margin-bottom: 30px;
 		}
-		.blog-side-card img {
+		.blog-head p {
+			max-width: 520px;
+			margin: 10px 0 0;
+		}
+		.blog-count {
+			white-space: nowrap;
+			color: #888;
+		}
+		.blog-feature {
+			display: grid;
+			grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+			gap: 28px;
+			align-items: center;
+			padding-bottom: 42px;
+			margin-bottom: 42px;
+			border-bottom: 1px solid #eceef4;
+		}
+		.blog-feature-media,
+		.blog-card-media,
+		.blog-pick-media {
+			display: block;
+			overflow: hidden;
+			background: #f7f7f7;
+		}
+		.blog-feature-media {
+			aspect-ratio: 16 / 10;
+			border-radius: 8px;
+		}
+		.blog-feature-media img,
+		.blog-card-media img,
+		.blog-pick-media img {
 			width: 100%;
-			height: 220px;
+			height: 100%;
 			object-fit: cover;
 			display: block;
+			transition: transform 0.25s ease;
 		}
-		.blog-side-copy {
-			padding: 22px 24px 24px;
+		.blog-feature-media:hover img,
+		.blog-card:hover img,
+		.blog-pick:hover img {
+			transform: scale(1.03);
 		}
-		.blog-side-copy h4 {
-			margin: 10px 0 10px;
-			font-size: 24px;
-			line-height: 1.18;
-			color: #201915;
-		}
-		.blog-side-copy p {
-			margin: 0;
-			font-size: 15px;
-			line-height: 1.7;
-			color: #675d52;
-		}
-		.blog-grid {
-			padding: 28px 0 74px;
-		}
-		.blog-panel {
-			border-radius: 24px;
-			background: rgba(255,255,255,0.82);
-			box-shadow: 0 20px 50px rgba(35, 24, 11, 0.08);
-			padding: 28px;
-		}
-		.blog-panel-title {
-			margin-bottom: 18px;
-			font-size: 13px;
-			letter-spacing: 0.22em;
-			text-transform: uppercase;
-			color: #8d6d49;
-		}
-		.blog-story-list {
-			display: grid;
-			gap: 20px;
-		}
-		.blog-story-item {
-			display: grid;
-			grid-template-columns: 160px minmax(0, 1fr);
-			gap: 18px;
-			align-items: start;
-			padding-bottom: 20px;
-			border-bottom: 1px solid rgba(88, 70, 48, 0.12);
-		}
-		.blog-story-item:last-child {
-			padding-bottom: 0;
-			border-bottom: 0;
-		}
-		.blog-story-item img {
-			width: 100%;
-			height: 132px;
-			object-fit: cover;
-			border-radius: 18px;
-		}
-		.blog-story-body h3 {
-			margin: 8px 0 10px;
-			font-size: 24px;
-			line-height: 1.15;
-			color: #201915;
-		}
-		.blog-story-body p {
-			margin: 0 0 12px;
-			font-size: 15px;
-			line-height: 1.75;
-			color: #655b50;
-		}
-		.blog-story-meta,
-		.blog-chip-wrap {
+		.blog-meta {
 			display: flex;
 			flex-wrap: wrap;
-			gap: 10px;
+			gap: 8px 14px;
+			margin-bottom: 12px;
+			color: #888;
 		}
-		.blog-chip,
-		.blog-tag {
+		.blog-feature h1 {
+			margin: 0 0 14px;
+			font-size: 36px;
+			line-height: 1.18;
+			color: #222;
+		}
+		.blog-feature p,
+		.blog-card p {
+			margin: 0;
+		}
+		.blog-feature-action {
 			display: inline-flex;
-			align-items: center;
-			border-radius: 999px;
-			padding: 9px 14px;
-			font-size: 12px;
-			letter-spacing: 0.08em;
-			text-transform: uppercase;
+			width: auto;
+			min-width: 142px;
+			padding: 0 18px;
+			margin-top: 22px;
 		}
-		.blog-chip {
-			background: #f1e5d6;
-			color: #805221;
-		}
-		.blog-tag {
-			background: #f5f0ea;
-			color: #5f5348;
-		}
-		.blog-sidebar-block + .blog-sidebar-block {
-			margin-top: 26px;
-		}
-		.blog-category-list {
+		.blog-layout {
 			display: grid;
-			gap: 10px;
+			grid-template-columns: minmax(0, 1fr) 320px;
+			gap: 34px;
+			align-items: start;
 		}
-		.blog-category-link,
-		.blog-product-link {
+		.blog-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 22px;
+		}
+		.blog-card {
+			display: flex;
+			flex-direction: column;
+			min-height: 100%;
+			border: 1px solid #eceef4;
+			border-radius: 8px;
+			overflow: hidden;
+			background: #fff;
+			transition: border-color 0.2s ease, box-shadow 0.2s ease;
+		}
+		.blog-card:hover {
+			border-color: #dfe3ec;
+			box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
+		}
+		.blog-card-media {
+			aspect-ratio: 4 / 3;
+		}
+		.blog-card-body {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			padding: 18px;
+			flex: 1;
+		}
+		.blog-card h3 {
+			margin: 0;
+			font-size: 22px;
+			line-height: 1.28;
+		}
+		.blog-card-footer {
 			display: flex;
 			align-items: center;
 			justify-content: space-between;
-			padding: 14px 16px;
-			border-radius: 16px;
-			background: #f8f4ee;
-			color: #2e261f;
-			transition: transform .2s ease, background-color .2s ease;
+			gap: 12px;
+			margin-top: auto;
+			padding-top: 6px;
+			color: #888;
 		}
-		.blog-category-link:hover,
-		.blog-product-link:hover,
-		.blog-feature-card:hover,
-		.blog-side-card:hover {
-			transform: translateY(-2px);
-		}
-		.blog-product-list {
+		.blog-sidebar {
 			display: grid;
-			gap: 14px;
+			gap: 20px;
 		}
-		.blog-product-link {
-			justify-content: flex-start;
-			gap: 14px;
+		.blog-panel {
+			border: 1px solid #eceef4;
+			border-radius: 8px;
+			background: #fff;
+			padding: 18px;
 		}
-		.blog-product-link img {
-			width: 70px;
+		.blog-panel-title {
+			margin-bottom: 14px;
+			font-size: 12px;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: #666;
+		}
+		.blog-link-list {
+			display: grid;
+			gap: 10px;
+		}
+		.blog-topic,
+		.blog-tag {
+			display: inline-flex;
+			align-items: center;
+			color: #555;
+		}
+		.blog-topic {
+			justify-content: space-between;
+			gap: 12px;
+			padding-bottom: 10px;
+			border-bottom: 1px solid #f0f0f0;
+		}
+		.blog-topic:last-child {
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+		.blog-topic span:last-child {
+			color: #aaa;
+			font-size: 12px;
+		}
+		.blog-pick {
+			display: grid;
+			grid-template-columns: 72px minmax(0, 1fr);
+			gap: 12px;
+			align-items: center;
+			color: #555;
+		}
+		.blog-pick + .blog-pick {
+			padding-top: 14px;
+			border-top: 1px solid #f0f0f0;
+		}
+		.blog-pick-media {
+			width: 72px;
 			height: 86px;
-			object-fit: cover;
-			border-radius: 14px;
-			background: #efe6dc;
+			border-radius: 8px;
 		}
-		.blog-product-link strong {
+		.blog-pick strong {
 			display: block;
-			font-size: 15px;
-			line-height: 1.4;
-			color: #2e261f;
+			font-size: 14px;
+			line-height: 1.35;
+			color: #333;
 		}
-		.blog-product-link span {
+		.blog-pick span {
 			display: block;
 			margin-top: 4px;
 			font-size: 13px;
-			color: #8b6f52;
+			color: #888;
+		}
+		.blog-tags {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.blog-tag {
+			border: 1px solid #eceef4;
+			border-radius: 999px;
+			padding: 7px 11px;
+			font-size: 12px;
+			background: #fff;
+		}
+		.blog-empty {
+			border: 1px dashed #dfe3ec;
+			border-radius: 8px;
+			padding: 28px;
+			text-align: center;
+			background: #fbfcfe;
 		}
 		@media (max-width: 991px) {
-			.blog-page-shell {
+			.blog-page {
 				padding-top: 70px;
 			}
-			.blog-story-item {
+			.blog-head {
+				align-items: flex-start;
+				flex-direction: column;
+			}
+			.blog-feature,
+			.blog-layout {
 				grid-template-columns: 1fr;
+			}
+			.blog-sidebar {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+		@media (max-width: 640px) {
+			.blog-section {
+				padding-bottom: 56px;
+			}
+			.blog-feature h1 {
+				font-size: 28px;
+			}
+			.blog-grid,
+			.blog-sidebar {
+				grid-template-columns: 1fr;
+			}
+			.blog-card h3 {
+				font-size: 20px;
 			}
 		}
 	</style>
 
-	<section class="blog-hero">
+	<section class="blog-section bg0">
 		<div class="container">
-			<div class="blog-spotlight row" th:if="${heroBlogPost != null}">
-				<div class="col-lg-8 p-b-30">
-					<a href="/blog-detail" th:href="@{/blog-detail(post=${heroBlogPost.id})}" class="blog-feature-card">
-						<div class="blog-feature-media" th:style="'background-image:url(' + ${heroBlogPost.image} + ');'">
-							<div class="blog-feature-overlay">
-								<div class="blog-feature-copy">
-									<span class="blog-meta-pill">
-										<span th:text="${heroBlogPost.category}">Thrift Tips</span>
-										<span th:text="${heroBlogPost.date}">12 Mar 2026</span>
-									</span>
-									<h2 class="blog-feature-title" th:text="${heroBlogPost.title}">Feature title</h2>
-									<p class="blog-feature-excerpt" th:text="${heroBlogPost.excerpt}">Feature excerpt</p>
-									<div class="blog-feature-footer">
-										<span th:text="${heroBlogPost.author}">SattaPatta Editorial</span>
-										<span th:text="${heroBlogPost.comments}">12 Comments</span>
-									</div>
-								</div>
-							</div>
-						</div>
-					</a>
+			<div class="blog-head">
+				<div>
+					<h3 class="ltext-103 cl5">Blog</h3>
+					<p class="stext-117 cl6">Simple guides, marketplace updates, and ideas for making more from second-hand style.</p>
 				</div>
-
-				<div class="col-lg-4 p-b-30">
-					<div class="blog-side-stack">
-						<a href="/blog-detail" th:each="post : ${secondaryBlogPosts}" th:href="@{/blog-detail(post=${post.id})}" class="blog-side-card">
-							<img th:src="${post.image}" src="/images/blog-05.jpg" alt="Blog image">
-							<div class="blog-side-copy">
-								<span class="blog-chip" th:text="${post.category}">Vintage Finds</span>
-								<h4 th:text="${post.title}">Side title</h4>
-								<p th:text="${post.excerpt}">Side excerpt</p>
-							</div>
-						</a>
-					</div>
-				</div>
+				<div class="stext-107 blog-count"
+					 th:if="${blogPosts != null}"
+					 th:text="${#lists.size(blogPosts) == 1 ? '1 story' : #lists.size(blogPosts) + ' stories'}">0 stories</div>
 			</div>
-			<div class="blog-panel" th:if="${heroBlogPost == null}">
-				<div class="blog-panel-title">No Blog Posts Yet</div>
+
+			<div class="blog-empty" th:if="${heroBlogPost == null}">
+				<h4 class="mtext-105 cl2 p-b-8">No Blog Posts Yet</h4>
 				<p class="stext-111 cl6">Create blog posts from the admin panel to populate this page.</p>
 			</div>
-		</div>
-	</section>
 
-	<section class="blog-grid">
-		<div class="container">
-			<div class="row">
-				<div class="col-lg-8 p-b-30">
-					<div class="blog-panel">
-						<div class="blog-panel-title">Latest Stories</div>
-						<div class="blog-story-list">
-							<article class="blog-story-item" th:each="post : ${blogPosts}">
-									<a href="/blog-detail" th:href="@{/blog-detail(post=${post.id})}">
+			<div th:if="${heroBlogPost != null}">
+				<article class="blog-feature">
+					<a class="blog-feature-media" href="/blog-detail" th:href="@{/blog-detail(post=${heroBlogPost.id})}">
+						<img th:src="${heroBlogPost.image}" src="/images/blog-04.jpg" alt="Featured blog image">
+					</a>
+					<div>
+						<div class="blog-meta stext-107">
+							<span th:text="${heroBlogPost.category}">Thrift Tips</span>
+							<span th:text="${heroBlogPost.date}">12 Mar 2026</span>
+						</div>
+						<h1 th:text="${heroBlogPost.title}">Feature title</h1>
+						<p class="stext-113 cl6" th:text="${heroBlogPost.excerpt}">Feature excerpt</p>
+						<div class="blog-meta stext-107 p-t-18">
+							<span th:text="${heroBlogPost.author}">SattaPatta Editorial</span>
+							<span th:text="${heroBlogPost.comments}">12 Comments</span>
+						</div>
+						<a href="/blog-detail"
+						   th:href="@{/blog-detail(post=${heroBlogPost.id})}"
+						   class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 blog-feature-action">
+							Read Story
+						</a>
+					</div>
+				</article>
+
+				<div class="blog-layout">
+					<div>
+						<h4 class="mtext-105 cl2 p-b-22">Latest Stories</h4>
+						<div class="blog-grid">
+							<a href="/blog-detail" th:each="post : ${blogPosts}" th:href="@{/blog-detail(post=${post.id})}" class="blog-card">
+								<span class="blog-card-media">
 									<img th:src="${post.image}" src="/images/blog-04.jpg" alt="Story image">
+								</span>
+								<span class="blog-card-body">
+									<span class="blog-meta stext-107">
+										<span th:text="${post.category}">Thrift Tips</span>
+										<span th:text="${post.date}">12 Mar 2026</span>
+									</span>
+									<h3 class="cl2 hov-cl1 trans-04" th:text="${post.title}">Story title</h3>
+									<p class="stext-111 cl6" th:text="${post.excerpt}">Story excerpt</p>
+									<span class="blog-card-footer stext-107">
+										<span th:text="${post.author}">SattaPatta Editorial</span>
+										<span th:text="${post.comments}">12 Comments</span>
+									</span>
+								</span>
+							</a>
+						</div>
+					</div>
+
+					<aside class="blog-sidebar">
+						<div class="blog-panel" th:if="${blogCategories != null and !#lists.isEmpty(blogCategories)}">
+							<div class="blog-panel-title">Topics</div>
+							<div class="blog-link-list">
+								<a href="/blog" th:each="category : ${blogCategories}" th:href="@{/blog}" class="blog-topic stext-111 hov-cl1 trans-04">
+									<span th:text="${category}">Thrift Tips</span>
+									<span>View</span>
 								</a>
-								<div class="blog-story-body">
-									<div class="blog-story-meta">
-										<span class="blog-chip" th:text="${post.category}">Thrift Tips</span>
-										<span class="blog-chip" th:text="${post.date}">12 Mar 2026</span>
-									</div>
-									<h3>
-										<a href="/blog-detail" th:href="@{/blog-detail(post=${post.id})}" th:text="${post.title}" class="ltext-108 cl2 hov-cl1 trans-04">Story title</a>
-									</h3>
-									<p th:text="${post.excerpt}">Story excerpt</p>
-									<div class="blog-story-meta">
-										<span class="stext-111 cl6" th:text="${post.author}">SattaPatta Editorial</span>
-										<span class="stext-111 cl6" th:text="${post.comments}">12 Comments</span>
-									</div>
-								</div>
-							</article>
+							</div>
 						</div>
-					</div>
-				</div>
 
-				<div class="col-lg-4 p-b-30">
-					<div class="blog-panel blog-sidebar-block">
-						<div class="blog-panel-title">Browse Topics</div>
-						<div class="blog-category-list">
-							<a href="/blog" th:each="category : ${blogCategories}" th:href="@{/blog}" class="blog-category-link">
-								<span th:text="${category}">Thrift Tips</span>
-								<span>View</span>
-							</a>
+						<div class="blog-panel" th:if="${featuredProducts != null and !#lists.isEmpty(featuredProducts)}">
+							<div class="blog-panel-title">Marketplace Picks</div>
+							<div class="blog-link-list">
+								<a href="/product-detail" th:each="product : ${featuredProducts}" th:href="@{/product-detail(id=${product.id})}" class="blog-pick hov-cl1 trans-04">
+									<span class="blog-pick-media">
+										<img th:src="${product.primaryImage}" src="/images/product-min-01.jpg" alt="Product">
+									</span>
+									<span>
+										<strong th:text="${product.name}">Product Name</strong>
+										<span th:text="${product.priceDisplay}">NPR 0</span>
+									</span>
+								</a>
+							</div>
 						</div>
-					</div>
 
-					<div class="blog-panel blog-sidebar-block">
-						<div class="blog-panel-title">Marketplace Picks</div>
-						<div class="blog-product-list">
-							<a href="/product-detail" th:each="product : ${featuredProducts}" th:href="@{/product-detail(id=${product.id})}" class="blog-product-link">
-								<img th:src="${product.primaryImage}" src="/images/product-min-01.jpg" alt="Product">
-								<div>
-									<strong th:text="${product.name}">Product Name</strong>
-									<span th:text="${product.priceDisplay}">NPR 0</span>
-								</div>
-							</a>
+						<div class="blog-panel" th:if="${blogTags != null and !#lists.isEmpty(blogTags)}">
+							<div class="blog-panel-title">Tags</div>
+							<div class="blog-tags">
+								<a href="/blog" th:each="tag : ${blogTags}" th:href="@{/blog}" class="blog-tag hov-cl1 trans-04" th:text="${tag}">thrifting</a>
+							</div>
 						</div>
-					</div>
-
-					<div class="blog-panel blog-sidebar-block">
-						<div class="blog-panel-title">Tags</div>
-						<div class="blog-chip-wrap">
-							<a href="/blog" th:each="tag : ${blogTags}" th:href="@{/blog}" class="blog-tag" th:text="${tag}">thrifting</a>
-						</div>
-					</div>
+					</aside>
 				</div>
 			</div>
 		</div>

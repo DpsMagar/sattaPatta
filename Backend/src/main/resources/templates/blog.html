@@ -156,8 +156,7 @@
 			display: grid;
 			gap: 10px;
 		}
-		.blog-topic,
-		.blog-tag {
+		.blog-topic {
 			display: inline-flex;
 			align-items: center;
 			color: #555;
@@ -203,18 +202,6 @@
 			margin-top: 4px;
 			font-size: 13px;
 			color: #888;
-		}
-		.blog-tags {
-			display: flex;
-			flex-wrap: wrap;
-			gap: 8px;
-		}
-		.blog-tag {
-			border: 1px solid #eceef4;
-			border-radius: 999px;
-			padding: 7px 11px;
-			font-size: 12px;
-			background: #fff;
 		}
 		.blog-empty {
 			border: 1px dashed #dfe3ec;
@@ -344,13 +331,6 @@
 										<span th:text="${product.priceDisplay}">NPR 0</span>
 									</span>
 								</a>
-							</div>
-						</div>
-
-						<div class="blog-panel" th:if="${blogTags != null and !#lists.isEmpty(blogTags)}">
-							<div class="blog-panel-title">Tags</div>
-							<div class="blog-tags">
-								<a href="/blog" th:each="tag : ${blogTags}" th:href="@{/blog}" class="blog-tag hov-cl1 trans-04" th:text="${tag}">thrifting</a>
 							</div>
 						</div>
 					</aside>

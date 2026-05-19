@@ -2,34 +2,85 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Contact')">
 <body>
 		<main>
+	<style>
+		.contact-alert {
+			margin-bottom: 18px;
+			padding: 12px 14px;
+			border-radius: 8px;
+			font-size: 14px;
+			line-height: 1.5;
+		}
+		.contact-alert.success {
+			background: #ecfdf5;
+			color: #047857;
+			border: 1px solid #a7f3d0;
+		}
+		.contact-alert.error,
+		.contact-field-error {
+			background: #fef2f2;
+			color: #b42318;
+			border: 1px solid #fecaca;
+		}
+		.contact-field-error {
+			display: inline-block;
+			margin-top: -10px;
+			margin-bottom: 14px;
+			padding: 6px 10px;
+			border-radius: 999px;
+			font-size: 12px;
+		}
+		.contact-email-link {
+			color: #717fe0;
+			word-break: break-word;
+		}
+		.contact-email-link:hover {
+			color: #111827;
+		}
+	</style>
 	<!-- Title page -->
 	<!-- Content page -->
 	<section class="bg0 p-t-104 p-b-116">
 		<div class="container">
 			<div class="flex-w flex-tr">
 				<div class="size-210 bor10 p-lr-70 p-t-55 p-b-70 p-lr-15-lg w-full-md">
-					<form>
+					<form action="/contact" th:action="@{/contact}" method="post" th:object="${contactForm}">
 						<h4 class="mtext-105 cl2 txt-center p-b-30">
 							Send Us A Message
 						</h4>
 
+						<div class="contact-alert success" th:if="${contactSuccessMessage != null}" th:text="${contactSuccessMessage}">
+							Message sent successfully.
+						</div>
+						<div class="contact-alert error" th:if="${contactErrorMessage != null}" th:text="${contactErrorMessage}">
+							Unable to send message.
+						</div>
+
+						<div class="bor8 m-b-20">
+							<input class="stext-111 cl2 plh3 size-116 p-l-28 p-r-30"
+								   type="text"
+								   th:field="*{name}"
+								   placeholder="Your Name">
+						</div>
+						<span class="contact-field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</span>
+
 						<div class="bor8 m-b-20 how-pos4-parent">
 							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30"
-								   type="text"
-								   name="email"
-								   th:value="${platformSettings.supportEmail}"
+								   type="email"
+								   th:field="*{email}"
 								   placeholder="Your Email Address">
 							<img class="how-pos4 pointer-none" src="images/icons/icon-email.png" th:src="@{/images/icons/icon-email.png}" alt="ICON">
 						</div>
+						<span class="contact-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</span>
 
 						<div class="bor8 m-b-30">
 							<textarea class="stext-111 cl2 plh3 size-120 p-lr-28 p-tb-25"
-									  name="msg"
+									  th:field="*{message}"
 									  placeholder="How Can We Help?"></textarea>
 						</div>
+						<span class="contact-field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Message error</span>
 
 						<button class="flex-c-m stext-101 cl0 size-121 bg3 bor1 hov-btn3 p-lr-15 trans-04 pointer"
-								type="button">
+								type="submit">
 							Submit
 						</button>
 					</form>
@@ -82,12 +133,16 @@
 
 						<div class="size-212 p-t-2">
 							<span class="mtext-110 cl2">
-								Sale Support
+								Support Email
 							</span>
 
-							<p class="stext-115 cl1 size-213 p-t-18"
-							   th:text="${(platformSettings.supportEmail != null and !#strings.isEmpty(#strings.trim(platformSettings.supportEmail))) ? platformSettings.supportEmail : 'support@sattapatta.com'}">
-								support@sattapatta.com
+							<p class="stext-115 size-213 p-t-18">
+								<a class="contact-email-link"
+								   href="mailto:support@sattapatta.com"
+								   th:href="${'mailto:' + contactSupportEmail}"
+								   th:text="${(contactSupportEmail != null and !#strings.isEmpty(#strings.trim(contactSupportEmail))) ? contactSupportEmail : 'support@sattapatta.com'}">
+									support@sattapatta.com
+								</a>
 							</p>
 						</div>
 					</div>

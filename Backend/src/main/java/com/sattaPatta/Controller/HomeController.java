@@ -4,6 +4,7 @@ import com.sattaPatta.DTO.Admin.BlogPostItemResponse;
 import com.sattaPatta.DTO.Admin.AboutSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupResponse;
 import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
+import com.sattaPatta.DTO.Contact.ContactMessageRequest;
 import com.sattaPatta.DTO.Customer.CollectionItemDto;
 import com.sattaPatta.DTO.Customer.CollectionSummaryDto;
 import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
@@ -22,6 +23,7 @@ import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Services.BlogPostService;
+import com.sattaPatta.Services.ContactMailService;
 import com.sattaPatta.Services.CustomerItemService;
 import com.sattaPatta.Services.CustomerPromoCodeService;
 import com.sattaPatta.Services.DonationService;
@@ -67,6 +69,7 @@ public class HomeController {
     private final AdminSettingsService settingsService;
     private final DonationService donationService;
     private final CustomerPromoCodeService customerPromoCodeService;
+    private final ContactMailService contactMailService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -194,8 +197,39 @@ public class HomeController {
     }
 
     @GetMapping({"/contact", "/contact.html"})
-    public String contact() {
+    public String contact(Model model) {
+        if (!model.containsAttribute("contactForm")) {
+            model.addAttribute("contactForm", new ContactMessageRequest());
+        }
+        model.addAttribute("contactSupportEmail", contactMailService.getConfiguredContactEmail());
         return "contact";
+    }
+
+    @PostMapping("/contact")
+    public String submitContact(
+            @Valid @ModelAttribute("contactForm") ContactMessageRequest contactForm,
+            BindingResult bindingResult,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.contactForm", bindingResult);
+            redirectAttributes.addFlashAttribute("contactForm", contactForm);
+            redirectAttributes.addFlashAttribute("contactErrorMessage", "Please fix the highlighted contact details.");
+            return "redirect:/contact";
+        }
+
+        try {
+            contactMailService.sendContactMessage(contactForm);
+            redirectAttributes.addFlashAttribute("contactSuccessMessage", "Message sent successfully. We will get back to you soon.");
+        } catch (IllegalStateException ex) {
+            redirectAttributes.addFlashAttribute("contactErrorMessage", ex.getMessage());
+            redirectAttributes.addFlashAttribute("contactForm", contactForm);
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("contactErrorMessage", "Unable to send your message right now. Please try again later.");
+            redirectAttributes.addFlashAttribute("contactForm", contactForm);
+        }
+
+        return "redirect:/contact";
     }
 
     @GetMapping({"/shoping-cart", "/shoping-cart.html"})

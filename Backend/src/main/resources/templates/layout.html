@@ -34,28 +34,13 @@
 	<link rel="stylesheet" type="text/css" href="/css/util.css" th:href="@{/css/util.css}">
 	<link rel="stylesheet" type="text/css" href="/css/main.css" th:href="@{/css/main.css}">
 
-	<!--
-		PWA CONFIGURATION DISABLED
-		Uncomment this block later to re-enable installable app behavior.
-
-		Manifest:
-		<link rel="manifest" href="/manifest.json">
-
-		Theme color:
-		<meta name="theme-color" content="#000000">
-	-->
-
-	<!--
-		PWA SERVICE WORKER DISABLED
-		Uncomment this script later to re-enable offline caching through /sw.js.
-	-->
-<!--	<script>-->
-<!--		if ('serviceWorker' in navigator) {-->
-<!--			navigator.serviceWorker.register("/sw.js")-->
-<!--					.then(() => console.log("SW registered"))-->
-<!--					.catch(err => console.log("SW failed", err));-->
-<!--		}-->
-<!--	</script>-->
+	<script>
+		if ("serviceWorker" in navigator) {
+			window.addEventListener("load", function () {
+				navigator.serviceWorker.register("/sw.js").catch(function () {});
+			});
+		}
+	</script>
 
 </head>
 <body class="animsition" th:attr="data-logged-in=${isLoggedIn}">

@@ -107,6 +107,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/", "/login", "/register", "/verify-email",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
+                                "/manifest.json", "/sw.js", "/icons/**",
                                 "/product", "/product/**", "/product-detail", "/product-detail/**",
                                 "/blog", "/blog.html", "/blog/**", "/blog-detail", "/blog-detail.html",
                                 "/about", "/about/**",

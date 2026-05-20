@@ -21,11 +21,25 @@
                             </div>
                         </div>
 
+                        <div class="account-email-notice m-b-25" th:if="${!profile.emailVerified}">
+                            <div>
+                                <strong>Your email is not verified yet.</strong>
+                                <p>Verify your email to receive account alerts and recovery messages.</p>
+                            </div>
+                            <form th:action="@{/account/email-verification/send}" method="post">
+                                <button type="submit">Verify Email</button>
+                            </form>
+                        </div>
+
                         <div class="m-b-20">
                             <div class="stext-111 cl2"><strong>Name:</strong> <span th:text="${profile.username}">User</span></div>
                         </div>
                         <div class="m-b-20">
-                            <div class="stext-111 cl2"><strong>Email:</strong> <span th:text="${profile.email}">mail@example.com</span></div>
+                            <div class="stext-111 cl2">
+                                <strong>Email:</strong> <span th:text="${profile.email}">mail@example.com</span>
+                                <span class="account-verify-badge account-verify-badge--ok" th:if="${profile.emailVerified}">Verified</span>
+                                <span class="account-verify-badge" th:if="${!profile.emailVerified}">Not verified</span>
+                            </div>
                         </div>
                         <div class="m-b-20">
                             <div class="stext-111 cl2"><strong>Phone:</strong> <span th:text="${profile.phone}">98XXXXXXXX</span></div>
@@ -147,6 +161,55 @@
         .account-orders-block {
             border-top: 1px solid rgba(34, 34, 34, 0.08);
             margin-top: 34px;
+        }
+        .account-email-notice {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 16px;
+            border: 1px solid #f0d27a;
+            border-radius: 10px;
+            background: #fff8df;
+            color: #5b4100;
+        }
+        .account-email-notice strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #4a3400;
+        }
+        .account-email-notice p {
+            margin: 0;
+            color: #6b510d;
+            line-height: 1.5;
+        }
+        .account-email-notice button {
+            border: 0;
+            border-radius: 999px;
+            background: #222;
+            color: #fff;
+            padding: 9px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .account-verify-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 8px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #fff3cd;
+            color: #7a5600;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .account-verify-badge--ok {
+            background: #e7f8eb;
+            color: #155d2c;
         }
         .account-orders-head {
             display: flex;
@@ -355,6 +418,10 @@
             color: #fff;
         }
         @media (max-width: 575px) {
+            .account-email-notice {
+                align-items: flex-start;
+                flex-direction: column;
+            }
             .account-orders-head {
                 align-items: flex-start;
                 flex-direction: column;

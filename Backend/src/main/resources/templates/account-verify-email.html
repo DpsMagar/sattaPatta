@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Verify Email')">
+<body>
+<main>
+    <section class="bg0 p-t-75 p-b-120">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-10 col-lg-8 m-lr-auto">
+                    <div class="bor10 p-lr-40 p-t-40 p-b-40">
+                        <h2 class="mtext-109 cl2 p-b-10">Verify Email</h2>
+                        <p class="stext-111 cl6 p-b-20">
+                            Enter the 6-digit code sent to <strong th:text="${email}">mail@example.com</strong>.
+                        </p>
+
+                        <div class="email-verify-message email-verify-message--error m-b-20" th:if="${verificationError}">
+                            <span th:text="${verificationError}">Invalid verification code</span>
+                        </div>
+
+                        <form th:action="@{/account/email-verification}" method="post">
+                            <label class="email-verify-field">
+                                <span class="stext-110 cl2">Code</span>
+                                <div class="bor8">
+                                    <input class="stext-111 cl2 plh3 size-116 p-l-20"
+                                           type="text"
+                                           name="code"
+                                           placeholder="6-digit code"
+                                           inputmode="numeric"
+                                           pattern="[0-9]{6}"
+                                           maxlength="6"
+                                           required>
+                                </div>
+                            </label>
+
+                            <div class="flex-w">
+                                <button type="submit" class="flex-c-m stext-101 cl0 size-107 bg1 bor2 hov-btn3 p-lr-15 trans-04 m-r-10 m-b-10">
+                                    Verify Email
+                                </button>
+                                <a href="/account" th:href="@{/account}"
+                                   class="flex-c-m stext-101 cl0 size-107 bg3 bor2 hov-btn3 p-lr-15 trans-04 m-b-10">
+                                    Back
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <style>
+        .email-verify-message {
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #d9dde3;
+            background: #f4f5f7;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        .email-verify-message--error {
+            border-color: #f0b5b5;
+            background: #fff0f0;
+            color: #9f2d2d;
+        }
+        .email-verify-field {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+    </style>
+</main>
+</body>
+</html>

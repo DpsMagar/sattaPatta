@@ -83,6 +83,17 @@ public class AuthService {
     }
 
     @Transactional
+    public String createEmailVerificationCode(User user) {
+        String emailCode = generateUniqueEmailVerificationCode();
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+                .token(emailCode)
+                .user(user)
+                .expiresAt(LocalDateTime.now().plusMinutes(15))
+                .build());
+        return emailCode;
+    }
+
+    @Transactional
     public void verifyEmail(String email, String code) {
         EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByUserEmailLatestFirst(email).stream()
                 .findFirst()

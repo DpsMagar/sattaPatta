@@ -46,7 +46,8 @@ public class GlobalModelAttributes {
                 user.getUsername(),
                 user.getEmail(),
                 user.getPhone(),
-                user.getRole() != null ? user.getRole().name() : null
+                user.getRole() != null ? user.getRole().name() : null,
+                Boolean.TRUE.equals(user.getEmailVerified())
         );
     }
 
@@ -77,7 +78,8 @@ public class GlobalModelAttributes {
             String username,
             String email,
             String phone,
-            String role
+            String role,
+            boolean emailVerified
     ) {
     }
 }

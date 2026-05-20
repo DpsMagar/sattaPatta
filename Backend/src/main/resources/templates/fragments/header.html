@@ -19,6 +19,23 @@
 			z-index: 99;
 		}
 		.account-line { font-size: 13px; color: #444; margin-bottom: 6px; }
+		.account-status {
+			display: inline-flex;
+			align-items: center;
+			margin-left: 6px;
+			padding: 2px 7px;
+			border-radius: 999px;
+			background: #fff3cd;
+			color: #7a5600;
+			font-size: 10px;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+		.account-status.verified {
+			background: #e7f8eb;
+			color: #155d2c;
+		}
 		.account-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 		.account-btn { 
 			display: inline-flex;
@@ -239,7 +256,11 @@
 									</summary>
 									<div class="account-panel">
 										<div class="account-line"><strong>Name:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.username : currentUserName}">User</span></div>
-										<div class="account-line"><strong>Email:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.email : '-'}">mail@example.com</span></div>
+										<div class="account-line">
+											<strong>Email:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.email : '-'}">mail@example.com</span>
+											<span th:if="${currentUserProfile != null and currentUserProfile.emailVerified}" class="account-status verified">Verified</span>
+											<span th:if="${currentUserProfile != null and !currentUserProfile.emailVerified}" class="account-status">Not verified</span>
+										</div>
 										<div class="account-line"><strong>Phone:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.phone : '-'}">98XXXXXXXX</span></div>
 										<div class="account-actions">
 											<a class="account-btn" href="/account" th:href="@{/account}">Profile</a>
@@ -289,7 +310,11 @@
 							</summary>
 							<div class="account-panel">
 								<div class="account-line"><strong>Name:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.username : currentUserName}">User</span></div>
-								<div class="account-line"><strong>Email:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.email : '-'}">mail@example.com</span></div>
+								<div class="account-line">
+									<strong>Email:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.email : '-'}">mail@example.com</span>
+									<span th:if="${currentUserProfile != null and currentUserProfile.emailVerified}" class="account-status verified">Verified</span>
+									<span th:if="${currentUserProfile != null and !currentUserProfile.emailVerified}" class="account-status">Not verified</span>
+								</div>
 								<div class="account-line"><strong>Phone:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.phone : '-'}">98XXXXXXXX</span></div>
 								<div class="account-actions">
 									<a class="account-btn" href="/account" th:href="@{/account}">Profile</a>

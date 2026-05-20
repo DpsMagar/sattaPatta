@@ -20,6 +20,9 @@
                             <div class="bor8 m-b-20">
                                 <input class="stext-111 cl2 plh3 size-116 p-l-20" type="email" placeholder="Email" th:field="*{email}">
                             </div>
+                            <div class="account-edit-note m-b-15" th:if="${profile != null and !profile.emailVerified}">
+                                Email not verified. Changing your email will keep it unverified until you verify it from your account page.
+                            </div>
                             <div class="p-b-15" th:if="${#fields.hasErrors('email')}">
                                 <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{email}">Email error</span>
                             </div>
@@ -46,6 +49,18 @@
             </div>
         </div>
     </section>
+    <style>
+        .account-edit-note {
+            padding: 10px 12px;
+            border: 1px solid #f0d27a;
+            border-radius: 8px;
+            background: #fff8df;
+            color: #6b510d;
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+    </style>
 </main>
 </body>
 </html>

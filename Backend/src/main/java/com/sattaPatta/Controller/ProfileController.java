@@ -7,6 +7,8 @@ import com.sattaPatta.Models.Transaction;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.TransactionRepository;
 import com.sattaPatta.Repositories.UserRepository;
+import com.sattaPatta.Services.Security.AuthService;
+import com.sattaPatta.Services.Security.EmailVerificationMailService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -32,6 +34,8 @@ public class ProfileController {
 
     private final UserRepository userRepository;
     private final TransactionRepository transactionRepository;
+    private final AuthService authService;
+    private final EmailVerificationMailService emailVerificationMailService;
 
     @GetMapping("/account")
     public String accountProfile(Model model) {
@@ -51,6 +55,7 @@ public class ProfileController {
             form.setPhone(user.getPhone());
             model.addAttribute("profileForm", form);
         }
+        model.addAttribute("profile", user);
         return "account-edit";
     }
 
@@ -67,8 +72,14 @@ public class ProfileController {
             return "account-edit";
         }
 
+        String updatedEmail = profileForm.getEmail().trim();
+        boolean emailChanged = !user.getEmail().equalsIgnoreCase(updatedEmail);
+
         user.setUsername(profileForm.getUsername().trim());
-        user.setEmail(profileForm.getEmail().trim());
+        user.setEmail(updatedEmail);
+        if (emailChanged) {
+            user.setEmailVerified(false);
+        }
         user.setPhone(profileForm.getPhone().trim());
         userRepository.save(user);
         refreshAuthentication(user.getPhone());
@@ -77,6 +88,49 @@ public class ProfileController {
         model.addAttribute("profile", user);
         model.addAttribute("orderedItems", loadSuccessfulOrders(user));
         return "account-profile";
+    }
+
+    @PostMapping("/account/email-verification/send")
+    public String sendEmailVerification(RedirectAttributes redirectAttributes) {
+        User user = resolveCurrentUser();
+
+        if (Boolean.TRUE.equals(user.getEmailVerified())) {
+            redirectAttributes.addFlashAttribute("successMessage", "Your email is already verified.");
+            return "redirect:/account";
+        }
+
+        try {
+            String code = authService.createEmailVerificationCode(user);
+            emailVerificationMailService.sendVerificationEmail(user.getEmail(), user.getUsername(), code);
+            redirectAttributes.addFlashAttribute("successMessage", "Email verification code sent.");
+            return "redirect:/account/email-verification";
+        } catch (RuntimeException ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Unable to send email verification code. Check your email address and try again.");
+            return "redirect:/account";
+        }
+    }
+
+    @GetMapping("/account/email-verification")
+    public String emailVerificationPage(Model model) {
+        User user = resolveCurrentUser();
+        model.addAttribute("email", user.getEmail());
+        return "account-verify-email";
+    }
+
+    @PostMapping("/account/email-verification")
+    public String verifyAccountEmail(
+            @RequestParam("code") String code,
+            RedirectAttributes redirectAttributes
+    ) {
+        User user = resolveCurrentUser();
+        try {
+            authService.verifyEmail(user.getEmail(), code);
+            redirectAttributes.addFlashAttribute("successMessage", "Email verified successfully.");
+            return "redirect:/account";
+        } catch (IllegalArgumentException ex) {
+            redirectAttributes.addFlashAttribute("verificationError", ex.getMessage());
+            return "redirect:/account/email-verification";
+        }
     }
 
     @PostMapping("/account/orders/{id}/cancel")

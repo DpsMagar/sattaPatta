@@ -44,6 +44,34 @@
 			color: #333;
 			background: #fff;
 		}
+		.mobile-account-wrap {
+			position: relative;
+		}
+		.mobile-account-menu .account-trigger {
+			width: 38px;
+			height: 38px;
+			border: 1px solid #e7e7e7;
+			border-radius: 999px;
+			background: #fff;
+			justify-content: center;
+			gap: 0;
+		}
+		.mobile-account-menu .account-panel {
+			right: -52px;
+			top: calc(100% + 10px);
+			width: min(280px, calc(100vw - 24px));
+			min-width: 0;
+		}
+		.mobile-account-menu .account-actions {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+		}
+		.mobile-account-menu .account-actions form {
+			grid-column: 1 / -1;
+		}
+		.mobile-account-menu .account-actions .account-btn {
+			width: 100%;
+		}
 		.header-cart-item-head {
 			display: flex;
 			align-items: flex-start;
@@ -254,12 +282,24 @@
 				</div>
 
 				<div class="flex-w flex-m p-l-10">
-					<div th:if="${isLoggedIn}" class="flex-w flex-m">
-						<a href="/account" th:href="@{/account}" class="stext-111 cl2 hov-cl1 p-r-10" th:text="${currentUserName != null and !#strings.isEmpty(#strings.trim(currentUserName)) ? #strings.substringBefore(#strings.trim(currentUserName), ' ') : 'User'}">User</a>
-						<a href="/account/edit" th:href="@{/account/edit}" class="stext-111 cl2 hov-cl1 p-r-10">Edit</a>
-						<form th:action="@{/logout}" method="post" class="m-0">
-							<button type="submit" class="stext-111 cl2 hov-cl1 bg0 bor0 p-lr-0">Logout</button>
-						</form>
+					<div th:if="${isLoggedIn}" class="mobile-account-wrap">
+						<details class="account-menu mobile-account-menu">
+							<summary class="account-trigger" aria-label="Open account menu">
+								<i class="zmdi zmdi-account"></i>
+							</summary>
+							<div class="account-panel">
+								<div class="account-line"><strong>Name:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.username : currentUserName}">User</span></div>
+								<div class="account-line"><strong>Email:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.email : '-'}">mail@example.com</span></div>
+								<div class="account-line"><strong>Phone:</strong> <span th:text="${currentUserProfile != null ? currentUserProfile.phone : '-'}">98XXXXXXXX</span></div>
+								<div class="account-actions">
+									<a class="account-btn" href="/account" th:href="@{/account}">Profile</a>
+									<a class="account-btn primary" href="/account/edit" th:href="@{/account/edit}">Edit</a>
+									<form th:action="@{/logout}" method="post" class="m-0">
+										<button type="submit" class="account-btn danger">Logout</button>
+									</form>
+								</div>
+							</div>
+						</details>
 					</div>
 					<div th:if="${!isLoggedIn}" class="flex-w flex-m">
 						<a href="/login" th:href="@{/login}" class="mobile-auth-link hov-cl1">

@@ -105,7 +105,8 @@ public class SecurityConfig {
                         .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**", "/donate", "/donations").authenticated()
                         .requestMatchers(
-                                "/", "/login", "/register", "/verify-email",
+                                "/", "/login", "/register", "/verify-email", "/verify-phone",
+                                "/forgot-password", "/verify-reset-otp", "/reset-password",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
                                 "/manifest.json", "/sw.js", "/icons/**",
                                 "/product", "/product/**", "/product-detail", "/product-detail/**",

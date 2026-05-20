@@ -2,12 +2,13 @@ package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Security.AuthRequest;
 import com.sattaPatta.DTO.Security.AuthResponse;
+import com.sattaPatta.DTO.Security.RegistrationVerificationCodes;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.DTO.ResponseDto;
 import com.sattaPatta.Helper.ResponseHelper;
 import com.sattaPatta.Services.Security.AuthService;
-import com.sattaPatta.Services.Security.EmailVerificationMailService;
 import com.sattaPatta.Services.Security.JwtService;
+import com.sattaPatta.Services.Security.WhatsAppOtpService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -28,24 +29,20 @@ public class AuthController {
 
     private final JwtService jwtService;
     private final AuthService authService;
-    private final EmailVerificationMailService emailVerificationMailService;
+    private final WhatsAppOtpService whatsAppOtpService;
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody RegisterRequest request) {
         try {
-            String verificationCode = authService.register(request);
-            emailVerificationMailService.sendVerificationEmail(
-                    request.getEmail(),
-                    request.getUsername(),
-                    verificationCode
-            );
-            return ResponseHelper.getResponse(200, "User registered successfully. Verification email sent.");
+            RegistrationVerificationCodes verificationCodes = authService.register(request);
+            whatsAppOtpService.sendRegistrationOtp(request.getPhone(), verificationCodes.getPhoneCode());
+            return ResponseHelper.getResponse(200, "User registered successfully. WhatsApp verification code sent.");
         } catch (IllegalArgumentException e) {
             return ResponseHelper.getResponse(400, e.getMessage());
         } catch (RuntimeException e) {
-            log.error("Unable to send verification email to {}", request.getEmail(), e);
+            log.error("Unable to send registration verification code to {}", request.getPhone(), e);
             authService.deleteUnverifiedRegistration(request.getEmail());
-            return ResponseHelper.getResponse(500, "Unable to send verification email. Check SMTP settings and try again.");
+            return ResponseHelper.getResponse(500, "Unable to send WhatsApp verification code. Check Twilio settings and try again.");
         } catch (Exception e) {
             log.error("Registration failed for {}", request.getEmail(), e);
             return ResponseHelper.getResponse(500, "Registration failed");

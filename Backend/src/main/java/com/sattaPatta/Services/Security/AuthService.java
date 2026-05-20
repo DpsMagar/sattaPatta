@@ -2,12 +2,17 @@ package com.sattaPatta.Services.Security;
 
 import com.sattaPatta.DTO.Security.AuthRequest;
 import com.sattaPatta.DTO.Security.AuthResponse;
+import com.sattaPatta.DTO.Security.RegistrationVerificationCodes;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.Enums.AccountStatus;
 import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.EmailVerificationToken;
+import com.sattaPatta.Models.PasswordResetToken;
+import com.sattaPatta.Models.PhoneVerificationToken;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.EmailVerificationTokenRepository;
+import com.sattaPatta.Repositories.PasswordResetTokenRepository;
+import com.sattaPatta.Repositories.PhoneVerificationTokenRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -26,12 +31,14 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
+    private final PhoneVerificationTokenRepository phoneVerificationTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final PasswordEncoder passwordEncoder;
 
     @Transactional
-    public String register(RegisterRequest registerRequest) {
+    public RegistrationVerificationCodes register(RegisterRequest registerRequest) {
 
         if (!registerRequest.getPassword().equals(registerRequest.getConfirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match");
@@ -60,17 +67,19 @@ public class AuthService {
                 .accountStatus(AccountStatus.ACTIVE)
                 .enabled(false)
                 .emailVerified(false)
+                .phoneVerified(false)
                 .build();
 
         User savedUser = userRepository.save(user);
-        String token = generateUniqueVerificationCode();
-        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
-                .token(token)
+        String phoneCode = generateUniquePhoneVerificationCode();
+
+        phoneVerificationTokenRepository.save(PhoneVerificationToken.builder()
+                .token(phoneCode)
                 .user(savedUser)
                 .expiresAt(LocalDateTime.now().plusMinutes(15))
                 .build());
 
-        return token;
+        return new RegistrationVerificationCodes(phoneCode);
     }
 
     @Transactional
@@ -94,7 +103,6 @@ public class AuthService {
         User user = verificationToken.getUser();
         user.setEmailVerified(true);
         user.setAccountStatus(AccountStatus.ACTIVE);
-        user.setEnabled(true);
         verificationToken.setVerifiedAt(LocalDateTime.now());
 
         userRepository.save(user);
@@ -102,13 +110,113 @@ public class AuthService {
     }
 
     @Transactional
+    public void verifyPhone(String phone, String code) {
+        PhoneVerificationToken verificationToken = phoneVerificationTokenRepository.findByUserPhoneLatestFirst(phone).stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Verification code not found"));
+
+        if (verificationToken.getVerifiedAt() != null) {
+            return;
+        }
+
+        if (!verificationToken.getToken().equals(code)) {
+            throw new IllegalArgumentException("Invalid verification code");
+        }
+
+        if (verificationToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Verification code has expired. Please register again or request a new code.");
+        }
+
+        User user = verificationToken.getUser();
+        user.setPhoneVerified(true);
+        user.setAccountStatus(AccountStatus.ACTIVE);
+        verificationToken.setVerifiedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+        phoneVerificationTokenRepository.save(verificationToken);
+    }
+
+    @Transactional
     public void deleteUnverifiedRegistration(String email) {
         userRepository.findByEmailIgnoreCase(email)
-                .filter(user -> !Boolean.TRUE.equals(user.getEmailVerified()))
+                .filter(user -> !Boolean.TRUE.equals(user.getPhoneVerified()))
                 .ifPresent(user -> {
                     emailVerificationTokenRepository.deleteByUser(user);
+                    phoneVerificationTokenRepository.deleteByUser(user);
+                    passwordResetTokenRepository.deleteByUser(user);
                     userRepository.delete(user);
                 });
+    }
+
+    @Transactional
+    public String requestPasswordReset(String phone) {
+        return userRepository.findByPhone(phone)
+                .filter(user -> Boolean.TRUE.equals(user.getPhoneVerified()))
+                .map(user -> {
+                    String code = generateUniquePasswordResetCode();
+                    passwordResetTokenRepository.save(PasswordResetToken.builder()
+                            .token(code)
+                            .user(user)
+                            .expiresAt(LocalDateTime.now().plusMinutes(10))
+                            .attemptCount(0)
+                            .build());
+                    return code;
+                })
+                .orElse(null);
+    }
+
+    @Transactional
+    public void verifyPasswordResetOtp(String phone, String code) {
+        PasswordResetToken resetToken = latestPasswordResetToken(phone);
+
+        if (resetToken.getUsedAt() != null) {
+            throw new IllegalArgumentException("Password reset code has already been used");
+        }
+        if (resetToken.getVerifiedAt() != null) {
+            return;
+        }
+        if (resetToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Password reset code has expired");
+        }
+        if (resetToken.getAttemptCount() != null && resetToken.getAttemptCount() >= 5) {
+            throw new IllegalArgumentException("Too many invalid attempts. Please request a new code.");
+        }
+        if (!resetToken.getToken().equals(code)) {
+            resetToken.setAttemptCount((resetToken.getAttemptCount() == null ? 0 : resetToken.getAttemptCount()) + 1);
+            passwordResetTokenRepository.save(resetToken);
+            throw new IllegalArgumentException("Invalid password reset code");
+        }
+
+        resetToken.setVerifiedAt(LocalDateTime.now());
+        passwordResetTokenRepository.save(resetToken);
+    }
+
+    @Transactional
+    public void resetPassword(String phone, String password, String confirmPassword) {
+        if (!password.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Passwords do not match");
+        }
+        if (!password.matches("^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d).{8,}$")) {
+            throw new IllegalArgumentException("Password must be at least 8 characters and contain uppercase, lowercase, and number");
+        }
+
+        PasswordResetToken resetToken = latestPasswordResetToken(phone);
+        if (resetToken.getUsedAt() != null) {
+            throw new IllegalArgumentException("Password reset code has already been used");
+        }
+        if (resetToken.getVerifiedAt() == null) {
+            throw new IllegalArgumentException("Verify the password reset code first");
+        }
+        if (resetToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Password reset code has expired");
+        }
+
+        User user = resetToken.getUser();
+        user.setPassword(passwordEncoder.encode(password));
+        resetToken.setUsedAt(LocalDateTime.now());
+
+        userRepository.save(user);
+        passwordResetTokenRepository.save(resetToken);
     }
 
     public AuthResponse login(AuthRequest request) {
@@ -176,11 +284,33 @@ public class AuthService {
                 .build();
     }
 
-    private String generateUniqueVerificationCode() {
+    private String generateUniqueEmailVerificationCode() {
         String code;
         do {
             code = String.valueOf(ThreadLocalRandom.current().nextInt(100000, 1000000));
         } while (emailVerificationTokenRepository.findByToken(code).isPresent());
         return code;
+    }
+
+    private String generateUniquePhoneVerificationCode() {
+        String code;
+        do {
+            code = String.valueOf(ThreadLocalRandom.current().nextInt(100000, 1000000));
+        } while (phoneVerificationTokenRepository.findByToken(code).isPresent());
+        return code;
+    }
+
+    private String generateUniquePasswordResetCode() {
+        String code;
+        do {
+            code = String.valueOf(ThreadLocalRandom.current().nextInt(100000, 1000000));
+        } while (passwordResetTokenRepository.findByToken(code).isPresent());
+        return code;
+    }
+
+    private PasswordResetToken latestPasswordResetToken(String phone) {
+        return passwordResetTokenRepository.findByUserPhoneLatestFirst(phone).stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Password reset code not found"));
     }
 }

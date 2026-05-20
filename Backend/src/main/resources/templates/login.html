@@ -12,7 +12,7 @@
                     </div>
 
                     <form action="/login" method="post" th:action="@{/login}">
-                        <div class="auth-message-list" th:if="${errorMessage != null or logoutMessage != null or registeredMessage != null or verifiedMessage != null or verificationErrorMessage != null}">
+                        <div class="auth-message-list" th:if="${errorMessage != null or logoutMessage != null or registeredMessage != null or verifiedMessage != null or passwordResetMessage != null or verificationErrorMessage != null}">
                             <div class="auth-message auth-message-error" th:if="${errorMessage}">
                                 <span th:text="${errorMessage}">Invalid phone or password</span>
                             </div>
@@ -24,6 +24,9 @@
                             </div>
                             <div class="auth-message auth-message-success" th:if="${verifiedMessage}">
                                 <span th:text="${verifiedMessage}">Email verified. You can log in now.</span>
+                            </div>
+                            <div class="auth-message auth-message-success" th:if="${passwordResetMessage}">
+                                <span th:text="${passwordResetMessage}">Password reset complete. You can log in now.</span>
                             </div>
                             <div class="auth-message auth-message-error" th:if="${verificationErrorMessage}">
                                 <span th:text="${verificationErrorMessage}">Verification link is invalid or expired.</span>
@@ -51,7 +54,7 @@
                                 <input type="checkbox" name="remember" value="true"> Remember me
                             </label>
 
-                            <a href="/" th:href="@{/}" class="stext-111 cl2 hov-cl1">
+                            <a href="/forgot-password" th:href="@{/forgot-password}" class="stext-111 cl2 hov-cl1">
                                 Forgot password?
                             </a>
                         </div>
@@ -116,20 +119,24 @@
         }
 
         .auth-message {
-            padding: 9px 12px;
+            padding: 12px 14px;
             border-radius: 8px;
+            border: 1px solid #d9dde3;
             background: #f4f5f7;
-            color: #555;
-            font-size: 13px;
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
             line-height: 1.5;
         }
 
         .auth-message-error {
+            border-color: #f0b5b5;
             background: #fff0f0;
             color: #9f2d2d;
         }
 
         .auth-message-success {
+            border-color: #94d3a2;
             background: #eef9f1;
             color: #236e3a;
         }

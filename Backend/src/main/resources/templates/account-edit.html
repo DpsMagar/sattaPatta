@@ -28,7 +28,17 @@
                             </div>
 
                             <div class="bor8 m-b-20">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Phone" th:field="*{phone}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20"
+                                       type="tel"
+                                       placeholder="Phone"
+                                       inputmode="numeric"
+                                       autocomplete="tel-national"
+                                       pattern="[0-9]{10}"
+                                       minlength="10"
+                                       maxlength="10"
+                                       title="Enter a 10-digit phone number"
+                                       data-phone-input
+                                       th:field="*{phone}">
                             </div>
                             <div class="p-b-20" th:if="${#fields.hasErrors('phone')}">
                                 <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{phone}">Phone error</span>

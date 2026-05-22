@@ -126,6 +126,13 @@
 										   type="tel"
 										   name="mobileNumber"
 										   placeholder="Mobile Number"
+										   inputmode="numeric"
+										   autocomplete="tel-national"
+										   pattern="[0-9]{10}"
+										   minlength="10"
+										   maxlength="10"
+										   title="Enter a 10-digit phone number"
+										   data-phone-input
 										   required
 										   th:value="${checkoutForm.mobileNumber != null and !#strings.isEmpty(checkoutForm.mobileNumber) ? checkoutForm.mobileNumber : (currentUserProfile != null ? currentUserProfile.phone : '')}">
 								</div>

@@ -39,7 +39,18 @@
                         <label class="auth-field">
                             <span class="stext-110 cl2">Phone Number</span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="tel" name="phone" placeholder="Enter your phone number" required>
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30"
+                                       type="tel"
+                                       name="phone"
+                                       placeholder="Enter your phone number"
+                                       inputmode="numeric"
+                                       autocomplete="tel-national"
+                                       pattern="[0-9]{10}"
+                                       minlength="10"
+                                       maxlength="10"
+                                       title="Enter a 10-digit phone number"
+                                       data-phone-input
+                                       required>
                                 <i class="lnr lnr-phone how-pos4 pointer-none"></i>
                             </div>
                         </label>

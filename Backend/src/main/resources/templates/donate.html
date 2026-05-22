@@ -84,7 +84,17 @@
 
                             <div class="field-group">
                                 <label>Contact Phone</label>
-                                <input class="stext-111 cl2" type="tel" placeholder="98XXXXXXXX" th:field="*{contactPhone}">
+                                <input class="stext-111 cl2"
+                                       type="tel"
+                                       placeholder="98XXXXXXXX"
+                                       inputmode="numeric"
+                                       autocomplete="tel-national"
+                                       pattern="[0-9]{10}"
+                                       minlength="10"
+                                       maxlength="10"
+                                       title="Enter a 10-digit phone number"
+                                       data-phone-input
+                                       th:field="*{contactPhone}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}">Contact phone error</span>
                             </div>
 

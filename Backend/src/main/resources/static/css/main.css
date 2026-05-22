@@ -2212,6 +2212,13 @@ input.num-product::-webkit-inner-spin-button {
   bottom: 20px;
 }
 
+.block2-btn:hover,
+.block2-btn:focus {
+  border-color: #717fe0;
+  background-color: #717fe0;
+  color: #fff;
+}
+
 /*---------------------------------------------*/
 .block2-txt-child1 {
   width: calc(100% - 30px);

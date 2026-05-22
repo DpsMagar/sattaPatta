@@ -33,6 +33,7 @@ public class CustomerAuthController {
             @RequestParam(value = "registered", required = false) String registered,
             @RequestParam(value = "verified", required = false) String verified,
             @RequestParam(value = "passwordReset", required = false) String passwordReset,
+            @RequestParam(value = "oauthError", required = false) String oauthError,
             @RequestParam(value = "verificationError", required = false) String verificationError,
             Model model
     ) {
@@ -41,6 +42,7 @@ public class CustomerAuthController {
         model.addAttribute("registeredMessage", registered != null ? "Account created. We sent a verification code to your WhatsApp." : null);
         model.addAttribute("verifiedMessage", verified != null ? "Phone verified. You can log in now." : null);
         model.addAttribute("passwordResetMessage", passwordReset != null ? "Password reset complete. You can log in now." : null);
+        model.addAttribute("oauthErrorMessage", oauthError != null ? "Google login could not be completed. Please try again." : null);
         model.addAttribute("verificationErrorMessage", verificationError != null ? "Verification code is invalid or expired." : null);
         return "login";
     }

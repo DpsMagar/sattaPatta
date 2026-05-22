@@ -2,8 +2,10 @@ package com.sattaPatta.Config;
 
 import com.sattaPatta.FIlters.JwtAuthenticationFilter;
 import com.sattaPatta.Services.Security.CustomUserDetailsService;
+import com.sattaPatta.Services.Security.OAuth2LoginSuccessHandler;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -32,6 +34,10 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final CustomUserDetailsService userDetailsService;
+    private final OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+
+    @Value("${oauth.google.enabled:false}")
+    private boolean googleOAuthEnabled;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -107,6 +113,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/", "/login", "/register", "/verify-email", "/verify-phone",
                                 "/forgot-password", "/verify-reset-otp", "/reset-password",
+                                "/oauth/**", "/oauth2/**", "/login/oauth2/**",
                                 "/css/**", "/js/**", "/images/**", "/fonts/**", "/vendor/**", "/fragments/**",
                                 "/manifest.json", "/sw.js", "/icons/**",
                                 "/product", "/product/**", "/product-detail", "/product-detail/**",
@@ -138,7 +145,17 @@ public class SecurityConfig {
                             response.sendRedirect("/login?error=" + URLEncoder.encode(reason, StandardCharsets.UTF_8));
                         })
                         .permitAll()
-                )
+                );
+
+        if (googleOAuthEnabled) {
+            http.oauth2Login(oauth -> oauth
+                    .loginPage("/login")
+                    .successHandler(oAuth2LoginSuccessHandler)
+                    .failureUrl("/login?oauthError=true")
+            );
+        }
+
+        http
                 .rememberMe(remember -> remember
                         .rememberMeParameter("remember")
                         .key("sattaPattaRememberMeKey")

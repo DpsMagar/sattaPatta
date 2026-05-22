@@ -68,6 +68,10 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private String password;
 
+    private String authProvider = "LOCAL";
+
+    private String providerId;
+
     @Column(nullable = false, unique = true)
     private String username;
 
@@ -103,6 +107,9 @@ public class User extends BaseEntity {
         }
         if (phoneVerified == null) {
             phoneVerified = true;
+        }
+        if (authProvider == null || authProvider.isBlank()) {
+            authProvider = "LOCAL";
         }
         this.enabled = AccountStatus.ACTIVE.equals(accountStatus)
                 && Boolean.TRUE.equals(phoneVerified);

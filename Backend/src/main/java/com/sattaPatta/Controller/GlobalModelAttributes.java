@@ -7,6 +7,7 @@ import com.sattaPatta.Services.CustomerCollectionService;
 import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,12 +22,12 @@ public class GlobalModelAttributes {
     private final AdminSettingsService adminSettingsService;
     private final CustomerCollectionService customerCollectionService;
 
+    @Value("${oauth.google.enabled:false}")
+    private boolean googleOAuthEnabled;
+
     @ModelAttribute("isLoggedIn")
     public boolean isLoggedIn() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null
-                && authentication.isAuthenticated()
-                && !(authentication instanceof AnonymousAuthenticationToken);
+        return resolveCurrentUser() != null;
     }
 
     @ModelAttribute("currentUserName")
@@ -54,6 +55,11 @@ public class GlobalModelAttributes {
     @ModelAttribute("platformSettings")
     public AdminSettingsResponse platformSettings() {
         return adminSettingsService.getSettings();
+    }
+
+    @ModelAttribute("googleOAuthEnabled")
+    public boolean googleOAuthEnabled() {
+        return googleOAuthEnabled;
     }
 
     @ModelAttribute("headerCartSummary")

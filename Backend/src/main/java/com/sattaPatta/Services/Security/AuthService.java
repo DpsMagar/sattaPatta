@@ -2,6 +2,7 @@ package com.sattaPatta.Services.Security;
 
 import com.sattaPatta.DTO.Security.AuthRequest;
 import com.sattaPatta.DTO.Security.AuthResponse;
+import com.sattaPatta.DTO.Security.PendingOAuthUser;
 import com.sattaPatta.DTO.Security.RegistrationVerificationCodes;
 import com.sattaPatta.DTO.Security.RegisterRequest;
 import com.sattaPatta.Enums.AccountStatus;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
@@ -73,6 +75,44 @@ public class AuthService {
         User savedUser = userRepository.save(user);
         String phoneCode = generateUniquePhoneVerificationCode();
 
+        phoneVerificationTokenRepository.save(PhoneVerificationToken.builder()
+                .token(phoneCode)
+                .user(savedUser)
+                .expiresAt(LocalDateTime.now().plusMinutes(15))
+                .build());
+
+        return new RegistrationVerificationCodes(phoneCode);
+    }
+
+    @Transactional
+    public RegistrationVerificationCodes completeOAuthRegistration(PendingOAuthUser pendingUser, String phone) {
+        if (pendingUser == null) {
+            throw new IllegalArgumentException("OAuth session expired. Please continue with Google again.");
+        }
+        if (phone == null || !phone.matches("^(98|97|96)\\d{8}$")) {
+            throw new IllegalArgumentException("Invalid phone number");
+        }
+        if (userRepository.existsByPhone(phone)) {
+            throw new IllegalArgumentException("Phone number already registered");
+        }
+
+        String username = uniqueUsernameFrom(pendingUser.name(), pendingUser.email());
+        User user = User.builder()
+                .username(username)
+                .phone(phone)
+                .email(pendingUser.email())
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .role(Role.USER)
+                .accountStatus(AccountStatus.ACTIVE)
+                .enabled(false)
+                .emailVerified(pendingUser.emailVerified())
+                .phoneVerified(false)
+                .authProvider(pendingUser.provider())
+                .providerId(pendingUser.providerId())
+                .build();
+
+        User savedUser = userRepository.save(user);
+        String phoneCode = generateUniquePhoneVerificationCode();
         phoneVerificationTokenRepository.save(PhoneVerificationToken.builder()
                 .token(phoneCode)
                 .user(savedUser)
@@ -295,6 +335,21 @@ public class AuthService {
                 .build();
     }
 
+    @Transactional
+    public User linkOrLoadOAuthUser(PendingOAuthUser pendingUser) {
+        return userRepository.findByAuthProviderAndProviderId(pendingUser.provider(), pendingUser.providerId())
+                .or(() -> userRepository.findByEmailIgnoreCase(pendingUser.email())
+                        .map(user -> {
+                            user.setAuthProvider(pendingUser.provider());
+                            user.setProviderId(pendingUser.providerId());
+                            if (pendingUser.emailVerified()) {
+                                user.setEmailVerified(true);
+                            }
+                            return userRepository.save(user);
+                        }))
+                .orElse(null);
+    }
+
     private String generateUniqueEmailVerificationCode() {
         String code;
         do {
@@ -323,5 +378,27 @@ public class AuthService {
         return passwordResetTokenRepository.findByUserPhoneLatestFirst(phone).stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Password reset code not found"));
+    }
+
+    private String uniqueUsernameFrom(String name, String email) {
+        String source = name != null && !name.isBlank() ? name : email.substring(0, email.indexOf('@'));
+        String base = source.trim()
+                .toLowerCase()
+                .replaceAll("[^a-z0-9_]", "")
+                .replaceAll("_+", "_");
+        if (base.length() < 3) {
+            base = "user";
+        }
+        if (base.length() > 16) {
+            base = base.substring(0, 16);
+        }
+
+        String candidate = base;
+        int suffix = 1;
+        while (userRepository.existsByUsername(candidate)) {
+            candidate = base + suffix;
+            suffix++;
+        }
+        return candidate;
     }
 }

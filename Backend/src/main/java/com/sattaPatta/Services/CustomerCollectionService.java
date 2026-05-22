@@ -49,6 +49,9 @@ public class CustomerCollectionService {
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
             return new CollectionSummaryDto(List.of(), 0, formatPrice(0));
         }
+        if (userRepository.findByPhone(authentication.getName()).isEmpty()) {
+            return new CollectionSummaryDto(List.of(), 0, formatPrice(0));
+        }
 
         return getCartSummary();
     }
@@ -63,6 +66,9 @@ public class CustomerCollectionService {
     public CollectionSummaryDto getFavoriteSummaryOrEmpty() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return new CollectionSummaryDto(List.of(), 0, "0 item(s)");
+        }
+        if (userRepository.findByPhone(authentication.getName()).isEmpty()) {
             return new CollectionSummaryDto(List.of(), 0, "0 item(s)");
         }
 

@@ -7,28 +7,28 @@ import org.springframework.web.multipart.MultipartFile;
 @Data
 public class AboutSetupRequest {
 
-    @NotBlank
+    @NotBlank(message = "Story title is required")
     private String storyTitle;
 
-    @NotBlank
+    @NotBlank(message = "Story paragraph one is required")
     private String storyParagraphOne;
 
-    @NotBlank
+    @NotBlank(message = "Story paragraph two is required")
     private String storyParagraphTwo;
 
-    @NotBlank
+    @NotBlank(message = "Story paragraph three is required")
     private String storyParagraphThree;
 
-    @NotBlank
+    @NotBlank(message = "Mission title is required")
     private String missionTitle;
 
-    @NotBlank
+    @NotBlank(message = "Mission paragraph is required")
     private String missionParagraph;
 
-    @NotBlank
+    @NotBlank(message = "Mission quote is required")
     private String missionQuote;
 
-    @NotBlank
+    @NotBlank(message = "Mission quote author is required")
     private String missionQuoteAuthor;
 
     private MultipartFile storyImage;

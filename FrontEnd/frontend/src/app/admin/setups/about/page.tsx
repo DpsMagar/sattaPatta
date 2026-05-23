@@ -61,15 +61,24 @@ export default function AboutSetupPage() {
         setSuccess(null);
 
         try {
+            if (!settings.storyTitle.trim()) throw new Error("Story title is required.");
+            if (!settings.storyParagraphOne.trim()) throw new Error("Story paragraph 1 is required.");
+            if (!settings.storyParagraphTwo.trim()) throw new Error("Story paragraph 2 is required.");
+            if (!settings.storyParagraphThree.trim()) throw new Error("Story paragraph 3 is required.");
+            if (!settings.missionTitle.trim()) throw new Error("Mission title is required.");
+            if (!settings.missionParagraph.trim()) throw new Error("Mission paragraph is required.");
+            if (!settings.missionQuote.trim()) throw new Error("Quote is required.");
+            if (!settings.missionQuoteAuthor.trim()) throw new Error("Quote author is required.");
+
             const payload: AboutSetupRequest = {
-                storyTitle: settings.storyTitle,
-                storyParagraphOne: settings.storyParagraphOne,
-                storyParagraphTwo: settings.storyParagraphTwo,
-                storyParagraphThree: settings.storyParagraphThree,
-                missionTitle: settings.missionTitle,
-                missionParagraph: settings.missionParagraph,
-                missionQuote: settings.missionQuote,
-                missionQuoteAuthor: settings.missionQuoteAuthor,
+                storyTitle: settings.storyTitle.trim(),
+                storyParagraphOne: settings.storyParagraphOne.trim(),
+                storyParagraphTwo: settings.storyParagraphTwo.trim(),
+                storyParagraphThree: settings.storyParagraphThree.trim(),
+                missionTitle: settings.missionTitle.trim(),
+                missionParagraph: settings.missionParagraph.trim(),
+                missionQuote: settings.missionQuote.trim(),
+                missionQuoteAuthor: settings.missionQuoteAuthor.trim(),
                 storyImage: storyImageFile,
                 missionImage: missionImageFile,
             };
@@ -126,20 +135,20 @@ export default function AboutSetupPage() {
                 <article className="settings-card">
                     <h2>Story Section</h2>
                     <div className="field-row">
-                        <label>Story Title</label>
-                        <input value={settings.storyTitle} onChange={(e) => updateField("storyTitle", e.target.value)} disabled={loading} />
+                        <label>Story Title<span className="required-star">*</span></label>
+                        <input value={settings.storyTitle} onChange={(e) => updateField("storyTitle", e.target.value)} disabled={loading} maxLength={160} required />
                     </div>
                     <div className="field-row">
-                        <label>Story Paragraph 1</label>
-                        <textarea value={settings.storyParagraphOne} onChange={(e) => updateField("storyParagraphOne", e.target.value)} disabled={loading} rows={4} />
+                        <label>Story Paragraph 1<span className="required-star">*</span></label>
+                        <textarea value={settings.storyParagraphOne} onChange={(e) => updateField("storyParagraphOne", e.target.value)} disabled={loading} rows={4} maxLength={1200} required />
                     </div>
                     <div className="field-row">
-                        <label>Story Paragraph 2</label>
-                        <textarea value={settings.storyParagraphTwo} onChange={(e) => updateField("storyParagraphTwo", e.target.value)} disabled={loading} rows={4} />
+                        <label>Story Paragraph 2<span className="required-star">*</span></label>
+                        <textarea value={settings.storyParagraphTwo} onChange={(e) => updateField("storyParagraphTwo", e.target.value)} disabled={loading} rows={4} maxLength={1200} required />
                     </div>
                     <div className="field-row">
-                        <label>Story Paragraph 3</label>
-                        <textarea value={settings.storyParagraphThree} onChange={(e) => updateField("storyParagraphThree", e.target.value)} disabled={loading} rows={4} />
+                        <label>Story Paragraph 3<span className="required-star">*</span></label>
+                        <textarea value={settings.storyParagraphThree} onChange={(e) => updateField("storyParagraphThree", e.target.value)} disabled={loading} rows={4} maxLength={1200} required />
                     </div>
                     <div className="field-row">
                         <label>Story Image</label>
@@ -152,20 +161,20 @@ export default function AboutSetupPage() {
                 <article className="settings-card">
                     <h2>Mission Section</h2>
                     <div className="field-row">
-                        <label>Mission Title</label>
-                        <input value={settings.missionTitle} onChange={(e) => updateField("missionTitle", e.target.value)} disabled={loading} />
+                        <label>Mission Title<span className="required-star">*</span></label>
+                        <input value={settings.missionTitle} onChange={(e) => updateField("missionTitle", e.target.value)} disabled={loading} maxLength={160} required />
                     </div>
                     <div className="field-row">
-                        <label>Mission Paragraph</label>
-                        <textarea value={settings.missionParagraph} onChange={(e) => updateField("missionParagraph", e.target.value)} disabled={loading} rows={5} />
+                        <label>Mission Paragraph<span className="required-star">*</span></label>
+                        <textarea value={settings.missionParagraph} onChange={(e) => updateField("missionParagraph", e.target.value)} disabled={loading} rows={5} maxLength={1600} required />
                     </div>
                     <div className="field-row">
-                        <label>Quote</label>
-                        <textarea value={settings.missionQuote} onChange={(e) => updateField("missionQuote", e.target.value)} disabled={loading} rows={3} />
+                        <label>Quote<span className="required-star">*</span></label>
+                        <textarea value={settings.missionQuote} onChange={(e) => updateField("missionQuote", e.target.value)} disabled={loading} rows={3} maxLength={600} required />
                     </div>
                     <div className="field-row">
-                        <label>Quote Author</label>
-                        <input value={settings.missionQuoteAuthor} onChange={(e) => updateField("missionQuoteAuthor", e.target.value)} disabled={loading} />
+                        <label>Quote Author<span className="required-star">*</span></label>
+                        <input value={settings.missionQuoteAuthor} onChange={(e) => updateField("missionQuoteAuthor", e.target.value)} disabled={loading} maxLength={120} required />
                     </div>
                     <div className="field-row">
                         <label>Mission Image</label>

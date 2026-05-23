@@ -43,6 +43,8 @@ const resolveImageUrl = (value?: string | null) => {
     return `${API_ORIGIN}/images/uploads/${value}`;
 };
 
+const onlyDigits = (value: string) => value.replace(/\D/g, "");
+
 export default function PromoCodesPage() {
     const [rows, setRows] = useState<AdminPromoCode[]>([]);
     const [form, setForm] = useState<PromoCodeForm>(initialForm);
@@ -112,10 +114,26 @@ export default function PromoCodesPage() {
         setError(null);
         setSuccess(null);
         try {
+            if (!form.code.trim()) throw new Error("Promo code is required.");
+            if (!form.title.trim()) throw new Error("Title is required.");
+            if (form.promoType === "TOKEN_CREDIT" && Number(form.tokenValue) < 1) {
+                throw new Error("Token value must be at least 1.");
+            }
+            if (form.promoType === "FREE_LISTING" && Number(form.freeListingCount) < 1) {
+                throw new Error("Free listing count must be at least 1.");
+            }
+            if (form.totalQuantity && Number(form.totalQuantity) < 1) {
+                throw new Error("Total quantity must be at least 1.");
+            }
+            if (form.perUserLimit < 1) throw new Error("Per user limit must be at least 1.");
+            if (form.validFrom && form.validUntil && new Date(form.validUntil) < new Date(form.validFrom)) {
+                throw new Error("Valid until must be after valid from.");
+            }
+
             const body = new FormData();
-            body.append("code", form.code);
-            body.append("title", form.title);
-            body.append("description", form.description);
+            body.append("code", form.code.trim());
+            body.append("title", form.title.trim());
+            body.append("description", form.description.trim());
             body.append("promoType", form.promoType);
             if (form.promoType === "TOKEN_CREDIT") body.append("tokenValue", form.tokenValue);
             if (form.promoType === "FREE_LISTING") body.append("freeListingCount", form.freeListingCount);
@@ -192,18 +210,22 @@ export default function PromoCodesPage() {
                         <div className="modal-body">
                             <div className="promo-form-grid">
                                 <div className="field-row">
-                                    <label>Code</label>
+                                    <label>Code<span className="required-star">*</span></label>
                                     <input
                                         value={form.code}
                                         placeholder="NEWUSER25"
+                                        maxLength={50}
+                                        required
                                         onChange={(e) => setForm((prev) => ({ ...prev, code: e.target.value.toUpperCase() }))}
                                     />
                                 </div>
                                 <div className="field-row">
-                                    <label>Title</label>
+                                    <label>Title<span className="required-star">*</span></label>
                                     <input
                                         value={form.title}
                                         placeholder="New user promo"
+                                        maxLength={120}
+                                        required
                                         onChange={(e) => setForm((prev) => ({ ...prev, title: e.target.value }))}
                                     />
                                 </div>
@@ -213,13 +235,15 @@ export default function PromoCodesPage() {
                                         rows={3}
                                         value={form.description}
                                         placeholder="Optional internal note or campaign description"
+                                        maxLength={500}
                                         onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
                                     />
                                 </div>
                                 <div className="field-row">
-                                    <label>Promo Type</label>
+                                    <label>Promo Type<span className="required-star">*</span></label>
                                     <select
                                         value={form.promoType}
+                                        required
                                         onChange={(e) =>
                                             setForm((prev) => ({
                                                 ...prev,
@@ -241,42 +265,49 @@ export default function PromoCodesPage() {
                                 </div>
                                 {form.promoType === "TOKEN_CREDIT" ? (
                                     <div className="field-row">
-                                        <label>Token Value</label>
+                                        <label>Token Value<span className="required-star">*</span></label>
                                         <input
-                                            type="number"
-                                            min={1}
+                                            type="text"
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
                                             value={form.tokenValue}
-                                            onChange={(e) => setForm((prev) => ({ ...prev, tokenValue: e.target.value }))}
+                                            required
+                                            onChange={(e) => setForm((prev) => ({ ...prev, tokenValue: onlyDigits(e.target.value) }))}
                                         />
                                     </div>
                                 ) : (
                                     <div className="field-row">
-                                        <label>Free Listing Count</label>
+                                        <label>Free Listing Count<span className="required-star">*</span></label>
                                         <input
-                                            type="number"
-                                            min={1}
+                                            type="text"
+                                            inputMode="numeric"
+                                            pattern="[0-9]*"
                                             value={form.freeListingCount}
-                                            onChange={(e) => setForm((prev) => ({ ...prev, freeListingCount: e.target.value }))}
+                                            required
+                                            onChange={(e) => setForm((prev) => ({ ...prev, freeListingCount: onlyDigits(e.target.value) }))}
                                         />
                                     </div>
                                 )}
                                 <div className="field-row">
                                     <label>Total Quantity</label>
                                     <input
-                                        type="number"
-                                        min={1}
+                                        type="text"
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
                                         placeholder="Blank = unlimited"
                                         value={form.totalQuantity}
-                                        onChange={(e) => setForm((prev) => ({ ...prev, totalQuantity: e.target.value }))}
+                                        onChange={(e) => setForm((prev) => ({ ...prev, totalQuantity: onlyDigits(e.target.value) }))}
                                     />
                                 </div>
                                 <div className="field-row">
-                                    <label>Per User Limit</label>
+                                    <label>Per User Limit<span className="required-star">*</span></label>
                                     <input
-                                        type="number"
-                                        min={1}
+                                        type="text"
+                                        inputMode="numeric"
+                                        pattern="[0-9]*"
                                         value={form.perUserLimit}
-                                        onChange={(e) => setForm((prev) => ({ ...prev, perUserLimit: Number(e.target.value) }))}
+                                        required
+                                        onChange={(e) => setForm((prev) => ({ ...prev, perUserLimit: Number(onlyDigits(e.target.value) || 0) }))}
                                     />
                                 </div>
                                 <div className="field-row">

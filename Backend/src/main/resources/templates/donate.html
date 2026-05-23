@@ -40,14 +40,14 @@
                     <form th:action="@{/donations}" method="post" enctype="multipart/form-data" th:object="${donationForm}">
                         <div class="donation-form-grid">
                             <div class="field-group">
-                                <label>How many items are there?</label>
-                                <input class="stext-111 cl2" type="number" min="1" placeholder="Example: 12" th:field="*{itemCount}">
+                                <label>How many items are there?<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="number" min="1" step="1" inputmode="numeric" data-integer-input required placeholder="Example: 12" th:field="*{itemCount}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('itemCount')}" th:errors="*{itemCount}">Item count error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Needs washing?</label>
-                                <select class="stext-111 cl2" th:field="*{needsWashing}">
+                                <label>Needs washing?<span class="required-star">*</span></label>
+                                <select class="stext-111 cl2" required th:field="*{needsWashing}">
                                     <option value="">Select option</option>
                                     <option th:value="true">Yes</option>
                                     <option th:value="false">No</option>
@@ -71,19 +71,19 @@
                             </div>
 
                             <div class="field-group field-wide">
-                                <label>Description of the items</label>
-                                <textarea class="stext-111 cl2" placeholder="Mention clothing types, condition, sizes, stains, and anything we should know." th:field="*{itemDescription}"></textarea>
+                                <label>Description of the items<span class="required-star">*</span></label>
+                                <textarea class="stext-111 cl2" placeholder="Mention clothing types, condition, sizes, stains, and anything we should know." required maxlength="1200" th:field="*{itemDescription}"></textarea>
                                 <span class="error-chip" th:if="${#fields.hasErrors('itemDescription')}" th:errors="*{itemDescription}">Description error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Contact Name</label>
-                                <input class="stext-111 cl2" type="text" placeholder="Full name" th:field="*{contactName}">
+                                <label>Contact Name<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="text" placeholder="Full name" required maxlength="120" th:field="*{contactName}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('contactName')}" th:errors="*{contactName}">Contact name error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Contact Phone</label>
+                                <label>Contact Phone<span class="required-star">*</span></label>
                                 <input class="stext-111 cl2"
                                        type="tel"
                                        placeholder="98XXXXXXXX"
@@ -94,43 +94,44 @@
                                        maxlength="10"
                                        title="Enter a 10-digit phone number"
                                        data-phone-input
+                                       required
                                        th:field="*{contactPhone}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('contactPhone')}" th:errors="*{contactPhone}">Contact phone error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>City</label>
-                                <input class="stext-111 cl2" type="text" placeholder="Kathmandu" th:field="*{pickupCity}">
+                                <label>City<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="text" placeholder="Kathmandu" required maxlength="80" th:field="*{pickupCity}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('pickupCity')}" th:errors="*{pickupCity}">City error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Area</label>
-                                <input class="stext-111 cl2" type="text" placeholder="Baneshwor" th:field="*{pickupArea}">
+                                <label>Area<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="text" placeholder="Baneshwor" required maxlength="120" th:field="*{pickupArea}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('pickupArea')}" th:errors="*{pickupArea}">Area error</span>
                             </div>
 
                             <div class="field-group field-wide">
-                                <label>Pickup Address</label>
-                                <textarea class="stext-111 cl2" placeholder="House number, street, apartment, gate color, or other pickup instructions." th:field="*{pickupAddress}"></textarea>
+                                <label>Pickup Address<span class="required-star">*</span></label>
+                                <textarea class="stext-111 cl2" placeholder="House number, street, apartment, gate color, or other pickup instructions." required maxlength="500" th:field="*{pickupAddress}"></textarea>
                                 <span class="error-chip" th:if="${#fields.hasErrors('pickupAddress')}" th:errors="*{pickupAddress}">Address error</span>
                             </div>
 
                             <div class="field-group">
                                 <label>Nearby Landmark</label>
-                                <input class="stext-111 cl2" type="text" placeholder="Near ..." th:field="*{pickupLandmark}">
+                                <input class="stext-111 cl2" type="text" placeholder="Near ..." maxlength="160" th:field="*{pickupLandmark}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('pickupLandmark')}" th:errors="*{pickupLandmark}">Landmark error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Preferred Pickup Date</label>
-                                <input class="stext-111 cl2" type="date" th:field="*{preferredPickupDate}">
+                                <label>Preferred Pickup Date<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="date" required data-future-date th:field="*{preferredPickupDate}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('preferredPickupDate')}" th:errors="*{preferredPickupDate}">Date error</span>
                             </div>
 
                             <div class="field-group">
-                                <label>Preferred Pickup Time</label>
-                                <select class="stext-111 cl2" th:field="*{preferredPickupWindow}">
+                                <label>Preferred Pickup Time<span class="required-star">*</span></label>
+                                <select class="stext-111 cl2" required th:field="*{preferredPickupWindow}">
                                     <option value="">Select time</option>
                                     <option value="Morning, 8 AM - 11 AM">Morning, 8 AM - 11 AM</option>
                                     <option value="Afternoon, 12 PM - 3 PM">Afternoon, 12 PM - 3 PM</option>
@@ -141,7 +142,7 @@
 
                             <div class="field-group">
                                 <label>Other Notes</label>
-                                <textarea class="stext-111 cl2" placeholder="Bag count, parking, call-before-pickup, or fragile items." th:field="*{donationNotes}"></textarea>
+                                <textarea class="stext-111 cl2" placeholder="Bag count, parking, call-before-pickup, or fragile items." maxlength="800" th:field="*{donationNotes}"></textarea>
                                 <span class="error-chip" th:if="${#fields.hasErrors('donationNotes')}" th:errors="*{donationNotes}">Notes error</span>
                             </div>
                         </div>

@@ -6,7 +6,7 @@ import lombok.Data;
 
 @Data
 public class UserStatusUpdateRequest {
-    @NotNull
+    @NotNull(message = "User status action is required")
     private UserStatusAction action;
 }
 

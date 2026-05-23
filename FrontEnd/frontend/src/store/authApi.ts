@@ -15,6 +15,7 @@ export const authApi = createApi({
 
         register: builder.mutation<void, {
             username: string;
+            email: string;
             phone: string;
             password: string;
             confirmPassword: string;

@@ -7,15 +7,15 @@ import lombok.Data;
 @Data
 public class HeroSetupTwoItemRequest {
 
-    @NotNull
+    @NotNull(message = "Hero item id is required")
     private Long id;
 
-    @NotNull
+    @NotNull(message = "Display order is required")
     private Integer displayOrder;
 
-    @NotBlank
+    @NotBlank(message = "Header is required")
     private String header;
 
-    @NotBlank
+    @NotBlank(message = "Subheader is required")
     private String subHeader;
 }

@@ -33,6 +33,11 @@ const defaultForm: FormState = {
     sellerPhone: "",
 };
 
+const onlyDigits = (value: string, maxLength?: number) => {
+    const digits = value.replace(/\D/g, "");
+    return maxLength ? digits.slice(0, maxLength) : digits;
+};
+
 export default function AddProductModal({
                                             isOpen,
                                             onClose,
@@ -48,7 +53,12 @@ export default function AddProductModal({
         event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
     ) => {
         const { name, value } = event.target;
-        setForm((prev) => ({ ...prev, [name]: value }));
+        const nextValue = name === "price" || name === "itemAge"
+            ? onlyDigits(value)
+            : name === "sellerPhone"
+                ? onlyDigits(value, 10)
+                : value;
+        setForm((prev) => ({ ...prev, [name]: nextValue }));
     };
 
     const handleSubmit = async (event: FormEvent) => {
@@ -58,6 +68,11 @@ export default function AddProductModal({
         try {
             if (form.category === "OTHER" && !form.customCategory.trim()) {
                 setFeedback("Please specify the custom category.");
+                setIsSubmitting(false);
+                return;
+            }
+            if (form.sellerPhone && !/^(98|97|96)\d{8}$/.test(form.sellerPhone)) {
+                setFeedback("Enter a valid 10-digit seller phone number.");
                 setIsSubmitting(false);
                 return;
             }
@@ -84,7 +99,7 @@ export default function AddProductModal({
             onCreated?.();
             setTimeout(onClose, 1000);
         } catch (error) {
-            setFeedback("Something went wrong. Please try again.");
+            setFeedback(error instanceof Error ? error.message : "Something went wrong. Please try again.");
             console.error(error);
         } finally {
             setIsSubmitting(false);
@@ -233,20 +248,21 @@ export default function AddProductModal({
 
                     <form onSubmit={handleSubmit}>
                         <div className="form-group">
-                            <label>Product Name</label>
+                            <label>Product Name<span className="required-star">*</span></label>
                             <input
                                 type="text"
                                 name="name"
                                 placeholder="Vintage Denim Jacket"
                                 value={form.name}
                                 onChange={handleChange}
+                                maxLength={120}
                                 required
                             />
                         </div>
 
                         <div className="row">
                             <div className="form-group">
-                                <label>Category</label>
+                                <label>Category<span className="required-star">*</span></label>
                                 <select name="category" value={form.category} onChange={handleChange} required>
                                     <option value="">Select category</option>
                                     <option value="JACKET">Jacket</option>
@@ -267,6 +283,7 @@ export default function AddProductModal({
                                         placeholder="Specify category"
                                         value={form.customCategory}
                                         onChange={handleChange}
+                                        maxLength={100}
                                         required
                                         style={{ marginTop: 8 }}
                                     />
@@ -274,7 +291,7 @@ export default function AddProductModal({
                             </div>
 
                             <div className="form-group">
-                                <label>Gender</label>
+                                <label>Gender<span className="required-star">*</span></label>
                                 <select name="gender" value={form.gender} onChange={handleChange} required>
                                     <option value="">Select gender</option>
                                     <option value="MALE">Male</option>
@@ -286,7 +303,7 @@ export default function AddProductModal({
 
                         <div className="row">
                             <div className="form-group">
-                                <label>Listing type</label>
+                                <label>Listing type<span className="required-star">*</span></label>
                                 <select
                                     name="listingType"
                                     value={form.listingType}
@@ -301,12 +318,13 @@ export default function AddProductModal({
 
                         <div className="row">
                             <div className="form-group">
-                                <label>Price (Rs)</label>
+                                <label>Price (Rs)<span className="required-star">*</span></label>
                                 <input
-                                    type="number"
+                                    type="text"
                                     name="price"
                                     placeholder="120"
-                                    min={0}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     value={form.listingType === "DONATE" ? "0" : form.price}
                                     onChange={handleChange}
                                     disabled={form.listingType === "DONATE"}
@@ -320,10 +338,11 @@ export default function AddProductModal({
                             <div className="form-group">
                                 <label>Item age (months)</label>
                                 <input
-                                    type="number"
+                                    type="text"
                                     name="itemAge"
                                     placeholder="6"
-                                    min={0}
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
                                     value={form.itemAge}
                                     onChange={handleChange}
                                 />
@@ -336,18 +355,23 @@ export default function AddProductModal({
                                 type="tel"
                                 name="sellerPhone"
                                 placeholder="9800000000"
+                                inputMode="numeric"
+                                maxLength={10}
+                                pattern="^(98|97|96)[0-9]{8}$"
+                                title="Enter a valid 10-digit phone number"
                                 value={form.sellerPhone}
                                 onChange={handleChange}
                             />
                         </div>
 
                         <div className="form-group">
-                            <label>Description</label>
+                            <label>Description<span className="required-star">*</span></label>
                             <textarea
                                 name="description"
                                 placeholder="Describe the product condition and details..."
                                 value={form.description}
                                 onChange={handleChange}
+                                maxLength={1000}
                                 required
                             />
                         </div>

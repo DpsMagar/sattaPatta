@@ -39,6 +39,13 @@
 
 	<link rel="stylesheet" type="text/css" href="/css/util.css" th:href="@{/css/util.css}">
 	<link rel="stylesheet" type="text/css" href="/css/main.css" th:href="@{/css/main.css}">
+	<style>
+		.required-star {
+			color: #b42318;
+			font-weight: 700;
+			margin-left: 3px;
+		}
+	</style>
 
 	<script>
 		if ("serviceWorker" in navigator) {
@@ -122,10 +129,25 @@
 	<script>
 		document.addEventListener("input", function (event) {
 			var input = event.target.closest("[data-phone-input]");
-			if (!input) {
-				return;
+			if (input) {
+				input.value = input.value.replace(/\D/g, "").slice(0, 10);
 			}
-			input.value = input.value.replace(/\D/g, "").slice(0, 10);
+
+			var integerInput = event.target.closest("[data-integer-input]");
+			if (integerInput) {
+				var maxLength = Number(integerInput.getAttribute("maxlength"));
+				var nextValue = integerInput.value.replace(/\D/g, "");
+				if (Number.isFinite(maxLength) && maxLength > 0) {
+					nextValue = nextValue.slice(0, maxLength);
+				}
+				integerInput.value = nextValue;
+			}
+		});
+		document.addEventListener("DOMContentLoaded", function () {
+			var today = new Date().toISOString().slice(0, 10);
+			document.querySelectorAll("[data-future-date]").forEach(function (input) {
+				input.setAttribute("min", today);
+			});
 		});
 	</script>
 </body>

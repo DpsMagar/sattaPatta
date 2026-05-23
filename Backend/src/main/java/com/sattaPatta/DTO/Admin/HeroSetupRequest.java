@@ -7,16 +7,16 @@ import org.springframework.web.multipart.MultipartFile;
 @Data
 public class HeroSetupRequest {
 
-    @NotBlank
+    @NotBlank(message = "First hero heading is required")
     private String landingHeadingOne;
 
-    @NotBlank
+    @NotBlank(message = "First hero subheading is required")
     private String landingSubHeadingOne;
 
-    @NotBlank
+    @NotBlank(message = "Second hero heading is required")
     private String landingHeadingTwo;
 
-    @NotBlank
+    @NotBlank(message = "Second hero subheading is required")
     private String landingSubHeadingTwo;
 
     private MultipartFile landingImageOne;

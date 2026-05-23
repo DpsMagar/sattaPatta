@@ -100,20 +100,37 @@ export default function BlogSetupPage() {
         setSuccess(null);
 
         try {
+            const incompletePost = posts.find((post) =>
+                !post.title.trim() ||
+                !post.excerpt.trim() ||
+                !post.category.trim() ||
+                !post.author.trim() ||
+                !post.publishDate.trim() ||
+                !post.commentsLabel.trim() ||
+                !post.detailParagraphOne.trim() ||
+                !post.detailQuote.trim() ||
+                !post.detailParagraphTwo.trim() ||
+                !post.detailParagraphThree.trim() ||
+                !post.tags.trim()
+            );
+            if (incompletePost) {
+                throw new Error(`All required fields must be filled for "${incompletePost.title || "new post"}".`);
+            }
+
             const orderedPosts = posts.map((post) => ({
                 localKey: post.localKey,
                 id: post.id,
-                title: post.title,
-                excerpt: post.excerpt,
-                category: post.category,
-                author: post.author,
-                publishDate: post.publishDate,
-                commentsLabel: post.commentsLabel,
-                detailParagraphOne: post.detailParagraphOne,
-                detailQuote: post.detailQuote,
-                detailParagraphTwo: post.detailParagraphTwo,
-                detailParagraphThree: post.detailParagraphThree,
-                tags: post.tags,
+                title: post.title.trim(),
+                excerpt: post.excerpt.trim(),
+                category: post.category.trim(),
+                author: post.author.trim(),
+                publishDate: post.publishDate.trim(),
+                commentsLabel: post.commentsLabel.trim(),
+                detailParagraphOne: post.detailParagraphOne.trim(),
+                detailQuote: post.detailQuote.trim(),
+                detailParagraphTwo: post.detailParagraphTwo.trim(),
+                detailParagraphThree: post.detailParagraphThree.trim(),
+                tags: post.tags.trim(),
                 imageFile: post.imageFile,
             }));
 
@@ -211,49 +228,49 @@ export default function BlogSetupPage() {
                         </div>
 
                         <div className="field-row">
-                            <label>Title</label>
-                            <input value={post.title} onChange={(e) => updatePost(post.localKey, { title: e.target.value })} disabled={loading} />
+                            <label>Title<span className="required-star">*</span></label>
+                            <input value={post.title} onChange={(e) => updatePost(post.localKey, { title: e.target.value })} disabled={loading} maxLength={160} required />
                         </div>
                         <div className="field-row">
-                            <label>Excerpt</label>
-                            <textarea value={post.excerpt} onChange={(e) => updatePost(post.localKey, { excerpt: e.target.value })} disabled={loading} rows={4} />
+                            <label>Excerpt<span className="required-star">*</span></label>
+                            <textarea value={post.excerpt} onChange={(e) => updatePost(post.localKey, { excerpt: e.target.value })} disabled={loading} rows={4} maxLength={600} required />
                         </div>
                         <div className="field-row">
-                            <label>Category</label>
-                            <input value={post.category} onChange={(e) => updatePost(post.localKey, { category: e.target.value })} disabled={loading} />
+                            <label>Category<span className="required-star">*</span></label>
+                            <input value={post.category} onChange={(e) => updatePost(post.localKey, { category: e.target.value })} disabled={loading} maxLength={80} required />
                         </div>
                         <div className="field-row">
-                            <label>Author</label>
-                            <input value={post.author} onChange={(e) => updatePost(post.localKey, { author: e.target.value })} disabled={loading} />
+                            <label>Author<span className="required-star">*</span></label>
+                            <input value={post.author} onChange={(e) => updatePost(post.localKey, { author: e.target.value })} disabled={loading} maxLength={80} required />
                         </div>
                         <div className="field-row">
-                            <label>Publish Date</label>
-                            <input value={post.publishDate} onChange={(e) => updatePost(post.localKey, { publishDate: e.target.value })} disabled={loading} />
+                            <label>Publish Date<span className="required-star">*</span></label>
+                            <input value={post.publishDate} onChange={(e) => updatePost(post.localKey, { publishDate: e.target.value })} disabled={loading} maxLength={40} required />
                         </div>
                         <div className="field-row">
-                            <label>Comments Label</label>
-                            <input value={post.commentsLabel} onChange={(e) => updatePost(post.localKey, { commentsLabel: e.target.value })} disabled={loading} />
+                            <label>Comments Label<span className="required-star">*</span></label>
+                            <input value={post.commentsLabel} onChange={(e) => updatePost(post.localKey, { commentsLabel: e.target.value })} disabled={loading} maxLength={40} required />
                         </div>
                         <div className="field-row">
-                            <label>Tags</label>
-                            <textarea value={post.tags} onChange={(e) => updatePost(post.localKey, { tags: e.target.value })} disabled={loading} rows={2} />
+                            <label>Tags<span className="required-star">*</span></label>
+                            <textarea value={post.tags} onChange={(e) => updatePost(post.localKey, { tags: e.target.value })} disabled={loading} rows={2} maxLength={240} required />
                             <span className="file-note">Use comma-separated tags.</span>
                         </div>
                         <div className="field-row">
-                            <label>Detail Paragraph 1</label>
-                            <textarea value={post.detailParagraphOne} onChange={(e) => updatePost(post.localKey, { detailParagraphOne: e.target.value })} disabled={loading} rows={4} />
+                            <label>Detail Paragraph 1<span className="required-star">*</span></label>
+                            <textarea value={post.detailParagraphOne} onChange={(e) => updatePost(post.localKey, { detailParagraphOne: e.target.value })} disabled={loading} rows={4} maxLength={1600} required />
                         </div>
                         <div className="field-row">
-                            <label>Detail Quote</label>
-                            <textarea value={post.detailQuote} onChange={(e) => updatePost(post.localKey, { detailQuote: e.target.value })} disabled={loading} rows={3} />
+                            <label>Detail Quote<span className="required-star">*</span></label>
+                            <textarea value={post.detailQuote} onChange={(e) => updatePost(post.localKey, { detailQuote: e.target.value })} disabled={loading} rows={3} maxLength={600} required />
                         </div>
                         <div className="field-row">
-                            <label>Detail Paragraph 2</label>
-                            <textarea value={post.detailParagraphTwo} onChange={(e) => updatePost(post.localKey, { detailParagraphTwo: e.target.value })} disabled={loading} rows={4} />
+                            <label>Detail Paragraph 2<span className="required-star">*</span></label>
+                            <textarea value={post.detailParagraphTwo} onChange={(e) => updatePost(post.localKey, { detailParagraphTwo: e.target.value })} disabled={loading} rows={4} maxLength={1600} required />
                         </div>
                         <div className="field-row">
-                            <label>Detail Paragraph 3</label>
-                            <textarea value={post.detailParagraphThree} onChange={(e) => updatePost(post.localKey, { detailParagraphThree: e.target.value })} disabled={loading} rows={4} />
+                            <label>Detail Paragraph 3<span className="required-star">*</span></label>
+                            <textarea value={post.detailParagraphThree} onChange={(e) => updatePost(post.localKey, { detailParagraphThree: e.target.value })} disabled={loading} rows={4} maxLength={1600} required />
                         </div>
                         <div className="field-row">
                             <label>Image</label>

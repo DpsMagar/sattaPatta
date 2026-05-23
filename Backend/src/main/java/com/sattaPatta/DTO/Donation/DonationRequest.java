@@ -4,6 +4,7 @@ import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,7 +35,7 @@ public class DonationRequest {
     private String contactName;
 
     @NotBlank(message = "Contact phone is required")
-    @Size(max = 30, message = "Contact phone must be under 30 characters")
+    @Pattern(regexp = "^(98|97|96)\\d{8}$", message = "Enter a valid 10-digit contact phone number")
     private String contactPhone;
 
     @NotBlank(message = "Pickup address is required")

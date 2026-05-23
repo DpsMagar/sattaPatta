@@ -51,8 +51,8 @@
                             </div>
 
                             <div class="token-custom">
-                                <label for="tokenCountCustom">Custom quantity</label>
-                                <input id="tokenCountCustom" type="number" min="1" th:value="${tokensPerListing}" class="stext-111 cl2">
+                                <label for="tokenCountCustom">Custom quantity<span class="required-star">*</span></label>
+                                <input id="tokenCountCustom" type="number" min="1" max="999" step="1" inputmode="numeric" data-integer-input th:value="${tokensPerListing}" class="stext-111 cl2">
                             </div>
 
                             <div class="token-summary">

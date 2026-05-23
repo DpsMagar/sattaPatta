@@ -57,11 +57,16 @@ export default function HeroSetupPage() {
         setSuccess(null);
 
         try {
+            if (!settings.landingHeadingOne.trim()) throw new Error("First hero heading is required.");
+            if (!settings.landingSubHeadingOne.trim()) throw new Error("First hero subheading is required.");
+            if (!settings.landingHeadingTwo.trim()) throw new Error("Second hero heading is required.");
+            if (!settings.landingSubHeadingTwo.trim()) throw new Error("Second hero subheading is required.");
+
             const payload: HeroSetupRequest = {
-                landingHeadingOne: settings.landingHeadingOne,
-                landingSubHeadingOne: settings.landingSubHeadingOne,
-                landingHeadingTwo: settings.landingHeadingTwo,
-                landingSubHeadingTwo: settings.landingSubHeadingTwo,
+                landingHeadingOne: settings.landingHeadingOne.trim(),
+                landingSubHeadingOne: settings.landingSubHeadingOne.trim(),
+                landingHeadingTwo: settings.landingHeadingTwo.trim(),
+                landingSubHeadingTwo: settings.landingSubHeadingTwo.trim(),
                 landingImageOne: landingImageOneFile,
                 landingImageTwo: landingImageTwoFile,
             };
@@ -114,35 +119,43 @@ export default function HeroSetupPage() {
                 <article className="settings-card">
                     <h2>Hero Text Content</h2>
                     <div className="field-row">
-                        <label>Heading 1</label>
+                        <label>Heading 1<span className="required-star">*</span></label>
                         <input
                             value={settings.landingHeadingOne}
                             onChange={(e) => updateField("landingHeadingOne", e.target.value)}
                             disabled={loading}
+                            maxLength={120}
+                            required
                         />
                     </div>
                     <div className="field-row">
-                        <label>Sub Heading 1</label>
+                        <label>Sub Heading 1<span className="required-star">*</span></label>
                         <input
                             value={settings.landingSubHeadingOne}
                             onChange={(e) => updateField("landingSubHeadingOne", e.target.value)}
                             disabled={loading}
+                            maxLength={180}
+                            required
                         />
                     </div>
                     <div className="field-row">
-                        <label>Heading 2</label>
+                        <label>Heading 2<span className="required-star">*</span></label>
                         <input
                             value={settings.landingHeadingTwo}
                             onChange={(e) => updateField("landingHeadingTwo", e.target.value)}
                             disabled={loading}
+                            maxLength={120}
+                            required
                         />
                     </div>
                     <div className="field-row">
-                        <label>Sub Heading 2</label>
+                        <label>Sub Heading 2<span className="required-star">*</span></label>
                         <input
                             value={settings.landingSubHeadingTwo}
                             onChange={(e) => updateField("landingSubHeadingTwo", e.target.value)}
                             disabled={loading}
+                            maxLength={180}
+                            required
                         />
                     </div>
                 </article>

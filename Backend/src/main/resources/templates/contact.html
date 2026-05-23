@@ -29,6 +29,13 @@
 			border-radius: 999px;
 			font-size: 12px;
 		}
+		.contact-required-label {
+			display: block;
+			color: #333;
+			font-size: 13px;
+			font-weight: 600;
+			margin: 0 0 6px;
+		}
 		.contact-email-link {
 			color: #717fe0;
 			word-break: break-word;
@@ -55,27 +62,39 @@
 							Unable to send message.
 						</div>
 
+						<label class="contact-required-label" for="contactName">Your Name<span class="required-star">*</span></label>
 						<div class="bor8 m-b-20">
 							<input class="stext-111 cl2 plh3 size-116 p-l-28 p-r-30"
+								   id="contactName"
 								   type="text"
 								   th:field="*{name}"
-								   placeholder="Your Name">
+								   placeholder="Your Name"
+								   required
+								   maxlength="120">
 						</div>
 						<span class="contact-field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name error</span>
 
+						<label class="contact-required-label" for="contactEmail">Your Email Address<span class="required-star">*</span></label>
 						<div class="bor8 m-b-20 how-pos4-parent">
 							<input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30"
+								   id="contactEmail"
 								   type="email"
 								   th:field="*{email}"
-								   placeholder="Your Email Address">
+								   placeholder="Your Email Address"
+								   required
+								   maxlength="160">
 							<img class="how-pos4 pointer-none" src="images/icons/icon-email.png" th:src="@{/images/icons/icon-email.png}" alt="ICON">
 						</div>
 						<span class="contact-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</span>
 
+						<label class="contact-required-label" for="contactMessage">Message<span class="required-star">*</span></label>
 						<div class="bor8 m-b-30">
 							<textarea class="stext-111 cl2 plh3 size-120 p-lr-28 p-tb-25"
+									  id="contactMessage"
 									  th:field="*{message}"
-									  placeholder="How Can We Help?"></textarea>
+									  placeholder="How Can We Help?"
+									  required
+									  maxlength="2000"></textarea>
 						</div>
 						<span class="contact-field-error" th:if="${#fields.hasErrors('message')}" th:errors="*{message}">Message error</span>
 

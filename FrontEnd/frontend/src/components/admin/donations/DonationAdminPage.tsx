@@ -28,6 +28,11 @@ const formatDate = (value?: string | null) => {
     return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
 
+const onlyDigits = (value: string, maxLength?: number) => {
+    const digits = value.replace(/\D/g, "");
+    return maxLength ? digits.slice(0, maxLength) : digits;
+};
+
 type DonationAdminPageProps = {
     title: string;
     description: string;
@@ -165,6 +170,10 @@ export default function DonationAdminPage({ title, description, status, report =
         setSaving(editTarget.id);
         setError(null);
         try {
+            if (draft.contactPhone && !/^(98|97|96)\d{8}$/.test(draft.contactPhone)) {
+                throw new Error("Enter a valid 10-digit contact phone number.");
+            }
+
             const updated = await apiJson<AdminDonation>(`/admin/donations/${editTarget.id}`, {
                 method: "PATCH",
                 body: JSON.stringify({
@@ -251,16 +260,16 @@ export default function DonationAdminPage({ title, description, status, report =
                         <div className="modal-body">
                             <div className="donation-edit-grid">
                                 <label>Status<input value={statusLabels[editTarget.status]} readOnly /></label>
-                                <label>Reward<input type="number" min="0" value={draft.reward} onChange={(event) => setDraft({ ...draft, reward: event.target.value })} /></label>
-                                <label>Contact Name<input value={draft.contactName} onChange={(event) => setDraft({ ...draft, contactName: event.target.value })} /></label>
-                                <label>Contact Phone<input value={draft.contactPhone} onChange={(event) => setDraft({ ...draft, contactPhone: event.target.value })} /></label>
-                                <label>Pickup City<input value={draft.pickupCity} onChange={(event) => setDraft({ ...draft, pickupCity: event.target.value })} /></label>
-                                <label>Pickup Area<input value={draft.pickupArea} onChange={(event) => setDraft({ ...draft, pickupArea: event.target.value })} /></label>
+                                <label>Reward<input type="text" inputMode="numeric" pattern="[0-9]*" value={draft.reward} onChange={(event) => setDraft({ ...draft, reward: onlyDigits(event.target.value) })} /></label>
+                                <label>Contact Name<input maxLength={120} value={draft.contactName} onChange={(event) => setDraft({ ...draft, contactName: event.target.value })} /></label>
+                                <label>Contact Phone<input type="tel" inputMode="numeric" maxLength={10} pattern="^(98|97|96)[0-9]{8}$" title="Enter a valid 10-digit phone number" value={draft.contactPhone} onChange={(event) => setDraft({ ...draft, contactPhone: onlyDigits(event.target.value, 10) })} /></label>
+                                <label>Pickup City<input maxLength={80} value={draft.pickupCity} onChange={(event) => setDraft({ ...draft, pickupCity: event.target.value })} /></label>
+                                <label>Pickup Area<input maxLength={80} value={draft.pickupArea} onChange={(event) => setDraft({ ...draft, pickupArea: event.target.value })} /></label>
                                 <label>Pickup Date<input type="date" value={draft.preferredPickupDate} onChange={(event) => setDraft({ ...draft, preferredPickupDate: event.target.value })} /></label>
-                                <label>Pickup Time<input value={draft.preferredPickupWindow} onChange={(event) => setDraft({ ...draft, preferredPickupWindow: event.target.value })} /></label>
-                                <label className="wide">Pickup Address<textarea value={draft.pickupAddress} onChange={(event) => setDraft({ ...draft, pickupAddress: event.target.value })} /></label>
-                                <label className="wide">Landmark<input value={draft.pickupLandmark} onChange={(event) => setDraft({ ...draft, pickupLandmark: event.target.value })} /></label>
-                                <label className="wide">Admin Notes<textarea value={draft.adminNotes} onChange={(event) => setDraft({ ...draft, adminNotes: event.target.value })} /></label>
+                                <label>Pickup Time<input maxLength={80} value={draft.preferredPickupWindow} onChange={(event) => setDraft({ ...draft, preferredPickupWindow: event.target.value })} /></label>
+                                <label className="wide">Pickup Address<textarea maxLength={500} value={draft.pickupAddress} onChange={(event) => setDraft({ ...draft, pickupAddress: event.target.value })} /></label>
+                                <label className="wide">Landmark<input maxLength={160} value={draft.pickupLandmark} onChange={(event) => setDraft({ ...draft, pickupLandmark: event.target.value })} /></label>
+                                <label className="wide">Admin Notes<textarea maxLength={1000} value={draft.adminNotes} onChange={(event) => setDraft({ ...draft, adminNotes: event.target.value })} /></label>
                             </div>
                         </div>
                         <div className="modal-footer">

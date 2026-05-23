@@ -53,6 +53,22 @@ const clearAuthAndRedirect = () => {
     window.location.href = "/login";
 };
 
+export const formatApiError = (payload: unknown, fallback: string) => {
+    if (!payload) return fallback;
+    if (typeof payload === "string") return payload || fallback;
+    if (typeof payload !== "object") return fallback;
+
+    const record = payload as Record<string, unknown>;
+    if (typeof record.message === "string" && record.message.trim()) {
+        return record.message;
+    }
+
+    const validationMessages = Object.values(record)
+        .filter((value): value is string => typeof value === "string" && value.trim().length > 0);
+
+    return validationMessages.length ? validationMessages.join(" ") : fallback;
+};
+
 export async function apiFetch(
     url: string,
     options: RequestInit = {}
@@ -89,8 +105,15 @@ export async function apiFetch(
     }
 
     if (!res.ok) {
-        const message = await res.text();
-        throw new Error(message || "Request failed");
+        const raw = await res.text();
+        try {
+            throw new Error(formatApiError(JSON.parse(raw), raw || "Request failed"));
+        } catch (error) {
+            if (error instanceof SyntaxError) {
+                throw new Error(raw || "Request failed");
+            }
+            throw error;
+        }
     }
 
     const contentType = res.headers.get("content-type")?.toLowerCase() ?? "";

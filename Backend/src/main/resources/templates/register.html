@@ -19,25 +19,25 @@
                         </div>
 
                         <label class="auth-field">
-                            <span class="stext-110 cl2">Username</span>
+                            <span class="stext-110 cl2">Username<span class="required-star">*</span></span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="username" placeholder="Enter your username" required th:field="*{username}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="text" name="username" placeholder="Enter your username" required minlength="3" maxlength="20" th:field="*{username}">
                                 <i class="lnr lnr-user how-pos4 pointer-none"></i>
                             </div>
                         </label>
                         <div class="auth-field-error" th:if="${#fields.hasErrors('username')}" th:errors="*{username}">Username error</div>
 
                         <label class="auth-field">
-                            <span class="stext-110 cl2">Email Address</span>
+                            <span class="stext-110 cl2">Email Address<span class="required-star">*</span></span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="email" name="email" placeholder="Enter your email address" required th:field="*{email}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="email" name="email" placeholder="Enter your email address" required maxlength="120" th:field="*{email}">
                                 <i class="lnr lnr-envelope how-pos4 pointer-none"></i>
                             </div>
                         </label>
                         <div class="auth-field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</div>
 
                         <label class="auth-field">
-                            <span class="stext-110 cl2">Phone Number</span>
+                            <span class="stext-110 cl2">Phone Number<span class="required-star">*</span></span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
                                 <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30"
                                        type="tel"
@@ -58,16 +58,16 @@
                         <div class="auth-field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Phone error</div>
 
                         <label class="auth-field">
-                            <span class="stext-110 cl2">Password</span>
+                            <span class="stext-110 cl2">Password<span class="required-star">*</span></span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="password" placeholder="Create a password" required th:field="*{password}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="password" placeholder="Create a password" required minlength="8" pattern="^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$" title="Use at least 8 characters with uppercase, lowercase, and number" th:field="*{password}">
                                 <i class="lnr lnr-lock how-pos4 pointer-none"></i>
                             </div>
                         </label>
                         <div class="auth-field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Password error</div>
 
                         <label class="auth-field">
-                            <span class="stext-110 cl2">Confirm Password</span>
+                            <span class="stext-110 cl2">Confirm Password<span class="required-star">*</span></span>
                             <div class="bor8 how-pos4-parent auth-input-wrap">
                                 <input class="stext-111 cl2 plh3 size-116 p-l-62 p-r-30" type="password" name="confirmPassword" placeholder="Confirm your password" required th:field="*{confirmPassword}">
                                 <i class="lnr lnr-lock how-pos4 pointer-none"></i>
@@ -77,7 +77,7 @@
 
                         <div class="auth-options auth-options-start">
                             <label class="stext-111 cl2 auth-check">
-                                <input type="checkbox" name="terms" required> I agree to the Terms & Conditions
+                                <input type="checkbox" name="terms" required> I agree to the Terms & Conditions<span class="required-star">*</span>
                             </label>
                         </div>
 

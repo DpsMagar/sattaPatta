@@ -112,6 +112,7 @@
 							</div>
 
 							<div class="compact-checkout-fields">
+								<div class="checkout-required-label">Full Name<span class="required-star">*</span></div>
 								<div class="bor8 bg0 m-b-12">
 									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
 										   type="text"
@@ -121,6 +122,7 @@
 										   th:value="${checkoutForm.fullName != null and !#strings.isEmpty(checkoutForm.fullName) ? checkoutForm.fullName : (currentUserProfile != null ? currentUserProfile.username : '')}">
 								</div>
 
+								<div class="checkout-required-label">Mobile Number<span class="required-star">*</span></div>
 								<div class="bor8 bg0 m-b-12">
 									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
 										   type="tel"
@@ -137,6 +139,7 @@
 										   th:value="${checkoutForm.mobileNumber != null and !#strings.isEmpty(checkoutForm.mobileNumber) ? checkoutForm.mobileNumber : (currentUserProfile != null ? currentUserProfile.phone : '')}">
 								</div>
 
+								<div class="checkout-required-label">Delivery Address<span class="required-star">*</span></div>
 								<div class="bor8 bg0 m-b-12">
 									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
 										   type="text"
@@ -146,14 +149,17 @@
 										   th:value="${checkoutForm.deliveryAddress}">
 								</div>
 
+								<div class="checkout-required-label">Delivery Note</div>
 								<div class="bor8 bg0 m-b-22">
 									<input class="stext-111 cl8 plh3 size-111 p-lr-15"
 										   type="text"
 										   name="deliveryNote"
 										   placeholder="Tole / Landmark / Delivery Note"
+										   maxlength="1000"
 										   th:value="${checkoutForm.deliveryNote}">
 								</div>
 
+								<div class="checkout-required-label">Payment Method<span class="required-star">*</span></div>
 								<div class="rs1-select2 rs2-select2 bor8 bg0 m-b-12">
 									<select class="js-select2" name="paymentMethod" required>
 										<option value="ESEWA" th:selected="${checkoutForm.paymentMethod == null or checkoutForm.paymentMethod.name() == 'ESEWA'}">eSewa</option>
@@ -302,6 +308,12 @@
 		}
 		.compact-cart-page .m-b-12 {
 			margin-bottom: 10px !important;
+		}
+		.checkout-required-label {
+			color: #333;
+			font-size: 12px;
+			font-weight: 600;
+			margin-bottom: 5px;
 		}
 		.compact-cart-page .size-209 .bor8,
 		.compact-cart-page .size-209 .rs1-select2,

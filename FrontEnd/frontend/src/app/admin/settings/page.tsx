@@ -23,6 +23,11 @@ const defaultSettings: AdminSettings = {
     tiktokUrl: "",
 };
 
+const onlyDigits = (value: string, maxLength?: number) => {
+    const digits = value.replace(/\D/g, "");
+    return maxLength ? digits.slice(0, maxLength) : digits;
+};
+
 export default function SettingsPage() {
     const [settings, setSettings] = useState<AdminSettings>(defaultSettings);
     const [loading, setLoading] = useState(true);
@@ -55,6 +60,15 @@ export default function SettingsPage() {
         setError(null);
         setSuccess(null);
         try {
+            if (!settings.platformName.trim()) throw new Error("Platform name is required.");
+            if (!settings.supportEmail.trim()) throw new Error("Support email is required.");
+            if (settings.contactPhonePrimary && !/^(98|97|96)\d{8}$/.test(settings.contactPhonePrimary)) {
+                throw new Error("Enter a valid primary contact phone number.");
+            }
+            if (settings.contactPhoneSecondary && !/^(98|97|96)\d{8}$/.test(settings.contactPhoneSecondary)) {
+                throw new Error("Enter a valid secondary contact phone number.");
+            }
+
             const payload = await apiJson<AdminSettings>("/admin/settings", {
                 method: "PUT",
                 body: JSON.stringify(settings),
@@ -88,17 +102,22 @@ export default function SettingsPage() {
                 <article className="settings-card">
                     <h2>Platform Settings</h2>
                     <div className="field-row">
-                        <label>Platform Name</label>
+                        <label>Platform Name<span className="required-star">*</span></label>
                         <input
                             value={settings.platformName}
+                            maxLength={120}
+                            required
                             onChange={(e) => updateField("platformName", e.target.value)}
                             disabled={loading}
                         />
                     </div>
                     <div className="field-row">
-                        <label>Support Email</label>
+                        <label>Support Email<span className="required-star">*</span></label>
                         <input
+                            type="email"
                             value={settings.supportEmail}
+                            maxLength={120}
+                            required
                             onChange={(e) => updateField("supportEmail", e.target.value)}
                             disabled={loading}
                         />
@@ -117,32 +136,38 @@ export default function SettingsPage() {
                 <article className="settings-card">
                     <h2>Token Settings</h2>
                     <div className="field-row">
-                        <label>Token Price (Rs.)</label>
+                        <label>Token Price (Rs.)<span className="required-star">*</span></label>
                         <input
-                            type="number"
-                            min={0}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             value={settings.tokenPrice}
-                            onChange={(e) => updateField("tokenPrice", Number(e.target.value))}
+                            required
+                            onChange={(e) => updateField("tokenPrice", Number(onlyDigits(e.target.value) || 0))}
                             disabled={loading}
                         />
                     </div>
                     <div className="field-row">
-                        <label>Tokens Per Listing</label>
+                        <label>Tokens Per Listing<span className="required-star">*</span></label>
                         <input
-                            type="number"
-                            min={0}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             value={settings.tokensPerListing}
-                            onChange={(e) => updateField("tokensPerListing", Number(e.target.value))}
+                            required
+                            onChange={(e) => updateField("tokensPerListing", Number(onlyDigits(e.target.value) || 0))}
                             disabled={loading}
                         />
                     </div>
                     <div className="field-row">
-                        <label>Boost Cost (Tokens)</label>
+                        <label>Boost Cost (Tokens)<span className="required-star">*</span></label>
                         <input
-                            type="number"
-                            min={0}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
                             value={settings.boostCost}
-                            onChange={(e) => updateField("boostCost", Number(e.target.value))}
+                            required
+                            onChange={(e) => updateField("boostCost", Number(onlyDigits(e.target.value) || 0))}
                             disabled={loading}
                         />
                     </div>
@@ -182,11 +207,12 @@ export default function SettingsPage() {
                 <article className="settings-card">
                     <h2>Footer Contact</h2>
                     <div className="field-row">
-                        <label>Default Timezone</label>
+                        <label>Default Timezone<span className="required-star">*</span></label>
                         <select
                             value={settings.defaultTimezone}
                             onChange={(e) => updateField("defaultTimezone", e.target.value)}
                             disabled={loading}
+                            required
                         >
                             <option value="Asia/Kathmandu">Asia/Kathmandu</option>
                             <option value="Asia/Kolkata">Asia/Kolkata</option>
@@ -196,16 +222,26 @@ export default function SettingsPage() {
                     <div className="field-row">
                         <label>Primary Contact Number</label>
                         <input
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            pattern="^(98|97|96)[0-9]{8}$"
+                            title="Enter a valid 10-digit phone number"
                             value={settings.contactPhonePrimary}
-                            onChange={(e) => updateField("contactPhonePrimary", e.target.value)}
+                            onChange={(e) => updateField("contactPhonePrimary", onlyDigits(e.target.value, 10))}
                             disabled={loading}
                         />
                     </div>
                     <div className="field-row">
                         <label>Secondary Contact Number</label>
                         <input
+                            type="tel"
+                            inputMode="numeric"
+                            maxLength={10}
+                            pattern="^(98|97|96)[0-9]{8}$"
+                            title="Enter a valid 10-digit phone number"
                             value={settings.contactPhoneSecondary}
-                            onChange={(e) => updateField("contactPhoneSecondary", e.target.value)}
+                            onChange={(e) => updateField("contactPhoneSecondary", onlyDigits(e.target.value, 10))}
                             disabled={loading}
                         />
                     </div>
@@ -213,6 +249,7 @@ export default function SettingsPage() {
                         <label>Address</label>
                         <textarea
                             value={settings.contactAddress}
+                            maxLength={500}
                             onChange={(e) => updateField("contactAddress", e.target.value)}
                             disabled={loading}
                             rows={4}
@@ -225,6 +262,7 @@ export default function SettingsPage() {
                     <div className="field-row">
                         <label>Facebook URL</label>
                         <input
+                            type="url"
                             value={settings.facebookUrl}
                             onChange={(e) => updateField("facebookUrl", e.target.value)}
                             disabled={loading}
@@ -233,6 +271,7 @@ export default function SettingsPage() {
                     <div className="field-row">
                         <label>Instagram URL</label>
                         <input
+                            type="url"
                             value={settings.instagramUrl}
                             onChange={(e) => updateField("instagramUrl", e.target.value)}
                             disabled={loading}
@@ -241,6 +280,7 @@ export default function SettingsPage() {
                     <div className="field-row">
                         <label>TikTok URL</label>
                         <input
+                            type="url"
                             value={settings.tiktokUrl}
                             onChange={(e) => updateField("tiktokUrl", e.target.value)}
                             disabled={loading}

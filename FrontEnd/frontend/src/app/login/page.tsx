@@ -2,7 +2,9 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { API_BASE } from "@/src/lib/api";
+import { API_BASE, formatApiError } from "@/src/lib/api";
+
+const onlyPhoneDigits = (value: string) => value.replace(/\D/g, "").slice(0, 10);
 
 function LoginForm() {
     const router = useRouter();
@@ -26,12 +28,12 @@ function LoginForm() {
                 credentials: "include",
                 body: JSON.stringify({ phone, password }),
             });
-            const payload = await res.json();
+            const payload = await res.json().catch(() => null);
             if (!res.ok) {
                 if (res.status === 403) {
-                    throw new Error(payload?.message || "User is not authorized to access the admin portal");
+                    throw new Error(formatApiError(payload, "User is not authorized to access the admin portal"));
                 }
-                throw new Error(payload?.message || "Login failed");
+                throw new Error(formatApiError(payload, "Login failed"));
             }
             if (typeof window !== "undefined") {
                 localStorage.setItem("sp_admin_access", payload.accessToken);
@@ -68,18 +70,23 @@ function LoginForm() {
 
                     <form className="admin-auth-form" onSubmit={handleLogin}>
                         <div className="admin-auth-field">
-                            <label htmlFor="phone">Phone number</label>
+                            <label htmlFor="phone">Phone number<span className="required-star">*</span></label>
                             <input
                                 id="phone"
+                                type="tel"
+                                inputMode="numeric"
+                                maxLength={10}
+                                pattern="^(98|97|96)[0-9]{8}$"
+                                title="Enter a valid 10-digit phone number"
                                 placeholder="98XXXXXXXX"
                                 value={phone}
-                                onChange={(e) => setPhone(e.target.value)}
+                                onChange={(e) => setPhone(onlyPhoneDigits(e.target.value))}
                                 required
                             />
                         </div>
 
                         <div className="admin-auth-field">
-                            <label htmlFor="password">Password</label>
+                            <label htmlFor="password">Password<span className="required-star">*</span></label>
                             <input
                                 id="password"
                                 type="password"

@@ -54,12 +54,17 @@ export default function HeroSetupTwoPage() {
         setSuccess(null);
 
         try {
+            const incompleteItem = settings.items.find((item) => !item.header.trim() || !item.subHeader.trim());
+            if (incompleteItem) {
+                throw new Error(`Header and sub header are required for card ${incompleteItem.displayOrder}.`);
+            }
+
             const payload: HeroSetupTwoRequest = {
                 items: settings.items.map((item) => ({
                     id: item.id,
                     displayOrder: item.displayOrder,
-                    header: item.header,
-                    subHeader: item.subHeader,
+                    header: item.header.trim(),
+                    subHeader: item.subHeader.trim(),
                 })),
             };
 
@@ -109,19 +114,23 @@ export default function HeroSetupTwoPage() {
                     <article className="settings-card" key={item.id}>
                         <h2>Card {item.displayOrder}</h2>
                         <div className="field-row">
-                            <label>Header</label>
+                            <label>Header<span className="required-star">*</span></label>
                             <input
                                 value={item.header}
                                 onChange={(e) => updateItem(item.id, "header", e.target.value)}
                                 disabled={loading}
+                                maxLength={120}
+                                required
                             />
                         </div>
                         <div className="field-row">
-                            <label>Sub Header</label>
+                            <label>Sub Header<span className="required-star">*</span></label>
                             <input
                                 value={item.subHeader}
                                 onChange={(e) => updateItem(item.id, "subHeader", e.target.value)}
                                 disabled={loading}
+                                maxLength={180}
+                                required
                             />
                         </div>
                         <div className="field-row">

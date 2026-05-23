@@ -50,7 +50,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest request) {
+    public ResponseEntity<?> login(@Valid @RequestBody AuthRequest request) {
         try {
             AuthResponse auth = authService.login(request);
             return buildLoginResponse(auth);
@@ -63,7 +63,7 @@ public class AuthController {
     }
 
     @PostMapping("/admin/login")
-    public ResponseEntity<?> adminLogin(@RequestBody AuthRequest request) {
+    public ResponseEntity<?> adminLogin(@Valid @RequestBody AuthRequest request) {
         System.out.println("This ");
         try {
 //            System.out.println("INside");

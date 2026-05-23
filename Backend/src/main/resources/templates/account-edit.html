@@ -10,15 +10,17 @@
                         <h2 class="mtext-109 cl2 p-b-20">Edit Profile</h2>
 
                         <form th:action="@{/account/edit}" th:object="${profileForm}" method="post">
+                            <div class="profile-required-label">Name<span class="required-star">*</span></div>
                             <div class="bor8 m-b-20">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Name" th:field="*{username}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="text" placeholder="Name" required maxlength="80" th:field="*{username}">
                             </div>
                             <div class="p-b-15" th:if="${#fields.hasErrors('username')}">
                                 <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{username}">Username error</span>
                             </div>
 
+                            <div class="profile-required-label">Email<span class="required-star">*</span></div>
                             <div class="bor8 m-b-20">
-                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="email" placeholder="Email" th:field="*{email}">
+                                <input class="stext-111 cl2 plh3 size-116 p-l-20" type="email" placeholder="Email" required maxlength="120" th:field="*{email}">
                             </div>
                             <div class="account-edit-note m-b-15" th:if="${profile != null and !profile.emailVerified}">
                                 Email not verified. Changing your email will keep it unverified until you verify it from your account page.
@@ -27,6 +29,7 @@
                                 <span class="stext-111 cl0 bg3 p-tb-5 p-lr-10" th:errors="*{email}">Email error</span>
                             </div>
 
+                            <div class="profile-required-label">Phone<span class="required-star">*</span></div>
                             <div class="bor8 m-b-20">
                                 <input class="stext-111 cl2 plh3 size-116 p-l-20"
                                        type="tel"
@@ -38,6 +41,7 @@
                                        maxlength="10"
                                        title="Enter a 10-digit phone number"
                                        data-phone-input
+                                       required
                                        th:field="*{phone}">
                             </div>
                             <div class="p-b-20" th:if="${#fields.hasErrors('phone')}">
@@ -69,6 +73,12 @@
             font-size: 13px;
             font-weight: 600;
             line-height: 1.5;
+        }
+        .profile-required-label {
+            color: #333;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
         }
     </style>
 </main>

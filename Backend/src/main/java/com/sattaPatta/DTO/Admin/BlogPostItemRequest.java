@@ -8,36 +8,36 @@ public class BlogPostItemRequest {
 
     private Long id;
 
-    @NotBlank
+    @NotBlank(message = "Blog title is required")
     private String title;
 
-    @NotBlank
+    @NotBlank(message = "Blog excerpt is required")
     private String excerpt;
 
-    @NotBlank
+    @NotBlank(message = "Blog category is required")
     private String category;
 
-    @NotBlank
+    @NotBlank(message = "Blog author is required")
     private String author;
 
-    @NotBlank
+    @NotBlank(message = "Publish date is required")
     private String publishDate;
 
-    @NotBlank
+    @NotBlank(message = "Comments label is required")
     private String commentsLabel;
 
-    @NotBlank
+    @NotBlank(message = "Detail paragraph one is required")
     private String detailParagraphOne;
 
-    @NotBlank
+    @NotBlank(message = "Detail quote is required")
     private String detailQuote;
 
-    @NotBlank
+    @NotBlank(message = "Detail paragraph two is required")
     private String detailParagraphTwo;
 
-    @NotBlank
+    @NotBlank(message = "Detail paragraph three is required")
     private String detailParagraphThree;
 
-    @NotBlank
+    @NotBlank(message = "Tags are required")
     private String tags;
 }

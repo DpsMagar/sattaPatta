@@ -13,7 +13,6 @@ FrontEnd/dist/
 .DS_Store
 
 # Root notes/docs
-/*.md
 
 # Local application secrets/config
 application.properties

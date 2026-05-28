@@ -123,7 +123,8 @@ public class SecurityConfig {
                                 "/chatbot/message",
                                 "/wallet/tokens/esewa/success", "/wallet/tokens/esewa/failure",
                                 "/wallet/tokens/khalti/callback",
-                                "/checkout/esewa/success", "/checkout/esewa/failure"
+                                "/checkout/esewa/success", "/checkout/esewa/failure",
+                                "/checkout/khalti/callback"
                         ).permitAll()
                         /*
                          * PWA STATIC ROUTES DISABLED

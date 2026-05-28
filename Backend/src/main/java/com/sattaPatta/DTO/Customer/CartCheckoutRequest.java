@@ -25,7 +25,7 @@ public class CartCheckoutRequest {
     private String deliveryNote;
 
     @NotNull(message = "Payment method is required.")
-    private PaymentMethod paymentMethod = PaymentMethod.ESEWA;
+    private PaymentMethod paymentMethod = PaymentMethod.KHALTI;
 
     @AssertTrue(message = "You must accept the terms and conditions before checkout.")
     private boolean acceptedTerms;

@@ -47,6 +47,30 @@ public class CheckoutController {
         }
     }
 
+    @PostMapping("/checkout/khalti/initiate")
+    public String initiateKhaltiCheckout(
+            @Valid @ModelAttribute("checkoutForm") CartCheckoutRequest checkoutForm,
+            BindingResult bindingResult,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (bindingResult.hasErrors()) {
+            redirectAttributes.addFlashAttribute("org.springframework.validation.BindingResult.checkoutForm", bindingResult);
+            redirectAttributes.addFlashAttribute("checkoutForm", checkoutForm);
+            redirectAttributes.addFlashAttribute("errorMessage", bindingResult.getAllErrors().get(0).getDefaultMessage());
+            return "redirect:/shoping-cart";
+        }
+
+        try {
+            String paymentUrl = cartCheckoutService.prepareKhaltiCheckout(checkoutForm, authentication.getName()).paymentUrl();
+            return "redirect:" + paymentUrl;
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("checkoutForm", checkoutForm);
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/shoping-cart";
+        }
+    }
+
     @GetMapping("/checkout/esewa/success")
     public String esewaSuccess(@RequestParam("data") String data, RedirectAttributes redirectAttributes) {
         try {
@@ -67,6 +91,23 @@ public class CheckoutController {
         cartCheckoutService.failCheckout(transactionUuid);
         redirectAttributes.addFlashAttribute("errorMessage", "eSewa payment was cancelled or failed.");
         return "redirect:/shoping-cart";
+    }
+
+    @GetMapping("/checkout/khalti/callback")
+    public String khaltiCallback(
+            @RequestParam(value = "pidx", required = false) String pidx,
+            @RequestParam(value = "status", required = false) String status,
+            @RequestParam(value = "purchase_order_id", required = false) String purchaseOrderId,
+            RedirectAttributes redirectAttributes
+    ) {
+        try {
+            String receiptSessionUuid = cartCheckoutService.completeKhaltiCheckout(pidx, status, purchaseOrderId);
+            redirectAttributes.addFlashAttribute("successMessage", "Payment verified successfully.");
+            return "redirect:/checkout/receipt/" + receiptSessionUuid;
+        } catch (Exception ex) {
+            redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+            return "redirect:/shoping-cart";
+        }
     }
 
     @GetMapping("/checkout/receipt/{sessionUuid}")

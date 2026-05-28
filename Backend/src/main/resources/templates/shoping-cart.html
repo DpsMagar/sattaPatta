@@ -2,7 +2,7 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::main}, 'Shoping Cart')">
 <body>
 		<main style="padding-top: 45px">
-	<form class="bg0 p-t-75 p-b-85 compact-cart-page" th:action="@{/checkout/esewa/initiate}" method="post">
+	<form class="bg0 p-t-75 p-b-85 compact-cart-page" th:action="@{/checkout/khalti/initiate}" method="post">
 		<input type="hidden" name="acceptedTerms" value="false" class="js-accepted-terms-value">
 		<div class="container">
 			<div th:if="${cartSummary.totalCount == 0}" class="bor10 p-lr-40 p-t-40 p-b-40 txt-center">
@@ -107,7 +107,7 @@
 									Checkout Details
 								</span>
 								<p class="stext-111 cl6 compact-checkout-copy">
-									Use a valid Nepali mobile number and clear delivery details. Checkout currently completes through eSewa and only available cart items are charged.
+									Use a valid Nepali mobile number and clear delivery details. Checkout currently completes through Khalti and only available cart items are charged.
 								</p>
 							</div>
 
@@ -162,16 +162,16 @@
 								<div class="checkout-required-label">Payment Method<span class="required-star">*</span></div>
 								<div class="rs1-select2 rs2-select2 bor8 bg0 m-b-12">
 									<select class="js-select2" name="paymentMethod" required>
-										<option value="ESEWA" th:selected="${checkoutForm.paymentMethod == null or checkoutForm.paymentMethod.name() == 'ESEWA'}">eSewa</option>
+										<option value="KHALTI" th:selected="${checkoutForm.paymentMethod == null or checkoutForm.paymentMethod.name() == 'KHALTI'}">Khalti</option>
 									</select>
 									<div class="dropDownSelect2"></div>
 								</div>
 
-								<p class="stext-111 cl6 compact-checkout-copy compact-checkout-payment-note" th:if="${platformSettings.enableEsewa}">
-									You will review and accept the terms before being redirected to eSewa.
+								<p class="stext-111 cl6 compact-checkout-copy compact-checkout-payment-note" th:if="${platformSettings.enableKhalti}">
+									You will review and accept the terms before being redirected to Khalti.
 								</p>
-								<p class="stext-111 cl12 compact-checkout-copy compact-checkout-payment-note" th:if="${!platformSettings.enableEsewa}">
-									eSewa checkout is disabled in platform settings.
+								<p class="stext-111 cl12 compact-checkout-copy compact-checkout-payment-note" th:if="${!platformSettings.enableKhalti}">
+									Khalti checkout is disabled in platform settings.
 								</p>
 							</div>
 						</div>
@@ -200,8 +200,8 @@
 
 						<button type="button"
 								class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer js-cart-checkout-btn"
-								th:disabled="${!hasAvailableCartItems or !platformSettings.enableEsewa}"
-								th:styleappend="${!hasAvailableCartItems or !platformSettings.enableEsewa} ? 'opacity:0.6;cursor:not-allowed;' : ''">
+								th:disabled="${!hasAvailableCartItems or !platformSettings.enableKhalti}"
+								th:styleappend="${!hasAvailableCartItems or !platformSettings.enableKhalti} ? 'opacity:0.6;cursor:not-allowed;' : ''">
 							Proceed to Checkout
 						</button>
 					</div>
@@ -224,12 +224,12 @@
 
 			<div class="compact-terms-body">
 				<p class="stext-111 cl6 compact-terms-copy">
-					Please review these terms before you continue to eSewa. This checkout confirms your intent to purchase the currently available items in your cart.
+					Please review these terms before you continue to Khalti. This checkout confirms your intent to purchase the currently available items in your cart.
 				</p>
 				<ul class="compact-terms-list">
 					<li>Only items still marked available at checkout time are included in the payable total.</li>
 					<li>Delivery details must be accurate so seller coordination and handover can proceed smoothly.</li>
-					<li>Payment is processed through eSewa and the order is finalized after payment verification succeeds.</li>
+					<li>Payment is processed through Khalti and the order is finalized after payment verification succeeds.</li>
 					<li>If payment fails or is cancelled, your checkout session is marked failed and no successful order is created.</li>
 					<li>Sold or unavailable items left in the cart are not charged and should be removed later if no longer needed.</li>
 				</ul>

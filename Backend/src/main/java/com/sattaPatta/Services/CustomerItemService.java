@@ -19,13 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -35,13 +30,13 @@ public class CustomerItemService {
     private final TokenWalletRepository tokenWalletRepository;
     private final UserRepository userRepository;
     private final PromoClaimRepository promoClaimRepository;
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
+    private final ImageStorageService imageStorageService;
 
     public Item createItem(AddItemRequest request) {
         User user = resolveCurrentUser();
 
-        String primaryImage = storeImage(request.getPrimaryImageFile(), true);
-        String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
+        String primaryImage = storeImage(request.getPrimaryImageFile(), user, true);
+        String secondaryImage = storeImage(request.getSecondaryImageFile(), user, false);
 
         Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
         PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
@@ -77,8 +72,8 @@ public class CustomerItemService {
             throw new IllegalStateException("Sold items cannot be edited.");
         }
 
-        String primaryImage = storeImage(request.getPrimaryImageFile(), false);
-        String secondaryImage = storeImage(request.getSecondaryImageFile(), false);
+        String primaryImage = storeImage(request.getPrimaryImageFile(), user, false);
+        String secondaryImage = storeImage(request.getSecondaryImageFile(), user, false);
         Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
         PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
 
@@ -96,9 +91,11 @@ public class CustomerItemService {
         item.setSelectedPromoClaim(selectedPromoClaim);
 
         if (primaryImage != null) {
+            imageStorageService.deleteObjectIfManaged(item.getPrimaryImage());
             item.setPrimaryImage(primaryImage);
         }
         if (secondaryImage != null) {
+            imageStorageService.deleteObjectIfManaged(item.getSecondaryImage());
             item.setSecondaryImage(secondaryImage);
         }
 
@@ -107,7 +104,9 @@ public class CustomerItemService {
 
     public List<Item> getMyItems() {
         User user = resolveCurrentUser();
-        return itemRepository.findByUserOrderByCreatedAtDesc(user);
+        return itemRepository.findByUserOrderByCreatedAtDesc(user).stream()
+                .map(this::withResolvedImages)
+                .toList();
     }
 
     public int getMyTokenBalance() {
@@ -127,7 +126,7 @@ public class CustomerItemService {
                 .orElseThrow(() -> new IllegalStateException("Your account could not be found"));
     }
 
-    private String storeImage(MultipartFile file, boolean required) {
+    private String storeImage(MultipartFile file, User user, boolean required) {
         if (file == null || file.isEmpty()) {
             if (required) {
                 throw new IllegalStateException("Primary image is required");
@@ -140,22 +139,13 @@ public class CustomerItemService {
             throw new IllegalArgumentException("Only image uploads are allowed");
         }
 
-        String originalName = file.getOriginalFilename();
-        String extension = "";
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
-        }
+        return imageStorageService.storeImage(file, "product-items/users/" + user.getId());
+    }
 
-        String filename = UUID.randomUUID() + extension;
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.createDirectories(uploadPath);
-            Path target = uploadPath.resolve(filename);
-            file.transferTo(target.toFile());
-            return filename;
-        } catch (IOException ex) {
-            throw new IllegalStateException("Unable to store image. Please try again.");
-        }
+    private Item withResolvedImages(Item item) {
+        item.setPrimaryImage(imageStorageService.resolveProductImageUrl(item.getPrimaryImage(), null));
+        item.setSecondaryImage(imageStorageService.resolveProductImageUrl(item.getSecondaryImage(), null));
+        return item;
     }
 
     private String resolveCustomCategory(ItemCategory category, String customCategory) {

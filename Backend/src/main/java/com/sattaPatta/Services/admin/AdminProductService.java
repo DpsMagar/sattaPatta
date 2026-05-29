@@ -14,6 +14,7 @@ import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.ItemVerificationRepository;
 import com.sattaPatta.Repositories.UserRepository;
+import com.sattaPatta.Services.ImageStorageService;
 import com.sattaPatta.Services.ListingChargeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -32,10 +33,13 @@ public class AdminProductService {
     private final ItemVerificationRepository itemVerificationRepository;
     private final UserRepository userRepository;
     private final ListingChargeService listingChargeService;
+    private final ImageStorageService imageStorageService;
 
     @Transactional(readOnly = true)
     public List<AdminProductResponse> listProducts() {
-        return itemRepository.listAdminProductsNative();
+        return itemRepository.listAdminProductsNative().stream()
+                .map(this::withResolvedImages)
+                .toList();
     }
 
     @Transactional
@@ -106,8 +110,8 @@ public class AdminProductService {
                 .title(item.getTitle())
                 .category(item.getCategoryDisplay())
                 .gender(item.getGender() != null ? item.getGender().name() : null)
-                .primaryImage(item.getPrimaryImage())
-                .secondaryImage(item.getSecondaryImage())
+                .primaryImage(imageStorageService.resolveProductImageUrl(item.getPrimaryImage(), null))
+                .secondaryImage(imageStorageService.resolveProductImageUrl(item.getSecondaryImage(), null))
                 .seller(item.getUser() != null ? item.getUser().getUsername() : "Unknown")
                 .listingType(resolveListingType(item))
                 .price(item.getPrice())
@@ -121,6 +125,12 @@ public class AdminProductService {
                 .walletTokensUsed(item.getWalletTokensUsed())
                 .listingChargeAppliedAt(item.getListingChargeAppliedAt())
                 .build();
+    }
+
+    private AdminProductResponse withResolvedImages(AdminProductResponse response) {
+        response.setPrimaryImage(imageStorageService.resolveProductImageUrl(response.getPrimaryImage(), null));
+        response.setSecondaryImage(imageStorageService.resolveProductImageUrl(response.getSecondaryImage(), null));
+        return response;
     }
 
     private void validateModerationAction(ItemStatus currentStatus, ProductAction action) {

@@ -174,15 +174,15 @@ import java.util.List;
                 CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
                 CASE
                     WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                    ELSE i.primary_image
                 END AS primaryImage,
                 CASE
                     WHEN i.secondary_image IS NULL OR i.secondary_image = '' THEN
                         CASE
                             WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                            ELSE CONCAT('/images/uploads/', i.primary_image)
+                            ELSE i.primary_image
                         END
-                    ELSE CONCAT('/images/uploads/', i.secondary_image)
+                    ELSE i.secondary_image
                 END AS secondaryImage,
                 COALESCE(NULLIF(i.description, ''), 'Pre-loved piece ready for a new owner.') AS description,
                 CASE
@@ -230,15 +230,15 @@ import java.util.List;
                 CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
                 CASE
                     WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                    ELSE i.primary_image
                 END AS primaryImage,
                 CASE
                     WHEN i.secondary_image IS NULL OR i.secondary_image = '' THEN
                         CASE
                             WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                            ELSE CONCAT('/images/uploads/', i.primary_image)
+                            ELSE i.primary_image
                         END
-                    ELSE CONCAT('/images/uploads/', i.secondary_image)
+                    ELSE i.secondary_image
                 END AS secondaryImage,
                 COALESCE(NULLIF(i.description, ''), 'Pre-loved piece ready for a new owner.') AS description,
                 CASE
@@ -315,15 +315,15 @@ import java.util.List;
                 CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
                 CASE
                     WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                    ELSE i.primary_image
                 END AS primaryImage,
                 CASE
                     WHEN i.secondary_image IS NULL OR i.secondary_image = '' THEN
                         CASE
                             WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                            ELSE CONCAT('/images/uploads/', i.primary_image)
+                            ELSE i.primary_image
                         END
-                    ELSE CONCAT('/images/uploads/', i.secondary_image)
+                    ELSE i.secondary_image
                 END AS secondaryImage,
                 COALESCE(NULLIF(i.description, ''), 'This pre-loved item is available now in our thrift collection.') AS description,
                 CASE
@@ -564,4 +564,5 @@ public class Item extends BaseEntity {
         return category != null ? category.getLabel() : null;
     }
 }
+
 

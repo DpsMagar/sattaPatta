@@ -12,13 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -26,10 +21,11 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class BlogPostService {
 
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
+    private static final String DEFAULT_BLOG_IMAGE = "/images/blog-04.jpg";
 
     private final BlogPostRepository blogPostRepository;
     private final EntityManager entityManager;
+    private final ImageStorageService imageStorageService;
 
     @Transactional(readOnly = true)
     public BlogPostsResponse getBlogPosts() {
@@ -85,7 +81,7 @@ public class BlogPostService {
         BlogPost blogPost = blogPostRepository.findById(postId)
                 .orElseThrow(() -> new IllegalArgumentException("Blog post not found"));
 
-        String filename = storeImage(image, "BlogPost" + postId);
+        String filename = imageStorageService.storeImage(image, "blog/posts/" + postId, "image");
         if (filename == null) {
             throw new IllegalArgumentException("Image is required");
         }
@@ -100,46 +96,18 @@ public class BlogPostService {
     @Transactional(readOnly = true)
     public List<BlogPostItemResponse> loadBlogPosts() {
         return entityManager.createNamedQuery("BlogPost.loadAll", BlogPostItemResponse.class)
-                .getResultList();
-    }
-
-    private String storeImage(MultipartFile file, String preferredBaseName) {
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
-
-        String contentType = file.getContentType();
-        if (contentType == null || !contentType.toLowerCase(Locale.ENGLISH).startsWith("image/")) {
-            throw new IllegalArgumentException("Only image uploads are allowed");
-        }
-
-        String extension = "";
-        String originalName = file.getOriginalFilename();
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
-        }
-
-        String filename = preferredBaseName + extension;
-
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.createDirectories(uploadPath);
-            Path target = uploadPath.resolve(filename);
-            file.transferTo(target.toFile());
-            return filename;
-        } catch (IOException ex) {
-            throw new IllegalStateException("Unable to store image. Please try again.");
-        }
+                .getResultList()
+                .stream()
+                .map(this::withResolvedImage)
+                .toList();
     }
 
     private void deleteImageIfPresent(String image) {
-        if (image == null || image.isBlank() || image.startsWith("/images/") || image.startsWith("http://") || image.startsWith("https://")) {
-            return;
-        }
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.deleteIfExists(uploadPath.resolve(image));
-        } catch (IOException ignored) {
-        }
+        imageStorageService.deleteObjectIfManaged(image);
+    }
+
+    private BlogPostItemResponse withResolvedImage(BlogPostItemResponse post) {
+        post.setImage(imageStorageService.resolveImageUrl(post.getImage(), DEFAULT_BLOG_IMAGE));
+        return post;
     }
 }

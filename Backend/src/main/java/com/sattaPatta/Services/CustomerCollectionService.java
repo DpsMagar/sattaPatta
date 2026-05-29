@@ -31,10 +31,13 @@ public class CustomerCollectionService {
     private final ItemRepository itemRepository;
     private final CartItemRepository cartItemRepository;
     private final FavoriteItemRepository favoriteItemRepository;
+    private final ImageStorageService imageStorageService;
 
     public CollectionSummaryDto getCartSummary() {
         User user = requireCurrentUser();
-        List<CollectionItemDto> items = cartItemRepository.findCollectionItemsByUserId(user.getId());
+        List<CollectionItemDto> items = cartItemRepository.findCollectionItemsByUserId(user.getId()).stream()
+                .map(this::withResolvedImage)
+                .toList();
 
         int totalCount = items.size();
         int totalAmount = items.stream()
@@ -58,7 +61,9 @@ public class CustomerCollectionService {
 
     public CollectionSummaryDto getFavoriteSummary() {
         User user = requireCurrentUser();
-        List<CollectionItemDto> items = favoriteItemRepository.findCollectionItemsByUserId(user.getId());
+        List<CollectionItemDto> items = favoriteItemRepository.findCollectionItemsByUserId(user.getId()).stream()
+                .map(this::withResolvedImage)
+                .toList();
 
         return new CollectionSummaryDto(items, items.size(), items.size() + " item(s)");
     }
@@ -171,5 +176,10 @@ public class CustomerCollectionService {
 
     private String formatPrice(Integer price) {
         return "NPR " + safePrice(price);
+    }
+
+    private CollectionItemDto withResolvedImage(CollectionItemDto item) {
+        item.setImageUrl(imageStorageService.resolveProductImageUrl(item.getImageUrl()));
+        return item;
     }
 }

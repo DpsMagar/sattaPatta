@@ -27,6 +27,7 @@ import com.sattaPatta.Services.ContactMailService;
 import com.sattaPatta.Services.CustomerItemService;
 import com.sattaPatta.Services.CustomerPromoCodeService;
 import com.sattaPatta.Services.DonationService;
+import com.sattaPatta.Services.ImageStorageService;
 import com.sattaPatta.Services.admin.AdminSettingsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -70,6 +71,7 @@ public class HomeController {
     private final DonationService donationService;
     private final CustomerPromoCodeService customerPromoCodeService;
     private final ContactMailService contactMailService;
+    private final ImageStorageService imageStorageService;
 
     @GetMapping("/")
     public String home(Model model) {
@@ -362,6 +364,8 @@ public class HomeController {
         if (quickView == null) {
             throw new ResponseStatusException(NOT_FOUND, "Item not found");
         }
+        quickView.setPrimaryImage(imageStorageService.resolveProductImageUrl(quickView.getPrimaryImage()));
+        quickView.setSecondaryImage(imageStorageService.resolveProductImageUrl(quickView.getSecondaryImage(), quickView.getPrimaryImage()));
         return quickView;
     }
 
@@ -575,6 +579,7 @@ public class HomeController {
 
     private List<ProductView> loadProductsWithFallback() {
         List<ProductView> products = itemRepository.listStorefrontProductViews();
+        products = products.stream().map(this::withResolvedProductImages).toList();
         String currentUserName = resolveCurrentUserName();
         if (currentUserName == null || currentUserName.isBlank()) {
             return products;
@@ -588,8 +593,15 @@ public class HomeController {
     private ProductPage loadProductPage(String collection, int offset, int limit) {
         String currentUserName = resolveCurrentUserName();
         List<ProductView> products = itemRepository.listStorefrontProductViewsPage(collection, currentUserName, limit, offset);
+        products = products.stream().map(this::withResolvedProductImages).toList();
         long total = itemRepository.countStorefrontProductViews(collection, currentUserName);
         return new ProductPage(products, offset, limit, total, offset + products.size() < total);
+    }
+
+    private ProductView withResolvedProductImages(ProductView product) {
+        product.setPrimaryImage(imageStorageService.resolveProductImageUrl(product.getPrimaryImage()));
+        product.setSecondaryImage(imageStorageService.resolveProductImageUrl(product.getSecondaryImage(), product.getPrimaryImage()));
+        return product;
     }
 
     private String resolveCurrentUserName() {

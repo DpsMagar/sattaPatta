@@ -12,6 +12,7 @@ import com.sattaPatta.Repositories.PromoClaimRepository;
 import com.sattaPatta.Repositories.PromoCodeRepository;
 import com.sattaPatta.Repositories.PromoUsageRepository;
 import com.sattaPatta.Repositories.UserRepository;
+import com.sattaPatta.Services.ImageStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -19,22 +20,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
 public class AdminPromoCodeService {
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
 
     private final PromoCodeRepository promoCodeRepository;
     private final PromoClaimRepository promoClaimRepository;
     private final PromoUsageRepository promoUsageRepository;
     private final UserRepository userRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional(readOnly = true)
     public List<AdminPromoCodeResponse> listPromoCodes() {
@@ -239,44 +236,19 @@ public class AdminPromoCodeService {
             throw new IllegalArgumentException("Only image uploads are allowed");
         }
 
-        String extension = "";
-        String originalName = file.getOriginalFilename();
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
-        }
-
         String safeBaseName = preferredBaseName.replaceAll("[^A-Za-z0-9_-]", "");
-        String filename = "Promo_" + safeBaseName + "_" + System.currentTimeMillis() + extension;
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.createDirectories(uploadPath);
-            Path target = uploadPath.resolve(filename);
-            file.transferTo(target.toFile());
-            return filename;
-        } catch (IOException ex) {
-            throw new IllegalStateException("Unable to store image. Please try again.");
-        }
+        return imageStorageService.storeImage(file, "promo-codes/" + safeBaseName, "promo-" + System.currentTimeMillis());
     }
 
     private void deleteImageIfPresent(String image) {
-        if (image == null || image.isBlank() || image.startsWith("/images/") || image.startsWith("http://") || image.startsWith("https://")) {
-            return;
-        }
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.deleteIfExists(uploadPath.resolve(image));
-        } catch (IOException ignored) {
-        }
+        imageStorageService.deleteObjectIfManaged(image);
     }
 
     private String resolvePublicImage(String image) {
         if (image == null || image.isBlank()) {
             return null;
         }
-        if (image.startsWith("/images/") || image.startsWith("http://") || image.startsWith("https://")) {
-            return image;
-        }
-        return "/images/uploads/" + image;
+        return imageStorageService.presignedUrl(image);
     }
 
     private User resolveCurrentUser() {

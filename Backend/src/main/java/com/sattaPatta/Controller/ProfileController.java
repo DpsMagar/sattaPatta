@@ -9,6 +9,7 @@ import com.sattaPatta.Repositories.TransactionRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.Security.AuthService;
 import com.sattaPatta.Services.Security.EmailVerificationMailService;
+import com.sattaPatta.Services.ImageStorageService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,6 +37,7 @@ public class ProfileController {
     private final TransactionRepository transactionRepository;
     private final AuthService authService;
     private final EmailVerificationMailService emailVerificationMailService;
+    private final ImageStorageService imageStorageService;
 
     @GetMapping("/account")
     public String accountProfile(Model model) {
@@ -195,7 +197,7 @@ public class ProfileController {
         Item item = transaction.getItem();
         String imageUrl = "/images/product-01.jpg";
         if (item != null && item.getPrimaryImage() != null && !item.getPrimaryImage().isBlank()) {
-            imageUrl = "/images/uploads/" + item.getPrimaryImage();
+            imageUrl = imageStorageService.resolveProductImageUrl(item.getPrimaryImage());
         }
 
         return new OrderedItemView(

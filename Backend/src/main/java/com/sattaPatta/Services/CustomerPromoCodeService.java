@@ -38,6 +38,7 @@ public class CustomerPromoCodeService {
     private final TokenTransactionRepository tokenTransactionRepository;
     private final UserRepository userRepository;
     private final PlatformSettingsRepository platformSettingsRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     public void collectPromoCode(String rawCode) {
@@ -302,9 +303,6 @@ public class CustomerPromoCodeService {
         if (image == null || image.isBlank()) {
             return null;
         }
-        if (image.startsWith("/images/") || image.startsWith("http://") || image.startsWith("https://")) {
-            return image;
-        }
-        return "/images/uploads/" + image;
+        return imageStorageService.presignedUrl(image);
     }
 }

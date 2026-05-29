@@ -10,6 +10,7 @@ import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.DonationRepository;
 import com.sattaPatta.Repositories.TokenTransactionRepository;
 import com.sattaPatta.Repositories.TokenWalletRepository;
+import com.sattaPatta.Services.ImageStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +40,7 @@ public class AdminDonationService {
     private final DonationRepository donationRepository;
     private final TokenWalletRepository tokenWalletRepository;
     private final TokenTransactionRepository tokenTransactionRepository;
+    private final ImageStorageService imageStorageService;
 
     public List<AdminDonationResponse> listDonations(String status) {
         String normalizedStatus = normalizeStatus(status);
@@ -145,7 +147,7 @@ public class AdminDonationService {
                 .itemDescription(donation.getItemDescription())
                 .needsWashing(donation.getNeedsWashing())
                 .hasShoesOrAccessories(donation.getHasShoesOrAccessories())
-                .collectionImage(donation.getCollectionImage())
+                .collectionImage(imageStorageService.resolveImageUrl(donation.getCollectionImage(), null))
                 .contactName(donation.getContactName())
                 .contactPhone(donation.getContactPhone())
                 .pickupAddress(donation.getPickupAddress())

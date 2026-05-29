@@ -189,7 +189,7 @@
                         <tr class="table_row" th:each="donation : ${donations}">
                             <td class="column-1">
                                 <div class="donation-thumb">
-                                    <img th:if="${donation.collectionImage != null}" th:src="@{/images/uploads/{img}(img=${donation.collectionImage})}" alt="Donation image">
+                                    <img th:if="${donation.collectionImage != null}" th:src="${donation.collectionImage}" alt="Donation image">
                                     <img th:if="${donation.collectionImage == null}" th:src="@{/images/product-01.jpg}" alt="Donation image">
                                 </div>
                             </td>

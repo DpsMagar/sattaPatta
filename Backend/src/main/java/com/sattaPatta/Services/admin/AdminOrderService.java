@@ -8,6 +8,7 @@ import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.Transaction;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.TransactionRepository;
+import com.sattaPatta.Services.ImageStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,7 @@ public class AdminOrderService {
 
     private final TransactionRepository transactionRepository;
     private final ItemRepository itemRepository;
+    private final ImageStorageService imageStorageService;
 
     @Transactional(readOnly = true)
     public List<AdminOrderResponse> listOrders() {
@@ -128,8 +130,8 @@ public class AdminOrderService {
                 .seller(item != null && item.getUser() != null ? item.getUser().getUsername() : "Unknown")
                 .listingType(item != null && item.getItemType() != null ? item.getItemType().name() : "SELL")
                 .itemTitle(item != null ? item.getTitle() : null)
-                .primaryImage(item != null ? item.getPrimaryImage() : null)
-                .secondaryImage(item != null ? item.getSecondaryImage() : null)
+                .primaryImage(item != null ? imageStorageService.resolveProductImageUrl(item.getPrimaryImage(), null) : null)
+                .secondaryImage(item != null ? imageStorageService.resolveProductImageUrl(item.getSecondaryImage(), null) : null)
                 .totalAmount(transaction.getAmount())
                 .paymentMethod(transaction.getPaymentMethod() != null ? transaction.getPaymentMethod().name() : "N/A")
                 .paymentStatus(transaction.getStatus() != null ? transaction.getStatus().name() : "PENDING")

@@ -53,6 +53,7 @@ public class CartCheckoutService {
     private final CartItemRepository cartItemRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     public EsewaFormData prepareEsewaCheckout(CartCheckoutRequest request, String username) {
@@ -569,7 +570,7 @@ public class CartCheckoutService {
         if (item == null || item.getPrimaryImage() == null || item.getPrimaryImage().isBlank()) {
             return "/images/product-01.jpg";
         }
-        return "/images/uploads/" + item.getPrimaryImage();
+        return imageStorageService.resolveProductImageUrl(item.getPrimaryImage());
     }
 
     private String firstNonBlank(String primary, String fallback) {

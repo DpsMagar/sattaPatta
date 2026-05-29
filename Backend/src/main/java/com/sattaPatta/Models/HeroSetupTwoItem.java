@@ -38,16 +38,7 @@ import lombok.NoArgsConstructor;
                 hs2.display_order AS displayOrder,
                 hs2.header AS header,
                 hs2.sub_header AS subHeader,
-                CASE
-                    WHEN hs2.image IS NULL OR hs2.image = '' THEN
-                        CASE hs2.display_order
-                            WHEN 1 THEN '/images/banner-01.jpg'
-                            WHEN 2 THEN '/images/banner-02.jpg'
-                            ELSE '/images/banner-03.jpg'
-                        END
-                    WHEN hs2.image LIKE '/images/%' OR hs2.image LIKE 'http%' THEN hs2.image
-                    ELSE CONCAT('/images/uploads/', hs2.image)
-                END AS image
+                hs2.image AS image
             FROM hero_setup_two_item hs2
             ORDER BY hs2.display_order ASC, hs2.id ASC
         """

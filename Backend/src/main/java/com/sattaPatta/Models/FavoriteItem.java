@@ -33,7 +33,7 @@ import lombok.NoArgsConstructor;
                 CONCAT('NPR ', COALESCE(i.price, 0)) AS priceDisplay,
                 CASE
                     WHEN i.primary_image IS NULL OR i.primary_image = '' THEN '/images/product-01.jpg'
-                    ELSE CONCAT('/images/uploads/', i.primary_image)
+                    ELSE i.primary_image
                 END AS imageUrl,
                 NULL AS quantity,
                 COALESCE(CAST(i.status AS CHAR), 'PENDING_VERIFICATION') AS itemStatus

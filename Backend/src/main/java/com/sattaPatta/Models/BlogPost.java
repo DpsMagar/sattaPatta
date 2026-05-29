@@ -42,11 +42,7 @@ import lombok.NoArgsConstructor;
                 bp.author AS author,
                 bp.publish_date AS publishDate,
                 bp.comments_label AS commentsLabel,
-                CASE
-                    WHEN bp.image IS NULL OR bp.image = '' THEN '/images/blog-04.jpg'
-                    WHEN bp.image LIKE '/images/%' OR bp.image LIKE 'http%' THEN bp.image
-                    ELSE CONCAT('/images/uploads/', bp.image)
-                END AS image,
+                bp.image AS image,
                 COALESCE(bp.detail_paragraph_one, '') AS detailParagraphOne,
                 COALESCE(bp.detail_quote, '') AS detailQuote,
                 COALESCE(bp.detail_paragraph_two, '') AS detailParagraphTwo,

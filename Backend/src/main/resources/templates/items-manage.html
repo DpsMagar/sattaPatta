@@ -166,7 +166,7 @@
                             <tr class="table_row">
                                 <td class="column-1">
                                     <div class="listing-thumb">
-                                        <img th:if="${item.primaryImage != null}" th:src="@{/images/uploads/{img}(img=${item.primaryImage})}" alt="Item image">
+                                        <img th:if="${item.primaryImage != null}" th:src="${item.primaryImage}" alt="Item image">
                                         <img th:if="${item.primaryImage == null}" th:src="@{/images/product-01.jpg}" alt="Item image">
                                     </div>
                                 </td>

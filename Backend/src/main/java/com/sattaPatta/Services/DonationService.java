@@ -11,22 +11,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class DonationService {
 
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
-
     private final DonationRepository donationRepository;
     private final UserRepository userRepository;
+    private final ImageStorageService imageStorageService;
 
     public Donation createDonation(DonationRequest request) {
         User user = resolveCurrentUser();
@@ -43,7 +37,9 @@ public class DonationService {
     }
 
     public List<Donation> getMyDonations() {
-        return donationRepository.findByUserOrderByCreatedAtDesc(resolveCurrentUser());
+        return donationRepository.findByUserOrderByCreatedAtDesc(resolveCurrentUser()).stream()
+                .map(this::withResolvedCollectionImage)
+                .toList();
     }
 
     public DonationRequest getEditableDonation(Long id) {
@@ -73,7 +69,9 @@ public class DonationService {
 
         MultipartFile collectionImageFile = request.getCollectionImageFile();
         if (collectionImageFile != null && !collectionImageFile.isEmpty()) {
+            String previousImage = donation.getCollectionImage();
             donation.setCollectionImage(storeImage(collectionImageFile, false));
+            imageStorageService.deleteObjectIfManaged(previousImage);
         }
 
         applyRequest(donation, request);
@@ -139,22 +137,7 @@ public class DonationService {
             throw new IllegalArgumentException("Only image uploads are allowed");
         }
 
-        String originalName = file.getOriginalFilename();
-        String extension = "";
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
-        }
-
-        String filename = UUID.randomUUID() + extension;
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.createDirectories(uploadPath);
-            Path target = uploadPath.resolve(filename);
-            file.transferTo(target.toFile());
-            return filename;
-        } catch (IOException ex) {
-            throw new IllegalStateException("Unable to store image. Please try again.");
-        }
+        return imageStorageService.storeImage(file, "donations/collections");
     }
 
     private String resolveStatus(String status) {
@@ -162,5 +145,10 @@ public class DonationService {
             return "REQUESTED";
         }
         return status.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private Donation withResolvedCollectionImage(Donation donation) {
+        donation.setCollectionImage(imageStorageService.resolveImageUrl(donation.getCollectionImage(), null));
+        return donation;
     }
 }

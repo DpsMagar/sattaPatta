@@ -13,19 +13,15 @@ import com.sattaPatta.DTO.Admin.HeroSetupTwoResponse;
 import com.sattaPatta.Models.HeroSetupTwoItem;
 import com.sattaPatta.Models.PlatformSettings;
 import com.sattaPatta.Repositories.PlatformSettingsRepository;
+import com.sattaPatta.Services.ImageStorageService;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -33,9 +29,14 @@ public class AdminSettingsService {
 
     private final PlatformSettingsRepository settingsRepository;
     private final EntityManager entityManager;
-    private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
+    private final ImageStorageService imageStorageService;
+
     private static final String DEFAULT_LANDING_IMAGE_ONE = "/images/slide-01.jpg";
     private static final String DEFAULT_LANDING_IMAGE_TWO = "/images/slide-02.jpg";
+    private static final String LANDING_IMAGE_ONE_OBJECT = "setup/hero/landing-image-one.jpg";
+    private static final String LANDING_IMAGE_TWO_OBJECT = "setup/hero/landing-image-two.jpg";
+    private static final String ABOUT_STORY_IMAGE_OBJECT = "setup/about/story.jpg";
+    private static final String ABOUT_MISSION_IMAGE_OBJECT = "setup/about/mission.jpg";
     private static final String DEFAULT_HEADING_ONE = "NEW SEASON";
     private static final String DEFAULT_SUB_HEADING_ONE = "Women Collection 2018";
     private static final String DEFAULT_HEADING_TWO = "Jackets & Coats";
@@ -49,9 +50,9 @@ public class AdminSettingsService {
     private static final String DEFAULT_ABOUT_MISSION_QUOTE = "Good marketplaces reduce friction, build trust, and let quality listings speak clearly.";
     private static final String DEFAULT_ABOUT_MISSION_QUOTE_AUTHOR = "SattaPatta Team";
     private static final List<HeroSetupTwoItem> DEFAULT_HERO_SETUP_TWO_ITEMS = List.of(
-            HeroSetupTwoItem.builder().displayOrder(1).header("Women").subHeader("Spring 2018").image("/images/banner-01.jpg").build(),
-            HeroSetupTwoItem.builder().displayOrder(2).header("Men").subHeader("Spring 2018").image("/images/banner-02.jpg").build(),
-            HeroSetupTwoItem.builder().displayOrder(3).header("Accessories").subHeader("New Trend").image("/images/banner-03.jpg").build()
+            HeroSetupTwoItem.builder().displayOrder(1).header("Women").subHeader("Spring 2018").image("setup/banners/banner-1.jpg").build(),
+            HeroSetupTwoItem.builder().displayOrder(2).header("Men").subHeader("Spring 2018").image("setup/banners/banner-2.jpg").build(),
+            HeroSetupTwoItem.builder().displayOrder(3).header("Accessories").subHeader("New Trend").image("setup/banners/banner-3.jpg").build()
     );
 
     @Transactional
@@ -112,8 +113,8 @@ public class AdminSettingsService {
         settings.setLandingHeadingTwo(request.getLandingHeadingTwo());
         settings.setLandingSubHeadingTwo(request.getLandingSubHeadingTwo());
 
-        String newImageOne = storeImage(request.getLandingImageOne(), "LandingImage1");
-        String newImageTwo = storeImage(request.getLandingImageTwo(), "LandingImage2");
+        String newImageOne = imageStorageService.storeImage(request.getLandingImageOne(), "setup/hero", "landing-image-one");
+        String newImageTwo = imageStorageService.storeImage(request.getLandingImageTwo(), "setup/hero", "landing-image-two");
 
         if (newImageOne != null) {
             deletePreviousIfDifferent(settings.getLandingImageOne(), newImageOne);
@@ -140,8 +141,8 @@ public class AdminSettingsService {
         settings.setAboutMissionQuote(request.getMissionQuote());
         settings.setAboutMissionQuoteAuthor(request.getMissionQuoteAuthor());
 
-        String newStoryImage = storeImage(request.getStoryImage(), "AboutStoryImage");
-        String newMissionImage = storeImage(request.getMissionImage(), "AboutMissionImage");
+        String newStoryImage = imageStorageService.storeImage(request.getStoryImage(), "setup/about", "story");
+        String newMissionImage = imageStorageService.storeImage(request.getMissionImage(), "setup/about", "mission");
 
         if (newStoryImage != null) {
             deletePreviousIfDifferent(settings.getAboutStoryImage(), newStoryImage);
@@ -170,7 +171,11 @@ public class AdminSettingsService {
             String newImage = null;
             int imageIndex = item.getDisplayOrder() - 1;
             if (imageIndex >= 0 && imageIndex < images.size()) {
-                newImage = storeImage(images.get(imageIndex), "HeroSetup2_" + item.getDisplayOrder());
+                newImage = imageStorageService.storeImage(
+                        images.get(imageIndex),
+                        "setup/banners",
+                        "banner-" + item.getDisplayOrder()
+                );
             }
 
             if (newImage == null) {
@@ -240,6 +245,8 @@ public class AdminSettingsService {
                 .landingSubHeadingOne(DEFAULT_SUB_HEADING_ONE)
                 .landingHeadingTwo(DEFAULT_HEADING_TWO)
                 .landingSubHeadingTwo(DEFAULT_SUB_HEADING_TWO)
+                .landingImageOne(imageStorageService.migrateImageReference(null, LANDING_IMAGE_ONE_OBJECT, DEFAULT_LANDING_IMAGE_ONE))
+                .landingImageTwo(imageStorageService.migrateImageReference(null, LANDING_IMAGE_TWO_OBJECT, DEFAULT_LANDING_IMAGE_TWO))
                 .aboutStoryTitle(DEFAULT_ABOUT_STORY_TITLE)
                 .aboutStoryParagraphOne(DEFAULT_ABOUT_STORY_PARAGRAPH_ONE)
                 .aboutStoryParagraphTwo(DEFAULT_ABOUT_STORY_PARAGRAPH_TWO)
@@ -248,6 +255,8 @@ public class AdminSettingsService {
                 .aboutMissionParagraph(DEFAULT_ABOUT_MISSION_PARAGRAPH)
                 .aboutMissionQuote(DEFAULT_ABOUT_MISSION_QUOTE)
                 .aboutMissionQuoteAuthor(DEFAULT_ABOUT_MISSION_QUOTE_AUTHOR)
+                .aboutStoryImage(imageStorageService.migrateImageReference(null, ABOUT_STORY_IMAGE_OBJECT, "/images/about-01.jpg"))
+                .aboutMissionImage(imageStorageService.migrateImageReference(null, ABOUT_MISSION_IMAGE_OBJECT, "/images/about-02.jpg"))
                 .build();
     }
 
@@ -274,8 +283,8 @@ public class AdminSettingsService {
 
     private HeroSetupResponse toHeroResponse(PlatformSettings settings) {
         return HeroSetupResponse.builder()
-                .landingImageOne(resolvePublicImage(settings.getLandingImageOne(), DEFAULT_LANDING_IMAGE_ONE))
-                .landingImageTwo(resolvePublicImage(settings.getLandingImageTwo(), DEFAULT_LANDING_IMAGE_TWO))
+                .landingImageOne(imageStorageService.resolveImageUrl(settings.getLandingImageOne(), DEFAULT_LANDING_IMAGE_ONE))
+                .landingImageTwo(imageStorageService.resolveImageUrl(settings.getLandingImageTwo(), DEFAULT_LANDING_IMAGE_TWO))
                 .landingHeadingOne(valueOrDefault(settings.getLandingHeadingOne(), DEFAULT_HEADING_ONE))
                 .landingSubHeadingOne(valueOrDefault(settings.getLandingSubHeadingOne(), DEFAULT_SUB_HEADING_ONE))
                 .landingHeadingTwo(valueOrDefault(settings.getLandingHeadingTwo(), DEFAULT_HEADING_TWO))
@@ -289,67 +298,20 @@ public class AdminSettingsService {
                 .storyParagraphOne(valueOrDefault(settings.getAboutStoryParagraphOne(), DEFAULT_ABOUT_STORY_PARAGRAPH_ONE))
                 .storyParagraphTwo(valueOrDefault(settings.getAboutStoryParagraphTwo(), DEFAULT_ABOUT_STORY_PARAGRAPH_TWO))
                 .storyParagraphThree(valueOrDefault(settings.getAboutStoryParagraphThree(), DEFAULT_ABOUT_STORY_PARAGRAPH_THREE))
-                .storyImage(resolvePublicImage(settings.getAboutStoryImage(), "/images/about-01.jpg"))
+                .storyImage(imageStorageService.resolveImageUrl(settings.getAboutStoryImage(), "/images/about-01.jpg"))
                 .missionTitle(valueOrDefault(settings.getAboutMissionTitle(), DEFAULT_ABOUT_MISSION_TITLE))
                 .missionParagraph(valueOrDefault(settings.getAboutMissionParagraph(), DEFAULT_ABOUT_MISSION_PARAGRAPH))
                 .missionQuote(valueOrDefault(settings.getAboutMissionQuote(), DEFAULT_ABOUT_MISSION_QUOTE))
                 .missionQuoteAuthor(valueOrDefault(settings.getAboutMissionQuoteAuthor(), DEFAULT_ABOUT_MISSION_QUOTE_AUTHOR))
-                .missionImage(resolvePublicImage(settings.getAboutMissionImage(), "/images/about-02.jpg"))
+                .missionImage(imageStorageService.resolveImageUrl(settings.getAboutMissionImage(), "/images/about-02.jpg"))
                 .build();
-    }
-
-    private String storeImage(MultipartFile file, String preferredBaseName) {
-        if (file == null || file.isEmpty()) {
-            return null;
-        }
-
-        String contentType = file.getContentType();
-        if (contentType == null || !contentType.toLowerCase(Locale.ENGLISH).startsWith("image/")) {
-            throw new IllegalArgumentException("Only image uploads are allowed");
-        }
-
-        String originalName = file.getOriginalFilename();
-        String extension = "";
-        if (originalName != null && originalName.contains(".")) {
-            extension = originalName.substring(originalName.lastIndexOf(".")).toLowerCase(Locale.ENGLISH);
-        }
-
-        String filename = preferredBaseName + extension;
-
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.createDirectories(uploadPath);
-            Path target = uploadPath.resolve(filename);
-            file.transferTo(target.toFile());
-            return filename;
-        } catch (IOException ex) {
-            throw new IllegalStateException("Unable to store image. Please try again.");
-        }
     }
 
     private void deletePreviousIfDifferent(String previousFileName, String newFileName) {
         if (previousFileName == null || previousFileName.isBlank() || previousFileName.equals(newFileName)) {
             return;
         }
-        if (previousFileName.startsWith("/images/") || previousFileName.startsWith("http://") || previousFileName.startsWith("https://")) {
-            return;
-        }
-        try {
-            Path uploadPath = Paths.get(System.getProperty("user.dir"), UPLOAD_DIR);
-            Files.deleteIfExists(uploadPath.resolve(previousFileName));
-        } catch (IOException ignored) {
-            // keep update flow non-blocking if cleanup fails
-        }
-    }
-
-    private String resolvePublicImage(String image, String fallback) {
-        if (image == null || image.isBlank()) {
-            return fallback;
-        }
-        if (image.startsWith("/images/") || image.startsWith("http://") || image.startsWith("https://")) {
-            return image;
-        }
-        return "/images/uploads/" + image;
+        imageStorageService.deleteObjectIfManaged(previousFileName);
     }
 
     private String valueOrDefault(String value, String defaultValue) {
@@ -363,6 +325,11 @@ public class AdminSettingsService {
         }
 
         for (HeroSetupTwoItem item : DEFAULT_HERO_SETUP_TWO_ITEMS) {
+            String image = imageStorageService.migrateImageReference(
+                    null,
+                    item.getImage(),
+                    "/images/banner-0" + item.getDisplayOrder() + ".jpg"
+            );
             entityManager.createNativeQuery("""
                     INSERT INTO hero_setup_two_item (display_order, header, sub_header, image)
                     VALUES (:displayOrder, :header, :subHeader, :image)
@@ -370,7 +337,7 @@ public class AdminSettingsService {
                     .setParameter("displayOrder", item.getDisplayOrder())
                     .setParameter("header", item.getHeader())
                     .setParameter("subHeader", item.getSubHeader())
-                    .setParameter("image", item.getImage())
+                    .setParameter("image", image)
                     .executeUpdate();
         }
     }
@@ -378,7 +345,16 @@ public class AdminSettingsService {
     @SuppressWarnings("unchecked")
     private List<HeroSetupTwoItemResponse> loadHeroSetupTwoItems() {
         return entityManager.createNamedQuery("HeroSetupTwoItem.loadAll", HeroSetupTwoItemResponse.class)
-                .getResultList();
+                .getResultList()
+                .stream()
+                .map(item -> new HeroSetupTwoItemResponse(
+                        item.getId(),
+                        item.getDisplayOrder(),
+                        item.getHeader(),
+                        item.getSubHeader(),
+                        imageStorageService.resolveImageUrl(item.getImage(), defaultBannerImage(item.getDisplayOrder()))
+                ))
+                .toList();
     }
 
     private String loadHeroSetupTwoStoredImage(Long id) {
@@ -390,6 +366,16 @@ public class AdminSettingsService {
                 .setParameter("id", id)
                 .getSingleResult();
         return result == null ? null : result.toString();
+    }
+
+    private String defaultBannerImage(Integer displayOrder) {
+        if (displayOrder != null && displayOrder == 2) {
+            return "/images/banner-02.jpg";
+        }
+        if (displayOrder != null && displayOrder == 3) {
+            return "/images/banner-03.jpg";
+        }
+        return "/images/banner-01.jpg";
     }
 
 }

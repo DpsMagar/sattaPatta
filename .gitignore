@@ -1,13 +1,26 @@
 # IDE
 .idea/
 
-# Backend build output
+# Build output
+target/
 Backend/target/
+
+# Backend frontend tooling
 Backend/node_modules/
 
 # Frontend dependencies & build
 FrontEnd/node_modules/
+FrontEnd/frontend/node_modules/
+FrontEnd/frontend/.next/
+FrontEnd/frontend/out/
 FrontEnd/dist/
+
+# Runtime/generated uploads
+src/main/resources/static/images/uploads/
+Backend/src/main/resources/static/images/uploads/
+
+# Logs
+*.log
 
 # OS
 .DS_Store
@@ -15,6 +28,8 @@ FrontEnd/dist/
 # Root notes/docs
 
 # Local application secrets/config
+.env
+.env.*
 application.properties
 Backend/src/main/resources/application.properties
 

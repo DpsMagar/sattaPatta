@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { apiJson, API_BASE } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AdminProduct, ProductAction } from "@/src/lib/types";
 
 const humanize = (value: string) =>
@@ -13,8 +14,6 @@ const badgeClassForProductStatus = (status: string) => {
     if (status === "REMOVED") return "danger";
     return "gray";
 };
-
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
 
 const toLocalDate = (value: string) => {
     const date = new Date(value);
@@ -158,7 +157,7 @@ export default function ProductsPage() {
                             <div className="image-strip">
                                 {viewTarget.primaryImage ? (
                                     <img
-                                        src={`${API_ORIGIN}/images/uploads/${viewTarget.primaryImage}`}
+                                        src={buildImageUrl(viewTarget.primaryImage) ?? ""}
                                         alt={viewTarget.title}
                                     />
                                 ) : (
@@ -166,7 +165,7 @@ export default function ProductsPage() {
                                 )}
                                 {viewTarget.secondaryImage && (
                                     <img
-                                        src={`${API_ORIGIN}/images/uploads/${viewTarget.secondaryImage}`}
+                                        src={buildImageUrl(viewTarget.secondaryImage) ?? ""}
                                         alt={`${viewTarget.title} secondary`}
                                     />
                                 )}

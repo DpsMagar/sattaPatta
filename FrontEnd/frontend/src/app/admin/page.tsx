@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import AddProductModal from "@/src/components/admin/addProductModal";
-import { API_BASE, apiFetch, apiJson } from "@/src/lib/api";
+import { apiFetch, apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AdminOrder, DashboardOverview, OrderAction } from "@/src/lib/types";
 
 const statusClassMap: Record<string, string> = {
@@ -48,18 +49,10 @@ const initialFilters: DashboardFilters = {
 };
 
 const FILTER_DEBOUNCE_MS = 300;
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
 
 type OrderActionDialogState = {
     order: AdminOrder;
     action: OrderAction;
-};
-
-const buildImageUrl = (value?: string | null) => {
-    if (!value) return null;
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${API_ORIGIN}${value}`;
-    return `${API_ORIGIN}/images/uploads/${value}`;
 };
 
 export default function AdminDashboardPage() {

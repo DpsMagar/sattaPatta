@@ -248,7 +248,7 @@ public class AdminPromoCodeService {
         if (image == null || image.isBlank()) {
             return null;
         }
-        return imageStorageService.presignedUrl(image);
+        return imageStorageService.publicUrl(image);
     }
 
     private User resolveCurrentUser() {

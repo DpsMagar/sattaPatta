@@ -2,14 +2,11 @@ package com.sattaPatta.Services;
 
 import com.sattaPatta.Config.MinioStorageProperties;
 import io.minio.BucketExistsArgs;
-import io.minio.GetPresignedObjectUrlArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
-import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,7 +21,6 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-@Slf4j
 public class ImageStorageService {
 
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
@@ -57,36 +53,24 @@ public class ImageStorageService {
         return storeImage(file, folder, UUID.randomUUID().toString());
     }
 
-    public String presignedUrl(String objectKey) {
+    public String publicUrl(String objectKey) {
         if (objectKey == null || objectKey.isBlank()) {
             return null;
         }
         if (isPublicUrl(objectKey) || objectKey.startsWith("/images/")) {
             return objectKey;
         }
-        try {
-            MinioClient presignClient = MinioClient.builder()
-                    .endpoint(normalizeEndpoint(properties.effectivePublicEndpoint()))
-                    .credentials(properties.getAccessKey(), properties.getSecretKey())
-                    .region(properties.getRegion())
-                    .build();
-            return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
-                    .method(Method.GET)
-                    .bucket(properties.getBucket())
-                    .object(objectKey)
-                    .expiry(properties.getPresignedExpirySeconds())
-                    .build());
-        } catch (Exception ex) {
-            log.warn("Unable to generate MinIO presigned URL for object '{}': {}", objectKey, ex.getMessage());
-            throw new IllegalStateException("Unable to generate image URL. Please try again.", ex);
-        }
+        String endpoint = normalizeEndpoint(properties.effectivePublicEndpoint());
+        String bucket = trimSlashes(properties.getBucket());
+        String key = trimLeadingSlashes(objectKey);
+        return trimTrailingSlashes(endpoint) + "/" + bucket + "/" + key;
     }
 
     public String resolveImageUrl(String storedValue, String fallback) {
         if (storedValue == null || storedValue.isBlank()) {
             return fallback;
         }
-        return presignedUrl(storedValue);
+        return publicUrl(storedValue);
     }
 
     public String resolveProductImageUrl(String storedValue) {
@@ -103,7 +87,7 @@ public class ImageStorageService {
         if (!storedValue.contains("/")) {
             return "/images/uploads/" + storedValue;
         }
-        return presignedUrl(storedValue);
+        return publicUrl(storedValue);
     }
 
     public void deleteObjectIfManaged(String storedValue) {
@@ -257,5 +241,25 @@ public class ImageStorageService {
             return endpoint;
         }
         return "http://" + endpoint;
+    }
+
+    private String trimTrailingSlashes(String value) {
+        String normalized = value == null ? "" : value.trim();
+        while (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+        return normalized;
+    }
+
+    private String trimLeadingSlashes(String value) {
+        String normalized = value == null ? "" : value.trim();
+        while (normalized.startsWith("/")) {
+            normalized = normalized.substring(1);
+        }
+        return normalized;
+    }
+
+    private String trimSlashes(String value) {
+        return trimTrailingSlashes(trimLeadingSlashes(value));
     }
 }

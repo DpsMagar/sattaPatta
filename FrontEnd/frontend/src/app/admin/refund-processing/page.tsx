@@ -1,20 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { API_BASE, apiFetch, apiJson } from "@/src/lib/api";
+import { apiFetch, apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AdminOrder } from "@/src/lib/types";
-
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
 
 const formatMoney = (value?: number) =>
     value === null || value === undefined ? "-" : `Rs. ${value.toLocaleString("en-IN")}`;
-
-const buildImageUrl = (value?: string | null) => {
-    if (!value) return "/images/product-01.jpg";
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${API_ORIGIN}${value}`;
-    return `${API_ORIGIN}/images/uploads/${value}`;
-};
 
 export default function RefundProcessingPage() {
     const [rows, setRows] = useState<AdminOrder[]>([]);
@@ -95,7 +87,7 @@ export default function RefundProcessingPage() {
                                 {row ? (
                                     <div className="refund-item-cell">
                                         <img
-                                            src={buildImageUrl(row.primaryImage)}
+                                            src={buildImageUrl(row.primaryImage, "/images/product-01.jpg") ?? ""}
                                             alt={row.itemTitle ?? "Refund item"}
                                             className="refund-item-cell__image"
                                         />

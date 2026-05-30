@@ -1,10 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AdminDonation, AdminDonationReport, DonationStatus } from "@/src/lib/types";
-
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
 
 const statusLabels: Record<DonationStatus, string> = {
     REQUESTED: "Requested",
@@ -194,8 +193,7 @@ export default function DonationAdminPage({ title, description, status, report =
         }
     };
 
-    const imageUrl = (row: AdminDonation) =>
-        row.collectionImage ? `${API_ORIGIN}/images/uploads/${row.collectionImage}` : null;
+    const imageUrl = (row: AdminDonation) => buildImageUrl(row.collectionImage);
 
     return (
         <>

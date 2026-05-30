@@ -303,6 +303,6 @@ public class CustomerPromoCodeService {
         if (image == null || image.isBlank()) {
             return null;
         }
-        return imageStorageService.presignedUrl(image);
+        return imageStorageService.publicUrl(image);
     }
 }

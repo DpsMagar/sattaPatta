@@ -1,20 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { HeroSetupTwo, HeroSetupTwoItem, HeroSetupTwoRequest } from "@/src/lib/types";
 
 const defaultHeroSetupTwo: HeroSetupTwo = {
     items: [],
-};
-
-const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
-
-const imageUrl = (value?: string | null) => {
-    if (!value) return "";
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${backendOrigin}${value}`;
-    return `${backendOrigin}/images/uploads/${value}`;
 };
 
 export default function HeroSetupTwoPage() {
@@ -142,7 +134,7 @@ export default function HeroSetupTwoPage() {
                                 disabled={loading}
                             />
                             {files[item.displayOrder] && <span className="file-note">Selected: {files[item.displayOrder]?.name}</span>}
-                            {item.image && <img className="landing-preview" src={imageUrl(item.image)} alt={`${item.header} preview`} />}
+                            {item.image && <img className="landing-preview" src={buildImageUrl(item.image) ?? ""} alt={`${item.header} preview`} />}
                             {!item.image && !files[item.displayOrder] && (
                                 <div className="landing-placeholder">No image selected. Recommended: 700 x 500</div>
                             )}

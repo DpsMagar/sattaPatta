@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { HeroSetup, HeroSetupRequest } from "@/src/lib/types";
 
 const defaultHeroSetup: HeroSetup = {
@@ -11,15 +12,6 @@ const defaultHeroSetup: HeroSetup = {
     landingSubHeadingOne: "",
     landingHeadingTwo: "",
     landingSubHeadingTwo: "",
-};
-
-const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
-
-const imageUrl = (filename?: string | null) => {
-    if (!filename) return "";
-    if (filename.startsWith("http://") || filename.startsWith("https://")) return filename;
-    if (filename.startsWith("/")) return `${backendOrigin}${filename}`;
-    return `${backendOrigin}/images/uploads/${filename}`;
 };
 
 export default function HeroSetupPage() {
@@ -172,7 +164,7 @@ export default function HeroSetupPage() {
                         />
                         {landingImageOneFile && <span className="file-note">Selected: {landingImageOneFile.name}</span>}
                         {settings.landingImageOne && (
-                            <img className="landing-preview" src={imageUrl(settings.landingImageOne)} alt="Landing 1 preview" />
+                            <img className="landing-preview" src={buildImageUrl(settings.landingImageOne) ?? ""} alt="Landing 1 preview" />
                         )}
                         {!settings.landingImageOne && !landingImageOneFile && (
                             <div className="landing-placeholder">No image selected. Recommended: 1600 x 700</div>
@@ -188,7 +180,7 @@ export default function HeroSetupPage() {
                         />
                         {landingImageTwoFile && <span className="file-note">Selected: {landingImageTwoFile.name}</span>}
                         {settings.landingImageTwo && (
-                            <img className="landing-preview" src={imageUrl(settings.landingImageTwo)} alt="Landing 2 preview" />
+                            <img className="landing-preview" src={buildImageUrl(settings.landingImageTwo) ?? ""} alt="Landing 2 preview" />
                         )}
                         {!settings.landingImageTwo && !landingImageTwoFile && (
                             <div className="landing-placeholder">No image selected. Recommended: 1600 x 700</div>

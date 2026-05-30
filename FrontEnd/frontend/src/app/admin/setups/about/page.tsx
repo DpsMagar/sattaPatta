@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AboutSetup, AboutSetupRequest } from "@/src/lib/types";
 
 const defaultAboutSetup: AboutSetup = {
@@ -15,15 +16,6 @@ const defaultAboutSetup: AboutSetup = {
     missionQuote: "",
     missionQuoteAuthor: "",
     missionImage: null,
-};
-
-const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
-
-const imageUrl = (value?: string | null) => {
-    if (!value) return "";
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${backendOrigin}${value}`;
-    return `${backendOrigin}/images/uploads/${value}`;
 };
 
 export default function AboutSetupPage() {
@@ -154,7 +146,7 @@ export default function AboutSetupPage() {
                         <label>Story Image</label>
                         <input type="file" accept="image/*" onChange={(e) => setStoryImageFile(e.target.files?.[0] ?? null)} disabled={loading} />
                         {storyImageFile && <span className="file-note">Selected: {storyImageFile.name}</span>}
-                        {settings.storyImage && <img className="landing-preview" src={imageUrl(settings.storyImage)} alt="Story preview" />}
+                        {settings.storyImage && <img className="landing-preview" src={buildImageUrl(settings.storyImage) ?? ""} alt="Story preview" />}
                     </div>
                 </article>
 
@@ -180,7 +172,7 @@ export default function AboutSetupPage() {
                         <label>Mission Image</label>
                         <input type="file" accept="image/*" onChange={(e) => setMissionImageFile(e.target.files?.[0] ?? null)} disabled={loading} />
                         {missionImageFile && <span className="file-note">Selected: {missionImageFile.name}</span>}
-                        {settings.missionImage && <img className="landing-preview" src={imageUrl(settings.missionImage)} alt="Mission preview" />}
+                        {settings.missionImage && <img className="landing-preview" src={buildImageUrl(settings.missionImage) ?? ""} alt="Mission preview" />}
                     </div>
                 </article>
             </section>

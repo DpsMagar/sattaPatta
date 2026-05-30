@@ -1,21 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { BlogPostItem, BlogPostsResponse } from "@/src/lib/types";
 
 type EditableBlogPost = BlogPostItem & {
     localKey: string;
     imageFile: File | null;
-};
-
-const backendOrigin = API_BASE.replace(/\/api\/?$/, "");
-
-const imageUrl = (value?: string | null) => {
-    if (!value) return "";
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${backendOrigin}${value}`;
-    return `${backendOrigin}/images/uploads/${value}`;
 };
 
 const createEmptyPost = (): EditableBlogPost => ({
@@ -281,7 +273,7 @@ export default function BlogSetupPage() {
                                 disabled={loading}
                             />
                             {post.imageFile && <span className="file-note">Selected: {post.imageFile.name}</span>}
-                            {post.image && <img className="landing-preview" src={imageUrl(post.image)} alt={`${post.title || "Post"} preview`} />}
+                            {post.image && <img className="landing-preview" src={buildImageUrl(post.image) ?? ""} alt={`${post.title || "Post"} preview`} />}
                             {!post.image && !post.imageFile && <div className="landing-placeholder">No image selected.</div>}
                         </div>
                     </article>

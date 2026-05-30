@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { API_BASE, apiJson } from "@/src/lib/api";
+import { apiJson } from "@/src/lib/api";
+import { buildImageUrl } from "@/src/lib/imageUrl";
 import type { AdminPromoCode } from "@/src/lib/types";
 
 type PromoCodeForm = {
@@ -32,15 +33,6 @@ const initialForm: PromoCodeForm = {
     validUntil: "",
     active: true,
     imageFile: null,
-};
-
-const API_ORIGIN = API_BASE.replace(/\/api\/?$/, "");
-
-const resolveImageUrl = (value?: string | null) => {
-    if (!value) return null;
-    if (value.startsWith("http://") || value.startsWith("https://")) return value;
-    if (value.startsWith("/")) return `${API_ORIGIN}${value}`;
-    return `${API_ORIGIN}/images/uploads/${value}`;
 };
 
 const onlyDigits = (value: string) => value.replace(/\D/g, "");
@@ -428,8 +420,8 @@ export default function PromoCodesPage() {
                                 {row?.description && <small>{row.description}</small>}
                             </td>
                             <td>
-                                {row && resolveImageUrl(row.image) ? (
-                                    <img className="promo-thumb" src={resolveImageUrl(row.image) ?? ""} alt={row.title} />
+                                {row && buildImageUrl(row.image) ? (
+                                    <img className="promo-thumb" src={buildImageUrl(row.image) ?? ""} alt={row.title} />
                                 ) : (
                                     <div className="promo-thumb promo-thumb-placeholder">No image</div>
                                 )}

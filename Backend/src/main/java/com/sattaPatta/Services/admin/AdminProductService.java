@@ -90,12 +90,13 @@ public class AdminProductService {
         item.setIsDeleted(false);
 
         Item updated = itemRepository.save(item);
-        ItemVerification verification = itemVerificationRepository.save(ItemVerification.builder()
-                .item(updated)
-                .admin(admin)
-                .approved(ProductAction.APPROVE.equals(action))
-                .remarks(resolveVerificationNotes(action, notes))
-                .build());
+        ItemVerification verification = itemVerificationRepository.findByItemId(updated.getId())
+                .orElseGet(() -> ItemVerification.builder().item(updated).build());
+        verification.setItem(updated);
+        verification.setAdmin(admin);
+        verification.setApproved(ProductAction.APPROVE.equals(action));
+        verification.setRemarks(resolveVerificationNotes(action, notes));
+        verification = itemVerificationRepository.save(verification);
 
         return toResponse(updated, verification);
     }

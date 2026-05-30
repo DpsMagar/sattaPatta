@@ -65,7 +65,11 @@ public class ImageStorageService {
             return objectKey;
         }
         try {
-            return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
+            MinioClient presignClient = MinioClient.builder()
+                    .endpoint(normalizeEndpoint(properties.effectivePublicEndpoint()))
+                    .credentials(properties.getAccessKey(), properties.getSecretKey())
+                    .build();
+            return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(properties.getBucket())
                     .object(objectKey)
@@ -242,5 +246,15 @@ public class ImageStorageService {
 
     private boolean isPublicUrl(String value) {
         return value.startsWith("http://") || value.startsWith("https://");
+    }
+
+    private String normalizeEndpoint(String endpoint) {
+        if (endpoint == null || endpoint.isBlank()) {
+            return endpoint;
+        }
+        if (endpoint.startsWith("http://") || endpoint.startsWith("https://")) {
+            return endpoint;
+        }
+        return "http://" + endpoint;
     }
 }

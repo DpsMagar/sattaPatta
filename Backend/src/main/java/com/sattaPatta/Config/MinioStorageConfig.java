@@ -12,8 +12,18 @@ public class MinioStorageConfig {
     @Bean
     public MinioClient minioClient(MinioStorageProperties properties) {
         return MinioClient.builder()
-                .endpoint(properties.getEndpoint())
+                .endpoint(normalizeEndpoint(properties.getEndpoint()))
                 .credentials(properties.getAccessKey(), properties.getSecretKey())
                 .build();
+    }
+
+    private String normalizeEndpoint(String endpoint) {
+        if (endpoint == null || endpoint.isBlank()) {
+            return endpoint;
+        }
+        if (endpoint.startsWith("http://") || endpoint.startsWith("https://")) {
+            return endpoint;
+        }
+        return "http://" + endpoint;
     }
 }

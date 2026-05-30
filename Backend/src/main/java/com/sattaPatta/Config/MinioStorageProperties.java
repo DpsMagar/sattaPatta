@@ -9,8 +9,16 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "minio")
 public class MinioStorageProperties {
     private String endpoint;
+    private String publicEndpoint;
     private String accessKey;
     private String secretKey;
     private String bucket;
     private int presignedExpirySeconds = 3600;
+
+    public String effectivePublicEndpoint() {
+        if (publicEndpoint == null || publicEndpoint.isBlank()) {
+            return endpoint;
+        }
+        return publicEndpoint;
+    }
 }

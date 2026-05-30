@@ -199,7 +199,7 @@
 						</p>
 
 						<button type="button"
-								class="flex-c-m stext-101 cl0 size-116 bg3 bor14 hov-btn3 p-lr-15 trans-04 pointer js-cart-checkout-btn"
+								class="flex-c-m stext-106 cl6 size-105 bor4 hov-btn3 p-lr-15 trans-04 pointer js-cart-checkout-btn"
 								th:disabled="${!hasAvailableCartItems or !platformSettings.enableKhalti}"
 								th:styleappend="${!hasAvailableCartItems or !platformSettings.enableKhalti} ? 'opacity:0.6;cursor:not-allowed;' : ''">
 							Proceed to Checkout
@@ -243,7 +243,7 @@
 				<button type="button" class="flex-c-m stext-101 cl2 size-107 bor13 p-lr-15 trans-04 compact-terms-secondary js-close-terms-modal">
 					Back
 				</button>
-				<button type="button" class="flex-c-m stext-101 cl0 size-116 bg3 bor14 p-lr-15 trans-04 compact-terms-primary js-confirm-terms-btn" disabled>
+				<button type="button" class="flex-c-m stext-106 cl6 size-105 bor4 hov-btn3 p-lr-15 trans-04 compact-terms-primary js-confirm-terms-btn" disabled>
 					Accept and Continue
 				</button>
 			</div>
@@ -389,6 +389,10 @@
 		.compact-cart-summary .js-cart-checkout-btn {
 			width: 100%;
 		}
+		.compact-cart-summary .js-cart-checkout-btn,
+		.compact-terms-primary {
+			background: #fff;
+		}
 		.table-shopping-cart .column-5 {
 			min-width: 130px;
 		}
@@ -528,7 +532,7 @@
 				flex-direction: column-reverse;
 			}
 			.compact-terms-actions .size-107,
-			.compact-terms-actions .size-116 {
+			.compact-terms-actions .size-105 {
 				width: 100%;
 			}
 		}

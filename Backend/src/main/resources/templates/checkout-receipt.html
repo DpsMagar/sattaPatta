@@ -52,7 +52,7 @@
 
                 <div class="invoice-info-block">
                     <h3>Payment</h3>
-                    <strong>eSewa</strong>
+                    <strong th:text="${receipt.paymentMethodDisplay}">Khalti</strong>
                     <span th:text="${receipt.paymentReference != null and !#strings.isEmpty(receipt.paymentReference) ? receipt.paymentReference : 'Reference unavailable'}">000000</span>
                     <span th:text="${receipt.paidAtDisplay}">10 Apr 2026, 09:30 AM</span>
                 </div>
@@ -93,7 +93,7 @@
                     <strong>NPR 0</strong>
                 </div>
                 <div class="invoice-total-row invoice-total-due">
-                    <span>Total Due</span>
+                    <span>Total Paid</span>
                     <strong th:text="${receipt.totalAmountDisplay}">NPR 0</strong>
                 </div>
             </section>
@@ -108,10 +108,12 @@
         </article>
 
         <div class="invoice-actions" aria-label="Receipt actions">
-            <button type="button" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 invoice-action-btn" onclick="window.print()">
+            <a th:href="@{/checkout/receipt/{sessionUuid}/pdf(sessionUuid=${receipt.sessionUuid})}"
+               class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 invoice-action-btn"
+               download>
                 <i class="zmdi zmdi-download m-r-6"></i>
                 Download PDF
-            </button>
+            </a>
             <a th:href="@{/product}" class="flex-c-m stext-106 cl6 size-105 bor4 pointer hov-btn3 trans-04 invoice-action-btn">
                 Continue Shopping
             </a>

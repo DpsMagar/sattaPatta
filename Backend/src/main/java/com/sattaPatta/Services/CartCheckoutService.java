@@ -392,6 +392,7 @@ public class CartCheckoutService {
                 bundleTransaction.getCustomerPhone(),
                 bundleTransaction.getDeliveryAddress(),
                 bundleTransaction.getDeliveryNote(),
+                displayPaymentMethod(bundleTransaction.getPaymentMethod()),
                 paymentReference,
                 items
         );
@@ -566,6 +567,16 @@ public class CartCheckoutService {
         return "NPR " + (amount == null ? 0 : amount);
     }
 
+    private String displayPaymentMethod(PaymentMethod paymentMethod) {
+        if (paymentMethod == PaymentMethod.KHALTI) {
+            return "Khalti";
+        }
+        if (paymentMethod == PaymentMethod.ESEWA) {
+            return "eSewa";
+        }
+        return paymentMethod == null ? "Payment Gateway" : paymentMethod.name();
+    }
+
     private String buildItemImageUrl(Item item) {
         if (item == null || item.getPrimaryImage() == null || item.getPrimaryImage().isBlank()) {
             return "/images/product-01.jpg";
@@ -618,6 +629,7 @@ public class CartCheckoutService {
             String customerPhone,
             String deliveryAddress,
             String deliveryNote,
+            String paymentMethodDisplay,
             String paymentReference,
             List<CheckoutReceiptLine> items
     ) {

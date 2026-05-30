@@ -2,8 +2,13 @@ package com.sattaPatta.Controller;
 
 import com.sattaPatta.DTO.Customer.CartCheckoutRequest;
 import com.sattaPatta.Services.CartCheckoutService;
+import com.sattaPatta.Services.CheckoutReceiptPdfService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -20,6 +25,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class CheckoutController {
 
     private final CartCheckoutService cartCheckoutService;
+    private final CheckoutReceiptPdfService checkoutReceiptPdfService;
 
     @PostMapping("/checkout/esewa/initiate")
     public String initiateEsewaCheckout(
@@ -126,5 +132,22 @@ public class CheckoutController {
             redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
             return "redirect:/shoping-cart";
         }
+    }
+
+    @GetMapping("/checkout/receipt/{sessionUuid}/pdf")
+    public ResponseEntity<byte[]> downloadCheckoutReceiptPdf(
+            @org.springframework.web.bind.annotation.PathVariable("sessionUuid") String sessionUuid,
+            Authentication authentication
+    ) {
+        var receipt = cartCheckoutService.getCheckoutReceipt(sessionUuid, authentication.getName());
+        byte[] pdf = checkoutReceiptPdfService.generate(receipt);
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(checkoutReceiptPdfService.fileName(receipt))
+                        .build()
+                        .toString())
+                .body(pdf);
     }
 }

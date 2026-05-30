@@ -9,6 +9,7 @@ import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
 import io.minio.http.Method;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +24,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class ImageStorageService {
 
     private static final String UPLOAD_DIR = "src/main/resources/static/images/uploads";
@@ -63,7 +65,6 @@ public class ImageStorageService {
             return objectKey;
         }
         try {
-            ensureBucket();
             return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)
                     .bucket(properties.getBucket())
@@ -71,6 +72,7 @@ public class ImageStorageService {
                     .expiry(properties.getPresignedExpirySeconds())
                     .build());
         } catch (Exception ex) {
+            log.warn("Unable to generate MinIO presigned URL for object '{}': {}", objectKey, ex.getMessage());
             throw new IllegalStateException("Unable to generate image URL. Please try again.", ex);
         }
     }

@@ -533,7 +533,10 @@ public class Item extends BaseEntity {
 
     private Integer itemAge;
 
+    @Column(name = "primary_image", columnDefinition = "TEXT")
     private String primaryImage;
+
+    @Column(name = "secondary_image", columnDefinition = "TEXT")
     private String secondaryImage;
 
     @OneToMany(mappedBy = "item")

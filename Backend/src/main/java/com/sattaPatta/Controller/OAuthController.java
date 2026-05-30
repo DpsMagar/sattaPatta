@@ -128,6 +128,7 @@ public class OAuthController {
         SecurityContext context = SecurityContextHolder.createEmptyContext();
         context.setAuthentication(localAuthentication);
         SecurityContextHolder.setContext(context);
+        request.getSession(true).setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
         securityContextRepository.saveContext(context, request, response);
     }
 }

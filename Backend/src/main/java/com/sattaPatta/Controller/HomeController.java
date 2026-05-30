@@ -386,7 +386,7 @@ public class HomeController {
         }
         model.addAttribute("itemCategories", ItemCategory.values());
         model.addAttribute("itemGenders", ItemGender.values());
-        model.addAttribute("itemTypes", ItemType.values());
+        model.addAttribute("itemTypes", List.of(ItemType.SELL, ItemType.RECYCLE));
         model.addAttribute("items", customerItemService.getMyItems());
         PromoCollectionSummaryDto promoSummary = customerPromoCodeService.getMyPromoSummary();
         model.addAttribute("totalTokens", promoSummary.getWalletTokens());
@@ -709,7 +709,7 @@ public class HomeController {
                         promo.getValidUntil() != null ? "Valid until " + promo.getValidUntil().toLocalDate() : "No expiry set",
                         "Collect Promo",
                         "/promocodes/" + promo.getId(),
-                        null,
+                        promo.getImage(),
                         "promo"
                 ))
                 .toList();

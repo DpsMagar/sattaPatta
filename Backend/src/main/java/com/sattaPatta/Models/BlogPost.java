@@ -85,7 +85,7 @@ public class BlogPost {
     @Column(nullable = false, length = 80)
     private String commentsLabel;
 
-    @Column(length = 255)
+    @Column(columnDefinition = "TEXT")
     private String image;
 
     @Lob

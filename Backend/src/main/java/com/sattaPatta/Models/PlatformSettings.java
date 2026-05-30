@@ -46,7 +46,10 @@ public class PlatformSettings {
     private String instagramUrl;
     private String tiktokUrl;
 
+    @Column(name = "landing_image_one", columnDefinition = "TEXT")
     private String landingImageOne;
+
+    @Column(name = "landing_image_two", columnDefinition = "TEXT")
     private String landingImageTwo;
     private String landingHeadingOne;
     private String landingSubHeadingOne;
@@ -66,6 +69,7 @@ public class PlatformSettings {
     @Lob
     @Column(columnDefinition = "TEXT")
     private String aboutStoryParagraphThree;
+    @Column(name = "about_story_image", columnDefinition = "TEXT")
     private String aboutStoryImage;
     private String aboutMissionTitle;
 
@@ -77,5 +81,6 @@ public class PlatformSettings {
     @Column(columnDefinition = "TEXT")
     private String aboutMissionQuote;
     private String aboutMissionQuoteAuthor;
+    @Column(name = "about_mission_image", columnDefinition = "TEXT")
     private String aboutMissionImage;
 }

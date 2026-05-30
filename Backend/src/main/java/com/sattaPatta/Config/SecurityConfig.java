@@ -110,7 +110,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authenticationProvider(authenticationProvider())
                         .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/account/**", "/shoping-cart", "/shoping-cart/**", "/donate", "/donations").authenticated()
+                        .requestMatchers("/account", "/account/**", "/shoping-cart", "/shoping-cart/**", "/donate", "/donations").authenticated()
                         .requestMatchers(
                                 "/", "/login", "/register", "/verify-email", "/verify-phone",
                                 "/forgot-password", "/verify-reset-otp", "/reset-password",
@@ -135,6 +135,10 @@ public class SecurityConfig {
                          */
                         .requestMatchers(HttpMethod.GET, "/promocodes/**").permitAll()
                         .anyRequest().authenticated()
+                )
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) ->
+                                response.sendRedirect("/login"))
                 )
                 .formLogin(form -> form
                         .loginPage("/login")

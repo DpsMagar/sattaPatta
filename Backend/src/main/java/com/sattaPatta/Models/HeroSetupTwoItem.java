@@ -64,6 +64,6 @@ public class HeroSetupTwoItem {
     @Column(nullable = false, length = 150)
     private String subHeader;
 
-    @Column(length = 255)
+    @Column(columnDefinition = "TEXT")
     private String image;
 }

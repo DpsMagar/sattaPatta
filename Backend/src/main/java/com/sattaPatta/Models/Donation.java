@@ -35,6 +35,7 @@ public class Donation extends BaseEntity {
 
     private Boolean hasShoesOrAccessories;
 
+    @Column(name = "collection_image", columnDefinition = "TEXT")
     private String collectionImage;
 
     private String contactName;

@@ -30,6 +30,7 @@ public class PromoCode extends BaseEntity {
     @Column(length = 500)
     private String description;
 
+    @Column(columnDefinition = "TEXT")
     private String image;
 
     @Enumerated(EnumType.STRING)

@@ -21,7 +21,8 @@ public class CorsConfig {
                 "http://localhost:3001",
                 "https://sattapatta.duckdns.org",
                 "https://stentoriously-steelless-duncan.ngrok-free.dev",
-                "http://40.81.234.245:8080"
+                "http://40.81.234.245:8080",
+                "https://satta-patta.vercel.app"
         ));
 
         config.setAllowCredentials(true);

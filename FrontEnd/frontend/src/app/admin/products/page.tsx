@@ -510,14 +510,18 @@ export default function ProductsPage() {
           align-items: center;
           justify-content: center;
           z-index: 1000;
+          padding: 16px;
         }
         .modal {
           background: #fff;
           width: min(640px, 94vw);
-          border-radius: 20px;
-          padding: 24px;
+          max-height: calc(100dvh - 32px);
+          border-radius: 12px;
           border: 1px solid #e5e7eb;
           box-shadow: 0 40px 80px rgba(15, 23, 42, 0.12);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
         }
         .modal-sm {
           width: min(520px, 92vw);
@@ -526,7 +530,16 @@ export default function ProductsPage() {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 12px;
+          gap: 16px;
+          padding: 16px 24px 12px;
+          border-bottom: 1px solid #eef2f7;
+          flex: 0 0 auto;
+        }
+        .modal-body {
+          padding: 16px 24px;
+          overflow: auto;
+          flex: 1 1 auto;
+          min-height: 0;
         }
         .modal-body label {
           display: block;
@@ -578,7 +591,10 @@ export default function ProductsPage() {
           display: flex;
           justify-content: flex-end;
           gap: 10px;
-          margin-top: 10px;
+          padding: 12px 24px 16px;
+          border-top: 1px solid #eef2f7;
+          background: #fff;
+          flex: 0 0 auto;
         }
         .form-field label {
           display: block;

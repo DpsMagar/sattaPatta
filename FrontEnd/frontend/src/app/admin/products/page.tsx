@@ -114,7 +114,7 @@ export default function ProductsPage() {
             setActionTarget(row.id);
             setError(null);
             const response = await apiJson<AdminProduct>(`/admin/products/${row.id}`, {
-                method: "PATCH",
+                method: "POST",
                 body: JSON.stringify({ action, notes }),
             });
             await loadProducts();

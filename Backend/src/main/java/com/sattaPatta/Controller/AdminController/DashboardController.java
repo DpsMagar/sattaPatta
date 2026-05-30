@@ -76,6 +76,14 @@ public class DashboardController {
         return ResponseEntity.ok(productService.handleAction(id, request.getAction(), request.getNotes()));
     }
 
+    @PostMapping("/products/{id}")
+    public ResponseEntity<AdminProductResponse> moderateProductPost(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductActionRequest request
+    ) {
+        return moderateProduct(id, request);
+    }
+
     @GetMapping("/promocodes")
     public List<AdminPromoCodeResponse> listPromoCodes() {
         return promoCodeService.listPromoCodes();

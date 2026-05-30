@@ -54,6 +54,7 @@ public class CartCheckoutService {
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
     private final ImageStorageService imageStorageService;
+    private final CheckoutNotificationMailService checkoutNotificationMailService;
 
     @Transactional
     public EsewaFormData prepareEsewaCheckout(CartCheckoutRequest request, String username) {
@@ -332,6 +333,11 @@ public class CartCheckoutService {
                 item.setStatus(ItemStatus.SOLD);
             }
         }
+
+        List<Transaction> itemTransactions = sessionTransactions.stream()
+                .filter(transaction -> transaction.getItem() != null)
+                .toList();
+        checkoutNotificationMailService.sendPaymentSuccessNotifications(bundleTransaction, itemTransactions);
 
         cartItemRepository.deleteByUserAndItemIn(bundleTransaction.getBuyer(), purchasedItems);
         return bundleTransaction.getCheckoutSessionUuid();

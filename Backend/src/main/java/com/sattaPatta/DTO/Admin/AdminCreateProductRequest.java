@@ -27,7 +27,6 @@ public class AdminCreateProductRequest {
     @Size(max = 1000, message = "Description must be 1000 characters or less")
     private String description;
 
-    @NotNull(message = "Price is required")
     @Min(value = 0, message = "Price cannot be negative")
     private Integer price;
 

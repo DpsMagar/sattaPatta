@@ -7,9 +7,11 @@ import com.sattaPatta.Enums.ItemType;
 import com.sattaPatta.Enums.PromoCodeType;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.PromoClaim;
+import com.sattaPatta.Models.Recycling;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.PromoClaimRepository;
+import com.sattaPatta.Repositories.RecyclingRepository;
 import com.sattaPatta.Repositories.TokenWalletRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,26 +32,30 @@ public class CustomerItemService {
     private final TokenWalletRepository tokenWalletRepository;
     private final UserRepository userRepository;
     private final PromoClaimRepository promoClaimRepository;
+    private final RecyclingRepository recyclingRepository;
     private final ImageStorageService imageStorageService;
 
+    @Transactional
     public Item createItem(AddItemRequest request) {
         User user = resolveCurrentUser();
 
         String primaryImage = storeImage(request.getPrimaryImageFile(), user, true);
         String secondaryImage = storeImage(request.getSecondaryImageFile(), user, false);
 
-        Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
-        PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
+        Integer normalizedPrice = normalizedPrice(request);
+        PromoClaim selectedPromoClaim = allowsListingPromo(request.getItemType())
+                ? resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId())
+                : null;
 
         Item item = Item.builder()
                 .user(user)
                 .title(request.getTitle())
                 .description(request.getDescription())
                 .price(normalizedPrice)
-                .category(request.getCategory())
-                .customCategory(resolveCustomCategory(request.getCategory(), request.getCustomCategory()))
-                .gender(request.getGender())
-                .itemAge(request.getItemAge())
+                .category(isRecycle(request) ? null : request.getCategory())
+                .customCategory(isRecycle(request) ? null : resolveCustomCategory(request.getCategory(), request.getCustomCategory()))
+                .gender(isRecycle(request) ? null : request.getGender())
+                .itemAge(isRecycle(request) ? null : request.getItemAge())
                 .itemType(request.getItemType())
                 .status(ItemStatus.PENDING_VERIFICATION)
                 .isStore(ItemType.SELL.equals(request.getItemType()))
@@ -59,7 +65,9 @@ public class CustomerItemService {
                 .secondaryImage(secondaryImage)
                 .build();
 
-        return itemRepository.save(item);
+        Item saved = itemRepository.save(item);
+        syncRecyclingRequest(saved, request, "REQUESTED");
+        return saved;
     }
 
     @Transactional
@@ -74,16 +82,18 @@ public class CustomerItemService {
 
         String primaryImage = storeImage(request.getPrimaryImageFile(), user, false);
         String secondaryImage = storeImage(request.getSecondaryImageFile(), user, false);
-        Integer normalizedPrice = ItemType.DONATE.equals(request.getItemType()) ? 0 : request.getPrice();
-        PromoClaim selectedPromoClaim = resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId());
+        Integer normalizedPrice = normalizedPrice(request);
+        PromoClaim selectedPromoClaim = allowsListingPromo(request.getItemType())
+                ? resolveSelectedPromoClaim(user, request.getSelectedPromoClaimId())
+                : null;
 
         item.setTitle(request.getTitle());
         item.setDescription(request.getDescription());
         item.setPrice(normalizedPrice);
-        item.setCategory(request.getCategory());
-        item.setCustomCategory(resolveCustomCategory(request.getCategory(), request.getCustomCategory()));
-        item.setGender(request.getGender());
-        item.setItemAge(request.getItemAge());
+        item.setCategory(isRecycle(request) ? null : request.getCategory());
+        item.setCustomCategory(isRecycle(request) ? null : resolveCustomCategory(request.getCategory(), request.getCustomCategory()));
+        item.setGender(isRecycle(request) ? null : request.getGender());
+        item.setItemAge(isRecycle(request) ? null : request.getItemAge());
         item.setItemType(request.getItemType());
         item.setIsStore(ItemType.SELL.equals(request.getItemType()));
         item.setStatus(ItemStatus.PENDING_VERIFICATION);
@@ -99,7 +109,13 @@ public class CustomerItemService {
             item.setSecondaryImage(secondaryImage);
         }
 
-        return itemRepository.save(item);
+        Item saved = itemRepository.save(item);
+        if (isRecycle(request)) {
+            syncRecyclingRequest(saved, request, "REQUESTED");
+        } else {
+            cancelRecyclingRequestIfPresent(saved);
+        }
+        return saved;
     }
 
     public List<Item> getMyItems() {
@@ -145,6 +161,14 @@ public class CustomerItemService {
     private Item withResolvedImages(Item item) {
         item.setPrimaryImage(imageStorageService.resolveProductImageUrl(item.getPrimaryImage(), null));
         item.setSecondaryImage(imageStorageService.resolveProductImageUrl(item.getSecondaryImage(), null));
+        if (ItemType.RECYCLE.equals(item.getItemType())) {
+            recyclingRepository.findByItem(item).ifPresent(recycling -> {
+                item.setRecycleItemCount(recycling.getItemCount());
+                item.setRecycleApproxWeightKg(recycling.getApproximateWeightKg());
+                item.setRecycleCondition(recycling.getItemCondition());
+                item.setRecycleNotes(recycling.getNotes());
+            });
+        }
         return item;
     }
 
@@ -174,5 +198,56 @@ public class CustomerItemService {
             throw new IllegalStateException("Selected promo code no longer has available free listings.");
         }
         return claim;
+    }
+
+    private Integer normalizedPrice(AddItemRequest request) {
+        if (ItemType.DONATE.equals(request.getItemType()) || ItemType.RECYCLE.equals(request.getItemType())) {
+            return 0;
+        }
+        return request.getPrice();
+    }
+
+    private boolean allowsListingPromo(ItemType itemType) {
+        return !ItemType.RECYCLE.equals(itemType);
+    }
+
+    private boolean isRecycle(AddItemRequest request) {
+        return ItemType.RECYCLE.equals(request.getItemType());
+    }
+
+    private void syncRecyclingRequest(Item item, AddItemRequest request, String status) {
+        if (!isRecycle(request)) {
+            return;
+        }
+        Recycling recycling = recyclingRepository.findByItem(item)
+                .orElseGet(() -> Recycling.builder()
+                        .item(item)
+                        .user(item.getUser())
+                        .creditsAwarded(0)
+                        .build());
+        recycling.setItem(item);
+        recycling.setUser(item.getUser());
+        recycling.setItemCondition(normalizedText(request.getRecycleCondition()));
+        recycling.setItemCount(request.getRecycleItemCount());
+        recycling.setApproximateWeightKg(request.getRecycleApproxWeightKg());
+        recycling.setNotes(normalizedText(request.getRecycleNotes()));
+        recycling.setCreditsAwarded(Math.max(recycling.getCreditsAwarded(), 0));
+        recycling.setStatus(status);
+        recyclingRepository.save(recycling);
+    }
+
+    private void cancelRecyclingRequestIfPresent(Item item) {
+        recyclingRepository.findByItem(item).ifPresent(recycling -> {
+            recycling.setStatus("CANCELLED");
+            recyclingRepository.save(recycling);
+        });
+    }
+
+    private String normalizedText(String value) {
+        if (value == null) {
+            return null;
+        }
+        String normalized = value.trim();
+        return normalized.isEmpty() ? null : normalized;
     }
 }

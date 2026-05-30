@@ -48,6 +48,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpServletRequest;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -401,6 +402,9 @@ public class HomeController {
             RedirectAttributes redirectAttributes
     ) {
         validateCategory("itemForm", itemForm, bindingResult);
+        validateGender("itemForm", itemForm, bindingResult);
+        validateListingPrice("itemForm", itemForm, bindingResult);
+        validateRecycleDetails("itemForm", itemForm, bindingResult);
 
         if (itemForm.getPrimaryImageFile() == null || itemForm.getPrimaryImageFile().isEmpty()) {
             bindingResult.addError(new FieldError("itemForm", "primaryImageFile", "Primary image is required"));
@@ -459,6 +463,9 @@ public class HomeController {
             RedirectAttributes redirectAttributes
     ) {
         validateCategory("editItemForm", itemForm, bindingResult);
+        validateGender("editItemForm", itemForm, bindingResult);
+        validateListingPrice("editItemForm", itemForm, bindingResult);
+        validateRecycleDetails("editItemForm", itemForm, bindingResult);
 
         if (itemForm.getPrimaryImageFile() != null && !itemForm.getPrimaryImageFile().isEmpty()) {
             String contentType = itemForm.getPrimaryImageFile().getContentType();
@@ -546,6 +553,10 @@ public class HomeController {
     }
 
     private void validateCategory(String objectName, AddItemRequest itemForm, BindingResult bindingResult) {
+        if (ItemType.RECYCLE.equals(itemForm.getItemType())) {
+            return;
+        }
+
         if (itemForm.getCategory() == null) {
             bindingResult.addError(new FieldError(objectName, "category", "Category is required"));
             return;
@@ -555,6 +566,36 @@ public class HomeController {
             if (itemForm.getCustomCategory() == null || itemForm.getCustomCategory().isBlank()) {
                 bindingResult.addError(new FieldError(objectName, "customCategory", "Please specify the category"));
             }
+        }
+    }
+
+    private void validateGender(String objectName, AddItemRequest itemForm, BindingResult bindingResult) {
+        if (ItemType.RECYCLE.equals(itemForm.getItemType())) {
+            return;
+        }
+        if (itemForm.getGender() == null) {
+            bindingResult.addError(new FieldError(objectName, "gender", "Please select the intended gender"));
+        }
+    }
+
+    private void validateListingPrice(String objectName, AddItemRequest itemForm, BindingResult bindingResult) {
+        if (ItemType.SELL.equals(itemForm.getItemType()) && itemForm.getPrice() == null) {
+            bindingResult.addError(new FieldError(objectName, "price", "Price is required"));
+        }
+    }
+
+    private void validateRecycleDetails(String objectName, AddItemRequest itemForm, BindingResult bindingResult) {
+        if (!ItemType.RECYCLE.equals(itemForm.getItemType())) {
+            return;
+        }
+        if (itemForm.getRecycleItemCount() == null || itemForm.getRecycleItemCount() < 1) {
+            bindingResult.addError(new FieldError(objectName, "recycleItemCount", "Approximate clothes count is required"));
+        }
+        if (itemForm.getRecycleApproxWeightKg() == null || itemForm.getRecycleApproxWeightKg().compareTo(BigDecimal.ZERO) <= 0) {
+            bindingResult.addError(new FieldError(objectName, "recycleApproxWeightKg", "Approximate clothes weight is required"));
+        }
+        if (itemForm.getRecycleCondition() == null || itemForm.getRecycleCondition().isBlank()) {
+            bindingResult.addError(new FieldError(objectName, "recycleCondition", "Clothes condition is required"));
         }
     }
 

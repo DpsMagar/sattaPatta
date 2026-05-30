@@ -50,6 +50,15 @@ public class ListingChargeService {
             item.setListingChargeAppliedAt(LocalDateTime.now());
             return;
         }
+        if (item.getItemType() == com.sattaPatta.Enums.ItemType.RECYCLE) {
+            item.setListingTokenCost(0);
+            item.setPromoTokensUsed(0);
+            item.setWalletTokensUsed(0);
+            item.setFreeListingsUsed(0);
+            item.setSelectedPromoClaim(null);
+            item.setListingChargeAppliedAt(LocalDateTime.now());
+            return;
+        }
 
         int requiredTokens = Math.max(loadSettings().getTokensPerListing(), 0);
         if (requiredTokens == 0) {

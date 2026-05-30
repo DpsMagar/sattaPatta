@@ -64,21 +64,29 @@
                         </div>
                         <div class="listing-form-grid">
                             <div class="field-group">
+                                <label>Listing Type<span class="required-star">*</span></label>
+                                <select class="stext-111 cl2" id="itemType" required th:field="*{itemType}">
+                                    <option th:each="type : ${itemTypes}" th:value="${type}" th:text="${type}">SELL</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('itemType')}" th:errors="*{itemType}">Type error</span>
+                            </div>
+
+                            <div class="field-group">
                                 <label>Item Title<span class="required-star">*</span></label>
                                 <input class="stext-111 cl2" type="text" placeholder="Item Title" required maxlength="120" th:field="*{title}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</span>
                             </div>
 
-                            <div class="field-group">
+                            <div class="field-group js-sell-field">
                                 <label>Category<span class="required-star">*</span></label>
-                                <select class="stext-111 cl2" id="categorySelect" required th:field="*{category}">
+                                <select class="stext-111 cl2" id="categorySelect" required data-required-for="sell" th:field="*{category}">
                                     <option value="">Select category</option>
                                     <option th:each="cat : ${itemCategories}" th:value="${cat}" th:text="${cat.label}">Jacket</option>
                                 </select>
                                 <span class="error-chip" th:if="${#fields.hasErrors('category')}" th:errors="*{category}">Category error</span>
                             </div>
 
-                            <div class="field-group" id="customCategoryWrap" style="display:none;">
+                            <div class="field-group js-sell-field" id="customCategoryWrap" style="display:none;">
                                 <label>Custom Category</label>
                                 <input class="stext-111 cl2" type="text" placeholder="Specify category" maxlength="100" th:field="*{customCategory}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('customCategory')}" th:errors="*{customCategory}">Custom category error</span>
@@ -90,37 +98,59 @@
                                 <span class="error-chip" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Description error</span>
                             </div>
 
-                            <div class="field-group">
+                            <div class="field-group js-sell-field">
                                 <label>Gender<span class="required-star">*</span></label>
-                                <select class="stext-111 cl2" required th:field="*{gender}">
+                                <select class="stext-111 cl2" required data-required-for="sell" th:field="*{gender}">
                                     <option value="" disabled selected>Select gender</option>
                                     <option th:each="gender : ${itemGenders}" th:value="${gender}" th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
                                 </select>
                                 <span class="error-chip" th:if="${#fields.hasErrors('gender')}" th:errors="*{gender}">Gender error</span>
                             </div>
 
-                            <div class="field-group">
-                                <label>Listing Type<span class="required-star">*</span></label>
-                                <select class="stext-111 cl2" id="itemType" required th:field="*{itemType}">
-                                    <option th:each="type : ${itemTypes}" th:value="${type}" th:text="${type}">SELL</option>
-                                </select>
-                                <span class="error-chip" th:if="${#fields.hasErrors('itemType')}" th:errors="*{itemType}">Type error</span>
-                            </div>
-
-                            <div class="field-group">
+                            <div class="field-group js-sell-field">
                                 <label>Price (NPR)<span class="required-star">*</span></label>
-                                <input class="stext-111 cl2" id="price" type="number" min="0" step="1" inputmode="numeric" data-integer-input required placeholder="Price" th:field="*{price}">
+                                <input class="stext-111 cl2" id="price" type="number" min="0" step="1" inputmode="numeric" data-integer-input data-required-for="sell" placeholder="Price" th:field="*{price}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('price')}" th:errors="*{price}">Price error</span>
                             </div>
 
-                            <div class="field-group">
+                            <div class="field-group js-sell-field">
                                 <label>Item Age (months)</label>
                                 <input class="stext-111 cl2" type="number" min="0" step="1" inputmode="numeric" data-integer-input placeholder="Item age" th:field="*{itemAge}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('itemAge')}" th:errors="*{itemAge}">Item age error</span>
                             </div>
 
+                            <div class="field-group js-recycle-field" style="display:none;">
+                                <label>Approx. Clothes Count<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="number" min="1" step="1" inputmode="numeric" data-integer-input data-required-for="recycle" placeholder="Number of pieces" th:field="*{recycleItemCount}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('recycleItemCount')}" th:errors="*{recycleItemCount}">Count error</span>
+                            </div>
+
+                            <div class="field-group js-recycle-field" style="display:none;">
+                                <label>Approx. Weight (kg)<span class="required-star">*</span></label>
+                                <input class="stext-111 cl2" type="number" min="0.1" step="0.1" inputmode="decimal" data-required-for="recycle" placeholder="Weight in kg" th:field="*{recycleApproxWeightKg}">
+                                <span class="error-chip" th:if="${#fields.hasErrors('recycleApproxWeightKg')}" th:errors="*{recycleApproxWeightKg}">Weight error</span>
+                            </div>
+
+                            <div class="field-group js-recycle-field" style="display:none;">
+                                <label>Clothes Condition<span class="required-star">*</span></label>
+                                <select class="stext-111 cl2" data-required-for="recycle" th:field="*{recycleCondition}">
+                                    <option value="">Select condition</option>
+                                    <option value="Clean and wearable">Clean and wearable</option>
+                                    <option value="Needs washing">Needs washing</option>
+                                    <option value="Mixed condition">Mixed condition</option>
+                                    <option value="Damaged or worn">Damaged or worn</option>
+                                </select>
+                                <span class="error-chip" th:if="${#fields.hasErrors('recycleCondition')}" th:errors="*{recycleCondition}">Condition error</span>
+                            </div>
+
+                            <div class="field-group field-wide js-recycle-field" style="display:none;">
+                                <label>Recycle Notes</label>
+                                <textarea class="stext-111 cl2" placeholder="Mention fabric type, stains, damaged pieces, or pickup notes" maxlength="800" th:field="*{recycleNotes}"></textarea>
+                                <span class="error-chip" th:if="${#fields.hasErrors('recycleNotes')}" th:errors="*{recycleNotes}">Recycle notes error</span>
+                            </div>
+
                             <div class="field-group">
-                                <label>Primary Image</label>
+                                <label>Primary Image<span class="required-star">*</span></label>
                                 <input class="stext-111 cl2" type="file" accept="image/*" th:field="*{primaryImageFile}">
                                 <span class="error-chip" th:if="${#fields.hasErrors('primaryImageFile')}" th:errors="*{primaryImageFile}">Primary image error</span>
                             </div>
@@ -174,14 +204,15 @@
                                     <span class="listing-title" th:text="${item.title}">Item title</span>
                                 </td>
                                 <td class="column-3">
-                                    <span class="listing-meta" th:text="${item.categoryDisplay}">Jacket</span>
+                                    <span class="listing-meta" th:text="${item.itemType != null and item.itemType.name() == 'RECYCLE' ? 'Recycle request' : item.categoryDisplay}">Jacket</span>
                                 </td>
                                 <td class="column-4">
                                     <span class="listing-meta" th:text="${item.itemType}">SELL</span>
                                 </td>
                                 <td class="column-5">
                                     <span th:if="${item.itemType != null and item.itemType.name() == 'DONATE'}">Free</span>
-                                    <span th:if="${item.itemType == null or item.itemType.name() != 'DONATE'}" th:text="|NPR ${item.price}|">NPR 0</span>
+                                    <span th:if="${item.itemType != null and item.itemType.name() == 'RECYCLE'}">Recycle</span>
+                                    <span th:if="${item.itemType == null or (item.itemType.name() != 'DONATE' and item.itemType.name() != 'RECYCLE')}" th:text="|NPR ${item.price}|">NPR 0</span>
                                 </td>
                                 <td class="column-6"><span class="status-pill" th:text="${item.status}">PENDING</span></td>
                                 <td class="column-7" th:text="${#temporals.format(item.createdAt, 'dd MMM yyyy')}">12 Mar 2026</td>
@@ -215,38 +246,6 @@
 
                                         <div class="listing-form-grid edit-form-grid">
                                             <div class="field-group">
-                                                <label>Item Title<span class="required-star">*</span></label>
-                                                <input class="stext-111 cl2" type="text" name="title" th:value="${item.title}" required maxlength="120">
-                                            </div>
-
-                                            <div class="field-group">
-                                                <label>Category<span class="required-star">*</span></label>
-                                                <select class="stext-111 cl2 js-edit-category" name="category" required>
-                                                    <option value="">Select category</option>
-                                                    <option th:each="cat : ${itemCategories}"
-                                                            th:value="${cat}"
-                                                            th:selected="${item.category == cat}"
-                                                            th:text="${cat.label}">Jacket</option>
-                                                </select>
-                                            </div>
-
-                                            <div class="field-group js-edit-custom-category-wrap"
-                                                 th:style="${item.category != null and item.category.name() == 'OTHER'} ? '' : 'display:none;'">
-                                                <label>Custom Category</label>
-                                                <input class="stext-111 cl2" type="text" name="customCategory" placeholder="Specify category" maxlength="100" th:value="${item.customCategory}">
-                                            </div>
-
-                                            <div class="field-group">
-                                                <label>Gender<span class="required-star">*</span></label>
-                                                <select class="stext-111 cl2" name="gender" required>
-                                                    <option th:each="gender : ${itemGenders}"
-                                                            th:value="${gender}"
-                                                            th:selected="${item.gender == gender}"
-                                                            th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
-                                                </select>
-                                            </div>
-
-                                            <div class="field-group">
                                                 <label>Listing Type<span class="required-star">*</span></label>
                                                 <select class="stext-111 cl2 js-edit-item-type" name="itemType" required>
                                                     <option th:each="type : ${itemTypes}"
@@ -257,13 +256,71 @@
                                             </div>
 
                                             <div class="field-group">
-                                                <label>Price (NPR)<span class="required-star">*</span></label>
-                                                <input class="stext-111 cl2 js-edit-price" type="number" min="0" step="1" inputmode="numeric" data-integer-input name="price" th:value="${item.price}" required>
+                                                <label>Item Title<span class="required-star">*</span></label>
+                                                <input class="stext-111 cl2" type="text" name="title" th:value="${item.title}" required maxlength="120">
                                             </div>
 
-                                            <div class="field-group">
+                                            <div class="field-group js-edit-sell-field">
+                                                <label>Category<span class="required-star">*</span></label>
+                                                <select class="stext-111 cl2 js-edit-category" name="category" required data-required-for="sell">
+                                                    <option value="">Select category</option>
+                                                    <option th:each="cat : ${itemCategories}"
+                                                            th:value="${cat}"
+                                                            th:selected="${item.category == cat}"
+                                                            th:text="${cat.label}">Jacket</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group js-edit-sell-field js-edit-custom-category-wrap"
+                                                 th:style="${item.category != null and item.category.name() == 'OTHER'} ? '' : 'display:none;'">
+                                                <label>Custom Category</label>
+                                                <input class="stext-111 cl2" type="text" name="customCategory" placeholder="Specify category" maxlength="100" th:value="${item.customCategory}">
+                                            </div>
+
+                                            <div class="field-group js-edit-sell-field">
+                                                <label>Gender<span class="required-star">*</span></label>
+                                                <select class="stext-111 cl2" name="gender" required data-required-for="sell">
+                                                    <option th:each="gender : ${itemGenders}"
+                                                            th:value="${gender}"
+                                                            th:selected="${item.gender == gender}"
+                                                            th:text="${#strings.capitalize(gender.name().toLowerCase())}">Unisex</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group js-edit-sell-field">
+                                                <label>Price (NPR)<span class="required-star">*</span></label>
+                                                <input class="stext-111 cl2 js-edit-price" type="number" min="0" step="1" inputmode="numeric" data-integer-input data-required-for="sell" name="price" th:value="${item.price}">
+                                            </div>
+
+                                            <div class="field-group js-edit-sell-field">
                                                 <label>Item Age (months)</label>
                                                 <input class="stext-111 cl2" type="number" min="0" step="1" inputmode="numeric" data-integer-input name="itemAge" th:value="${item.itemAge}">
+                                            </div>
+
+                                            <div class="field-group js-edit-recycle-field" style="display:none;">
+                                                <label>Approx. Clothes Count<span class="required-star">*</span></label>
+                                                <input class="stext-111 cl2" type="number" min="1" step="1" inputmode="numeric" data-integer-input data-required-for="recycle" name="recycleItemCount" placeholder="Number of pieces" th:value="${item.recycleItemCount}">
+                                            </div>
+
+                                            <div class="field-group js-edit-recycle-field" style="display:none;">
+                                                <label>Approx. Weight (kg)<span class="required-star">*</span></label>
+                                                <input class="stext-111 cl2" type="number" min="0.1" step="0.1" inputmode="decimal" data-required-for="recycle" name="recycleApproxWeightKg" placeholder="Weight in kg" th:value="${item.recycleApproxWeightKg}">
+                                            </div>
+
+                                            <div class="field-group js-edit-recycle-field" style="display:none;">
+                                                <label>Clothes Condition<span class="required-star">*</span></label>
+                                                <select class="stext-111 cl2" data-required-for="recycle" name="recycleCondition">
+                                                    <option value="">Select condition</option>
+                                                    <option value="Clean and wearable" th:selected="${item.recycleCondition == 'Clean and wearable'}">Clean and wearable</option>
+                                                    <option value="Needs washing" th:selected="${item.recycleCondition == 'Needs washing'}">Needs washing</option>
+                                                    <option value="Mixed condition" th:selected="${item.recycleCondition == 'Mixed condition'}">Mixed condition</option>
+                                                    <option value="Damaged or worn" th:selected="${item.recycleCondition == 'Damaged or worn'}">Damaged or worn</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="field-group field-wide js-edit-recycle-field" style="display:none;">
+                                                <label>Recycle Notes</label>
+                                                <textarea class="stext-111 cl2" name="recycleNotes" placeholder="Mention fabric type, stains, damaged pieces, or pickup notes" maxlength="800" th:text="${item.recycleNotes}"></textarea>
                                             </div>
 
                                             <div class="field-group field-wide">
@@ -524,28 +581,52 @@
                 });
             }
 
-            const syncPrice = () => {
-                if (!typeSelect || !priceInput) return;
-                const donate = typeSelect.value === "DONATE";
-                priceInput.readOnly = donate;
-                if (donate) {
-                    priceInput.value = "0";
-                }
+            const setGroupEnabled = (group, enabled) => {
+                group.querySelectorAll("input, select, textarea").forEach((field) => {
+                    field.disabled = !enabled;
+                    if (field.dataset.requiredFor) {
+                        field.required = enabled;
+                    }
+                });
             };
-
-            if (typeSelect) {
-                typeSelect.addEventListener("change", syncPrice);
-                syncPrice();
-            }
 
             const syncCategory = () => {
                 if (!categorySelect || !customCategoryWrap) return;
-                const isOther = categorySelect.value === "OTHER";
+                const isRecycle = typeSelect && typeSelect.value === "RECYCLE";
+                const isOther = categorySelect.value === "OTHER" && !isRecycle;
                 customCategoryWrap.style.display = isOther ? "block" : "none";
+                setGroupEnabled(customCategoryWrap, isOther);
             };
             if (categorySelect) {
                 categorySelect.addEventListener("change", syncCategory);
                 syncCategory();
+            }
+
+            const syncListingFlow = () => {
+                if (!typeSelect) return;
+                const isRecycle = typeSelect.value === "RECYCLE";
+                document.querySelectorAll("#itemFormPanel .js-sell-field").forEach((group) => {
+                    const isCustomCategory = group.id === "customCategoryWrap";
+                    if (isCustomCategory) {
+                        syncCategory();
+                        return;
+                    }
+                    group.style.display = isRecycle ? "none" : "";
+                    setGroupEnabled(group, !isRecycle);
+                });
+                document.querySelectorAll("#itemFormPanel .js-recycle-field").forEach((group) => {
+                    group.style.display = isRecycle ? "" : "none";
+                    setGroupEnabled(group, isRecycle);
+                });
+                if (priceInput && isRecycle) {
+                    priceInput.value = "0";
+                }
+                syncCategory();
+            };
+
+            if (typeSelect) {
+                typeSelect.addEventListener("change", syncListingFlow);
+                syncListingFlow();
             }
 
             editButtons.forEach((button) => {
@@ -568,23 +649,38 @@
                 const editCategorySelect = form.querySelector(".js-edit-category");
                 const editCustomCategoryWrap = form.querySelector(".js-edit-custom-category-wrap");
 
-                const syncEditPrice = () => {
-                    if (!editTypeSelect || !editPriceInput) return;
-                    const donate = editTypeSelect.value === "DONATE";
-                    editPriceInput.readOnly = donate;
-                    if (donate) {
-                        editPriceInput.value = "0";
-                    }
-                };
-
                 const syncEditCategory = () => {
                     if (!editCategorySelect || !editCustomCategoryWrap) return;
-                    editCustomCategoryWrap.style.display = editCategorySelect.value === "OTHER" ? "block" : "none";
+                    const isRecycle = editTypeSelect && editTypeSelect.value === "RECYCLE";
+                    const isOther = editCategorySelect.value === "OTHER" && !isRecycle;
+                    editCustomCategoryWrap.style.display = isOther ? "block" : "none";
+                    setGroupEnabled(editCustomCategoryWrap, isOther);
+                };
+
+                const syncEditListingFlow = () => {
+                    if (!editTypeSelect) return;
+                    const isRecycle = editTypeSelect.value === "RECYCLE";
+                    form.querySelectorAll(".js-edit-sell-field").forEach((group) => {
+                        if (group.classList.contains("js-edit-custom-category-wrap")) {
+                            syncEditCategory();
+                            return;
+                        }
+                        group.style.display = isRecycle ? "none" : "";
+                        setGroupEnabled(group, !isRecycle);
+                    });
+                    form.querySelectorAll(".js-edit-recycle-field").forEach((group) => {
+                        group.style.display = isRecycle ? "" : "none";
+                        setGroupEnabled(group, isRecycle);
+                    });
+                    if (editPriceInput && isRecycle) {
+                        editPriceInput.value = "0";
+                    }
+                    syncEditCategory();
                 };
 
                 if (editTypeSelect) {
-                    editTypeSelect.addEventListener("change", syncEditPrice);
-                    syncEditPrice();
+                    editTypeSelect.addEventListener("change", syncEditListingFlow);
+                    syncEditListingFlow();
                 }
                 if (editCategorySelect) {
                     editCategorySelect.addEventListener("change", syncEditCategory);

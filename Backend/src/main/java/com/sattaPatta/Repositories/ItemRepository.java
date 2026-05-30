@@ -55,6 +55,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
                     LEFT JOIN users u ON u.id = i.user_id
                     WHERE i.is_deleted = false
                       AND i.status = 'VERIFIED'
+                      AND (i.item_type IS NULL OR i.item_type <> 'RECYCLE')
                       AND (:sellerName IS NULL OR LOWER(COALESCE(u.username, '')) <> LOWER(:sellerName))
                       AND (
                           :collection = 'all'

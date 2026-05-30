@@ -18,6 +18,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -130,7 +131,8 @@ import java.util.List;
                     ELSE 'Other'
                 END AS category,
                 owner.username AS sellerName,
-                CASE 
+                CASE
+                    WHEN i.item_type IS NOT NULL THEN i.item_type
                     WHEN i.is_store = true THEN 'SELL'
                     ELSE 'DONATE'
                 END AS type,
@@ -216,6 +218,7 @@ import java.util.List;
             LEFT JOIN users u ON u.id = i.user_id
             WHERE i.is_deleted = false
               AND i.status = 'VERIFIED'
+              AND (i.item_type IS NULL OR i.item_type <> 'RECYCLE')
             ORDER BY i.created_at DESC
         """
 )
@@ -272,6 +275,7 @@ import java.util.List;
             LEFT JOIN users u ON u.id = i.user_id
             WHERE i.is_deleted = false
               AND i.status = 'VERIFIED'
+              AND (i.item_type IS NULL OR i.item_type <> 'RECYCLE')
               AND (:sellerName IS NULL OR LOWER(COALESCE(u.username, '')) <> LOWER(:sellerName))
               AND (
                   :collection = 'all'
@@ -358,6 +362,7 @@ import java.util.List;
             WHERE i.id = :itemId
               AND i.is_deleted = false
               AND i.status = 'VERIFIED'
+              AND (i.item_type IS NULL OR i.item_type <> 'RECYCLE')
             LIMIT 1
         """
 )
@@ -472,6 +477,7 @@ import java.util.List;
             FROM items i
             WHERE i.status = 'VERIFIED'
               AND i.is_deleted = false
+              AND (i.item_type IS NULL OR i.item_type <> 'RECYCLE')
             GROUP BY
                 CASE
                     WHEN i.category = 'OTHER' THEN COALESCE(NULLIF(i.custom_category, ''), 'Other')
@@ -559,6 +565,18 @@ public class Item extends BaseEntity {
     private Integer freeListingsUsed;
 
     private LocalDateTime listingChargeAppliedAt;
+
+    @Transient
+    private Integer recycleItemCount;
+
+    @Transient
+    private BigDecimal recycleApproxWeightKg;
+
+    @Transient
+    private String recycleCondition;
+
+    @Transient
+    private String recycleNotes;
 
     public String getCategoryDisplay() {
         if (ItemCategory.OTHER.equals(category)) {

@@ -155,7 +155,7 @@ public class AdminDashboardService {
             String status = item.getStatus() != null ? item.getStatus().name() : ItemStatus.PENDING_VERIFICATION.name();
             String title = item.getTitle() != null ? item.getTitle() : "New listing";
             String desc = (item.getUser() != null ? item.getUser().getUsername() : "Seller") +
-                    " listed a " + (item.getItemType() == ItemType.DONATE ? "donation" : "sale") + " item";
+                    " listed a " + (item.getItemType() == ItemType.RECYCLE ? "recycle" : item.getItemType() == ItemType.DONATE ? "donation" : "sale") + " item";
             entries.add(new ActivityEntry(item.getCreatedAt(), title, desc, status));
         });
 

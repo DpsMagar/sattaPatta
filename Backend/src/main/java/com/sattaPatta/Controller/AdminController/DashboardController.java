@@ -10,6 +10,10 @@ import com.sattaPatta.DTO.Admin.AdminOrderResponse;
 import com.sattaPatta.DTO.Admin.AdminProductResponse;
 import com.sattaPatta.DTO.Admin.AdminPromoCodeResponse;
 import com.sattaPatta.DTO.Admin.AdminPromoReportResponse;
+import com.sattaPatta.DTO.Admin.AdminRecycleActionRequest;
+import com.sattaPatta.DTO.Admin.AdminRecycleReportResponse;
+import com.sattaPatta.DTO.Admin.AdminRecycleResponse;
+import com.sattaPatta.DTO.Admin.AdminRecycleUpdateRequest;
 import com.sattaPatta.DTO.Admin.AdminTokenReportResponse;
 import com.sattaPatta.DTO.Admin.AdminUserResponse;
 import com.sattaPatta.DTO.Admin.DashboardOverviewResponse;
@@ -22,6 +26,7 @@ import com.sattaPatta.Services.admin.AdminDonationService;
 import com.sattaPatta.Services.admin.AdminOrderService;
 import com.sattaPatta.Services.admin.AdminProductService;
 import com.sattaPatta.Services.admin.AdminPromoCodeService;
+import com.sattaPatta.Services.admin.AdminRecycleService;
 import com.sattaPatta.Services.admin.AdminTokenReportService;
 import com.sattaPatta.Services.admin.AdminUserService;
 import jakarta.validation.Valid;
@@ -51,6 +56,7 @@ public class DashboardController {
     private final AdminTokenReportService tokenReportService;
     private final AdminUserService userService;
     private final AdminDonationService donationService;
+    private final AdminRecycleService recycleService;
     private final AdminPromoCodeService promoCodeService;
 
     @GetMapping("/dashboard/overview")
@@ -161,6 +167,34 @@ public class DashboardController {
             @Valid @RequestBody AdminDonationActionRequest request
     ) {
         return ResponseEntity.ok(donationService.applyAction(id, request.getAction()));
+    }
+
+    @GetMapping("/recycling")
+    public List<AdminRecycleResponse> listRecycling(
+            @RequestParam(value = "status", required = false) String status
+    ) {
+        return recycleService.listRecycling(status);
+    }
+
+    @GetMapping("/recycling/report")
+    public AdminRecycleReportResponse recyclingReport() {
+        return recycleService.buildReport();
+    }
+
+    @PatchMapping("/recycling/{id}")
+    public ResponseEntity<AdminRecycleResponse> updateRecycling(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminRecycleUpdateRequest request
+    ) {
+        return ResponseEntity.ok(recycleService.updateRecycling(id, request));
+    }
+
+    @PostMapping("/recycling/{id}/actions")
+    public ResponseEntity<AdminRecycleResponse> actionRecycling(
+            @PathVariable Long id,
+            @Valid @RequestBody AdminRecycleActionRequest request
+    ) {
+        return ResponseEntity.ok(recycleService.applyAction(id, request.getAction()));
     }
 
     @PatchMapping("/orders/{id}")

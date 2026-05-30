@@ -50,7 +50,7 @@ export type AdminProduct = {
     primaryImage?: string | null;
     secondaryImage?: string | null;
     seller: string;
-    listingType: "SELL" | "DONATE";
+    listingType: "SELL" | "DONATE" | "RECYCLE";
     price: number;
     status: string;
     createdAt: string;
@@ -121,7 +121,7 @@ export type AdminOrder = {
     id: number;
     buyer: string;
     seller: string;
-    listingType: "SELL" | "DONATE";
+    listingType: "SELL" | "DONATE" | "RECYCLE";
     itemTitle?: string | null;
     primaryImage?: string | null;
     secondaryImage?: string | null;
@@ -174,6 +174,41 @@ export type AdminDonation = {
 };
 
 export type DonationStatus = "REQUESTED" | "PICKUP_PENDING" | "DONATION_PENDING" | "COMPLETED" | "REJECTED";
+
+export type AdminRecycle = {
+    id: number;
+    itemId?: number | null;
+    recyclerName: string;
+    recyclerPhone?: string | null;
+    title: string;
+    description?: string | null;
+    primaryImage?: string | null;
+    secondaryImage?: string | null;
+    itemCount?: number | null;
+    approximateWeightKg?: number | null;
+    itemCondition?: string | null;
+    notes?: string | null;
+    adminNotes?: string | null;
+    status: RecycleStatus;
+    creditsAwarded?: number | null;
+    requestedAt: string;
+    updatedAt?: string | null;
+};
+
+export type RecycleStatus = "REQUESTED" | "PICKUP_PENDING" | "RECYCLING_PENDING" | "COMPLETED" | "REJECTED" | "CANCELLED";
+
+export type AdminRecycleReport = {
+    totalRequests: number;
+    requested: number;
+    pickupPending: number;
+    recyclingPending: number;
+    completed: number;
+    rejected: number;
+    totalItems: number;
+    totalWeightKg: number;
+    estimatedCredits: number;
+    recentRecycling: AdminRecycle[];
+};
 
 export type AdminDonationReport = {
     totalRequests: number;

@@ -10,9 +10,11 @@ import com.sattaPatta.Enums.ProductAction;
 import com.sattaPatta.Enums.Role;
 import com.sattaPatta.Models.Item;
 import com.sattaPatta.Models.ItemVerification;
+import com.sattaPatta.Models.Recycling;
 import com.sattaPatta.Models.User;
 import com.sattaPatta.Repositories.ItemRepository;
 import com.sattaPatta.Repositories.ItemVerificationRepository;
+import com.sattaPatta.Repositories.RecyclingRepository;
 import com.sattaPatta.Repositories.UserRepository;
 import com.sattaPatta.Services.ImageStorageService;
 import com.sattaPatta.Services.ListingChargeService;
@@ -31,6 +33,7 @@ public class AdminProductService {
 
     private final ItemRepository itemRepository;
     private final ItemVerificationRepository itemVerificationRepository;
+    private final RecyclingRepository recyclingRepository;
     private final UserRepository userRepository;
     private final ListingChargeService listingChargeService;
     private final ImageStorageService imageStorageService;
@@ -45,8 +48,13 @@ public class AdminProductService {
     @Transactional
     public AdminProductResponse createProduct(AdminCreateProductRequest request) {
         User owner = resolveOwner(request.getSellerPhone());
+        if (ItemType.SELL.equals(request.getListingType()) && request.getPrice() == null) {
+            throw new IllegalArgumentException("Price is required for sell listings");
+        }
 
-        int normalizedPrice = ItemType.DONATE.equals(request.getListingType()) ? 0 : request.getPrice();
+        int normalizedPrice = ItemType.DONATE.equals(request.getListingType()) || ItemType.RECYCLE.equals(request.getListingType())
+                ? 0
+                : request.getPrice();
 
         Item item = Item.builder()
                 .user(owner)
@@ -83,6 +91,7 @@ public class AdminProductService {
             case APPROVE -> {
                 listingChargeService.applyApprovalCharge(item);
                 item.setStatus(ItemStatus.VERIFIED);
+                syncRecyclingRecordIfNeeded(item);
             }
             case REJECT -> item.setStatus(ItemStatus.REMOVED);
             default -> throw new IllegalArgumentException("Unsupported action");
@@ -159,6 +168,31 @@ public class AdminProductService {
             return item.getItemType().name();
         }
         return Boolean.TRUE.equals(item.getIsStore()) ? ItemType.SELL.name() : ItemType.DONATE.name();
+    }
+
+    private void syncRecyclingRecordIfNeeded(Item item) {
+        if (!ItemType.RECYCLE.equals(item.getItemType())) {
+            return;
+        }
+        Recycling recycling = recyclingRepository.findByItem(item)
+                .orElseGet(() -> Recycling.builder()
+                        .item(item)
+                        .user(item.getUser())
+                        .creditsAwarded(0)
+                        .build());
+        recycling.setItem(item);
+        recycling.setUser(item.getUser());
+        if (recycling.getItemCondition() == null || recycling.getItemCondition().isBlank()) {
+            recycling.setItemCondition("Ready for recycling");
+        }
+        recycling.setCreditsAwarded(Math.max(recycling.getCreditsAwarded(), 0));
+        if (recycling.getStatus() == null
+                || recycling.getStatus().isBlank()
+                || "PENDING".equalsIgnoreCase(recycling.getStatus())
+                || "REQUESTED".equalsIgnoreCase(recycling.getStatus())) {
+            recycling.setStatus("PICKUP_PENDING");
+        }
+        recyclingRepository.save(recycling);
     }
 
     private String resolveCustomCategory(ItemCategory category, String customCategory) {

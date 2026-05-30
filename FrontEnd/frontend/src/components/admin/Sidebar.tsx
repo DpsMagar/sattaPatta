@@ -60,6 +60,17 @@ const headerMenus: HeaderMenu[] = [
         ],
     },
     {
+        id: "recycling",
+        label: "Recycle",
+        type: "dropdown",
+        items: [
+            { label: "Recycle Requests", href: "/admin/recycle-requests" },
+            { label: "Recycle Pickup", href: "/admin/recycle-pickup" },
+            { label: "Recycle Pending", href: "/admin/recycle-pending" },
+            { label: "Recycle Report", href: "/admin/recycle-report" },
+        ],
+    },
+    {
         id: "setups",
         label: "Setups",
         type: "dropdown",

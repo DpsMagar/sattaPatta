@@ -83,6 +83,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/public/mail/otp").permitAll()
                         /*
                          * PWA STATIC ROUTES DISABLED
                          * Uncomment this matcher later if manifest/service worker are

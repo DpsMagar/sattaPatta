@@ -80,6 +80,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 path.startsWith("/collection") ||
                 path.equals("/api/products") ||
                 path.matches("^/api/items/\\d+/quick-view$") ||
+                path.equals("/api/public/mail/otp") ||
                 path.startsWith("/api/auth");
     }
 

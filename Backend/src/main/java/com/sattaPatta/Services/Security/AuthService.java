@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -48,17 +49,10 @@ public class AuthService {
         if (registerRequest.getRole() == null ) {
             registerRequest.setRole(Role.USER);
         }
-        if (userRepository.existsByUsername(registerRequest.getUsername())) {
-            throw new IllegalArgumentException("Username already taken");
-        }
-
-        if (userRepository.existsByPhone(registerRequest.getPhone())) {
-            throw new IllegalArgumentException("Phone number already registered");
-        }
-
-        if (userRepository.findByEmailIgnoreCase(registerRequest.getEmail()).isPresent()) {
-            throw new IllegalArgumentException("Email address already registered");
-        }
+        clearRegistrationConflict(userRepository.findByPhone(registerRequest.getPhone()), "Phone number already registered");
+        clearRegistrationConflict(userRepository.findByEmailIgnoreCase(registerRequest.getEmail()), "Email address already registered");
+        clearRegistrationConflict(userRepository.findByUsername(registerRequest.getUsername()), "Username already taken");
+        userRepository.flush();
 
         User user = User.builder()
                 .username(registerRequest.getUsername())
@@ -92,9 +86,8 @@ public class AuthService {
         if (phone == null || !phone.matches("^(98|97|96)\\d{8}$")) {
             throw new IllegalArgumentException("Invalid phone number");
         }
-        if (userRepository.existsByPhone(phone)) {
-            throw new IllegalArgumentException("Phone number already registered");
-        }
+        clearRegistrationConflict(userRepository.findByPhone(phone), "Phone number already registered");
+        userRepository.flush();
 
         String username = uniqueUsernameFrom(pendingUser.name(), pendingUser.email());
         User user = User.builder()
@@ -191,12 +184,7 @@ public class AuthService {
     public void deleteUnverifiedRegistration(String email) {
         userRepository.findByEmailIgnoreCase(email)
                 .filter(user -> !Boolean.TRUE.equals(user.getPhoneVerified()))
-                .ifPresent(user -> {
-                    emailVerificationTokenRepository.deleteByUser(user);
-                    phoneVerificationTokenRepository.deleteByUser(user);
-                    passwordResetTokenRepository.deleteByUser(user);
-                    userRepository.delete(user);
-                });
+                .ifPresent(this::deleteRegistrationDraft);
     }
 
     @Transactional
@@ -378,6 +366,22 @@ public class AuthService {
         return passwordResetTokenRepository.findByUserPhoneLatestFirst(phone).stream()
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Password reset code not found"));
+    }
+
+    private void clearRegistrationConflict(Optional<User> existingUser, String verifiedAccountMessage) {
+        existingUser.ifPresent(user -> {
+            if (Boolean.TRUE.equals(user.getPhoneVerified())) {
+                throw new IllegalArgumentException(verifiedAccountMessage);
+            }
+            deleteRegistrationDraft(user);
+        });
+    }
+
+    private void deleteRegistrationDraft(User user) {
+        emailVerificationTokenRepository.deleteByUser(user);
+        phoneVerificationTokenRepository.deleteByUser(user);
+        passwordResetTokenRepository.deleteByUser(user);
+        userRepository.delete(user);
     }
 
     private String uniqueUsernameFrom(String name, String email) {

@@ -68,6 +68,7 @@ public class ImageStorageService {
             MinioClient presignClient = MinioClient.builder()
                     .endpoint(normalizeEndpoint(properties.effectivePublicEndpoint()))
                     .credentials(properties.getAccessKey(), properties.getSecretKey())
+                    .region(properties.getRegion())
                     .build();
             return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder()
                     .method(Method.GET)

@@ -14,6 +14,7 @@ public class MinioStorageConfig {
         return MinioClient.builder()
                 .endpoint(normalizeEndpoint(properties.getEndpoint()))
                 .credentials(properties.getAccessKey(), properties.getSecretKey())
+                .region(properties.getRegion())
                 .build();
     }
 

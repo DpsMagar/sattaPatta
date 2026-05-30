@@ -13,6 +13,7 @@ public class MinioStorageProperties {
     private String accessKey;
     private String secretKey;
     private String bucket;
+    private String region = "us-east-1";
     private int presignedExpirySeconds = 3600;
 
     public String effectivePublicEndpoint() {

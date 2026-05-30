@@ -38,6 +38,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -88,10 +89,10 @@ public class CartCheckoutService {
             throw new IllegalStateException("Unable to calculate the checkout total.");
         }
 
-        String sessionUuid = "CART-" + user.getId() + "-" + System.currentTimeMillis();
+        String sessionUuid = "CART-" + user.getId() + "-" + UUID.randomUUID();
         for (CartItem cartItem : availableCartItems) {
             Item item = cartItem.getItem();
-            Transaction transaction = transactionRepository.findByBuyerAndItem(user, item)
+            Transaction transaction = transactionRepository.findFirstByBuyerAndItemOrderByCreatedAtDesc(user, item)
                     .orElseGet(() -> Transaction.builder()
                             .buyer(user)
                             .item(item)
@@ -180,10 +181,10 @@ public class CartCheckoutService {
             throw new IllegalStateException("Unable to calculate the checkout total.");
         }
 
-        String sessionUuid = "CART-KHALTI-" + user.getId() + "-" + System.currentTimeMillis();
+        String sessionUuid = "CART-KHALTI-" + user.getId() + "-" + UUID.randomUUID();
         for (CartItem cartItem : availableCartItems) {
             Item item = cartItem.getItem();
-            Transaction transaction = transactionRepository.findByBuyerAndItem(user, item)
+            Transaction transaction = transactionRepository.findFirstByBuyerAndItemOrderByCreatedAtDesc(user, item)
                     .orElseGet(() -> Transaction.builder()
                             .buyer(user)
                             .item(item)

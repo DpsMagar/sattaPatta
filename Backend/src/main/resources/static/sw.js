@@ -1,4 +1,4 @@
-const CACHE_NAME = "sattapatta-cache-v3";
+const CACHE_NAME = "sattapatta-cache-v4";
 const APP_SHELL = [
     "/",
     "/manifest.json",
@@ -7,6 +7,7 @@ const APP_SHELL = [
     "/js/main.js",
     "/images/icons/logo-01.png",
     "/images/icons/favicon.png",
+    "/icons/apple-touch-icon.png",
     "/icons/icon-192.png",
     "/icons/icon-512.png"
 ];

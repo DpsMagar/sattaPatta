@@ -15,8 +15,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -41,6 +43,7 @@ public class AdminDonationService {
     private final TokenWalletRepository tokenWalletRepository;
     private final TokenTransactionRepository tokenTransactionRepository;
     private final ImageStorageService imageStorageService;
+    private final AdminActionMailService adminActionMailService;
 
     public List<AdminDonationResponse> listDonations(String status) {
         String normalizedStatus = normalizeStatus(status);
@@ -74,36 +77,56 @@ public class AdminDonationService {
         Donation donation = donationRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Donation request not found"));
         boolean wasCompleted = isCompleted(donation);
+        String previousStatus = resolveStatus(donation.getStatus());
+        List<String> changedFields = new ArrayList<>();
 
         if (request.getReward() != null) {
+            addChange(changedFields, "reward", donation.getReward(), request.getReward());
             donation.setReward(request.getReward());
         }
         if (request.getAdminNotes() != null) {
-            donation.setAdminNotes(trimToNull(request.getAdminNotes()));
+            String nextValue = trimToNull(request.getAdminNotes());
+            addChange(changedFields, "admin notes", donation.getAdminNotes(), nextValue);
+            donation.setAdminNotes(nextValue);
         }
         if (request.getContactName() != null) {
-            donation.setContactName(trimToNull(request.getContactName()));
+            String nextValue = trimToNull(request.getContactName());
+            addChange(changedFields, "contact name", donation.getContactName(), nextValue);
+            donation.setContactName(nextValue);
         }
         if (request.getContactPhone() != null) {
-            donation.setContactPhone(trimToNull(request.getContactPhone()));
+            String nextValue = trimToNull(request.getContactPhone());
+            addChange(changedFields, "contact phone", donation.getContactPhone(), nextValue);
+            donation.setContactPhone(nextValue);
         }
         if (request.getPickupAddress() != null) {
-            donation.setPickupAddress(trimToNull(request.getPickupAddress()));
+            String nextValue = trimToNull(request.getPickupAddress());
+            addChange(changedFields, "pickup address", donation.getPickupAddress(), nextValue);
+            donation.setPickupAddress(nextValue);
         }
         if (request.getPickupCity() != null) {
-            donation.setPickupCity(trimToNull(request.getPickupCity()));
+            String nextValue = trimToNull(request.getPickupCity());
+            addChange(changedFields, "pickup city", donation.getPickupCity(), nextValue);
+            donation.setPickupCity(nextValue);
         }
         if (request.getPickupArea() != null) {
-            donation.setPickupArea(trimToNull(request.getPickupArea()));
+            String nextValue = trimToNull(request.getPickupArea());
+            addChange(changedFields, "pickup area", donation.getPickupArea(), nextValue);
+            donation.setPickupArea(nextValue);
         }
         if (request.getPickupLandmark() != null) {
-            donation.setPickupLandmark(trimToNull(request.getPickupLandmark()));
+            String nextValue = trimToNull(request.getPickupLandmark());
+            addChange(changedFields, "pickup landmark", donation.getPickupLandmark(), nextValue);
+            donation.setPickupLandmark(nextValue);
         }
         if (request.getPreferredPickupDate() != null) {
+            addChange(changedFields, "preferred pickup date", donation.getPreferredPickupDate(), request.getPreferredPickupDate());
             donation.setPreferredPickupDate(request.getPreferredPickupDate());
         }
         if (request.getPreferredPickupWindow() != null) {
-            donation.setPreferredPickupWindow(trimToNull(request.getPreferredPickupWindow()));
+            String nextValue = trimToNull(request.getPreferredPickupWindow());
+            addChange(changedFields, "preferred pickup time", donation.getPreferredPickupWindow(), nextValue);
+            donation.setPreferredPickupWindow(nextValue);
         }
 
         String status = normalizeStatus(request.getStatus());
@@ -112,7 +135,14 @@ public class AdminDonationService {
         }
 
         creditRewardIfCompleted(donation, wasCompleted);
-        return toResponse(donationRepository.save(donation));
+        Donation saved = donationRepository.save(donation);
+        if (!previousStatus.equals(resolveStatus(saved.getStatus()))) {
+            adminActionMailService.notifyDonationStatus(saved);
+        }
+        if (!changedFields.isEmpty()) {
+            adminActionMailService.notifyDonationDetailsUpdated(saved, String.join(", ", changedFields));
+        }
+        return toResponse(saved);
     }
 
     @Transactional
@@ -130,7 +160,9 @@ public class AdminDonationService {
         }
 
         creditRewardIfCompleted(donation, wasCompleted);
-        return toResponse(donationRepository.save(donation));
+        Donation saved = donationRepository.save(donation);
+        adminActionMailService.notifyDonationStatus(saved);
+        return toResponse(saved);
     }
 
     private long countStatus(List<AdminDonationResponse> donations, String status) {
@@ -254,5 +286,11 @@ public class AdminDonationService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private void addChange(List<String> changedFields, String label, Object previousValue, Object nextValue) {
+        if (!Objects.equals(previousValue, nextValue)) {
+            changedFields.add(label);
+        }
     }
 }

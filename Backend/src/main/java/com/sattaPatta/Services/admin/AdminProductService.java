@@ -37,6 +37,7 @@ public class AdminProductService {
     private final UserRepository userRepository;
     private final ListingChargeService listingChargeService;
     private final ImageStorageService imageStorageService;
+    private final AdminActionMailService adminActionMailService;
 
     @Transactional(readOnly = true)
     public List<AdminProductResponse> listProducts() {
@@ -106,6 +107,7 @@ public class AdminProductService {
         verification.setApproved(ProductAction.APPROVE.equals(action));
         verification.setRemarks(resolveVerificationNotes(action, notes));
         verification = itemVerificationRepository.save(verification);
+        adminActionMailService.notifyProductModeration(updated, action, verification.getRemarks());
 
         return toResponse(updated, verification);
     }

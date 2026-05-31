@@ -21,6 +21,7 @@ public class AdminUserService {
 
     private final UserRepository userRepository;
     private final TokenWalletRepository tokenWalletRepository;
+    private final AdminActionMailService adminActionMailService;
 
     @Transactional(readOnly = true)
     public List<AdminUserResponse> listUsers() {
@@ -48,6 +49,7 @@ public class AdminUserService {
         }
 
         User saved = userRepository.save(user);
+        adminActionMailService.notifyUserStatus(saved, action);
 
         Map<Long, Integer> balances = resolveBalances(List.of(saved));
         return map(saved, balances.getOrDefault(saved.getId(), 0));

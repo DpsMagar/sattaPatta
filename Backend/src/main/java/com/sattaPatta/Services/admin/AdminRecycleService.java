@@ -19,8 +19,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 
 @Service
@@ -47,6 +49,7 @@ public class AdminRecycleService {
     private final TokenWalletRepository tokenWalletRepository;
     private final TokenTransactionRepository tokenTransactionRepository;
     private final ImageStorageService imageStorageService;
+    private final AdminActionMailService adminActionMailService;
 
     public List<AdminRecycleResponse> listRecycling(String status) {
         String normalizedStatus = normalizeStatus(status);
@@ -83,24 +86,35 @@ public class AdminRecycleService {
         Recycling recycling = recyclingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Recycle request not found"));
         boolean wasCompleted = isCompleted(recycling);
+        String previousStatus = resolveStatus(recycling.getStatus());
+        List<String> changedFields = new ArrayList<>();
 
         if (request.getCreditsAwarded() != null) {
+            addChange(changedFields, "credits", recycling.getCreditsAwarded(), request.getCreditsAwarded());
             recycling.setCreditsAwarded(request.getCreditsAwarded());
         }
         if (request.getItemCount() != null) {
+            addChange(changedFields, "item count", recycling.getItemCount(), request.getItemCount());
             recycling.setItemCount(request.getItemCount());
         }
         if (request.getApproximateWeightKg() != null) {
+            addChange(changedFields, "approximate weight", recycling.getApproximateWeightKg(), request.getApproximateWeightKg());
             recycling.setApproximateWeightKg(request.getApproximateWeightKg());
         }
         if (request.getItemCondition() != null) {
-            recycling.setItemCondition(trimToNull(request.getItemCondition()));
+            String nextValue = trimToNull(request.getItemCondition());
+            addChange(changedFields, "condition", recycling.getItemCondition(), nextValue);
+            recycling.setItemCondition(nextValue);
         }
         if (request.getNotes() != null) {
-            recycling.setNotes(trimToNull(request.getNotes()));
+            String nextValue = trimToNull(request.getNotes());
+            addChange(changedFields, "user notes", recycling.getNotes(), nextValue);
+            recycling.setNotes(nextValue);
         }
         if (request.getAdminNotes() != null) {
-            recycling.setAdminNotes(trimToNull(request.getAdminNotes()));
+            String nextValue = trimToNull(request.getAdminNotes());
+            addChange(changedFields, "admin notes", recycling.getAdminNotes(), nextValue);
+            recycling.setAdminNotes(nextValue);
         }
 
         String status = normalizeStatus(request.getStatus());
@@ -110,7 +124,14 @@ public class AdminRecycleService {
 
         syncItemStatus(recycling);
         creditRewardIfCompleted(recycling, wasCompleted);
-        return toResponse(recyclingRepository.save(recycling));
+        Recycling saved = recyclingRepository.save(recycling);
+        if (!previousStatus.equals(resolveStatus(saved.getStatus()))) {
+            adminActionMailService.notifyRecyclingStatus(saved);
+        }
+        if (!changedFields.isEmpty()) {
+            adminActionMailService.notifyRecyclingDetailsUpdated(saved, String.join(", ", changedFields));
+        }
+        return toResponse(saved);
     }
 
     @Transactional
@@ -129,7 +150,9 @@ public class AdminRecycleService {
 
         syncItemStatus(recycling);
         creditRewardIfCompleted(recycling, wasCompleted);
-        return toResponse(recyclingRepository.save(recycling));
+        Recycling saved = recyclingRepository.save(recycling);
+        adminActionMailService.notifyRecyclingStatus(saved);
+        return toResponse(saved);
     }
 
     private long countStatus(List<AdminRecycleResponse> rows, String status) {
@@ -266,5 +289,17 @@ public class AdminRecycleService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private void addChange(List<String> changedFields, String label, Object previousValue, Object nextValue) {
+        if (previousValue instanceof BigDecimal previousDecimal && nextValue instanceof BigDecimal nextDecimal) {
+            if (previousDecimal.compareTo(nextDecimal) != 0) {
+                changedFields.add(label);
+            }
+            return;
+        }
+        if (!Objects.equals(previousValue, nextValue)) {
+            changedFields.add(label);
+        }
     }
 }

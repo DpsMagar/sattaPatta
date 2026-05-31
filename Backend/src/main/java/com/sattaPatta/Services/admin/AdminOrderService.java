@@ -23,6 +23,7 @@ public class AdminOrderService {
     private final TransactionRepository transactionRepository;
     private final ItemRepository itemRepository;
     private final ImageStorageService imageStorageService;
+    private final AdminActionMailService adminActionMailService;
 
     @Transactional(readOnly = true)
     public List<AdminOrderResponse> listOrders() {
@@ -119,6 +120,7 @@ public class AdminOrderService {
         }
 
         Transaction updated = transactionRepository.save(transaction);
+        adminActionMailService.notifyOrderAction(updated, action);
         return toResponse(updated);
     }
 

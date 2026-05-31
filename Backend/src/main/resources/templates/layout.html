@@ -46,10 +46,6 @@
 			margin-left: 3px;
 		}
 		.pwa-install-btn {
-			position: fixed;
-			right: 16px;
-			bottom: 16px;
-			z-index: 9999;
 			display: inline-flex;
 			align-items: center;
 			gap: 8px;
@@ -67,6 +63,35 @@
 		.pwa-install-btn[hidden] {
 			display: none !important;
 		}
+		.pwa-install-btn:disabled {
+			opacity: 0.72;
+			cursor: wait;
+		}
+		.pwa-install-mobile {
+			position: fixed;
+			left: 16px;
+			bottom: 18px;
+			z-index: 9999;
+		}
+		.pwa-install-footer {
+			margin-top: 16px;
+			border: 1px solid rgba(255, 255, 255, 0.18);
+			background: rgba(255, 255, 255, 0.08);
+			box-shadow: none;
+		}
+		.pwa-install-footer:hover {
+			background: rgba(255, 255, 255, 0.14);
+		}
+		@media (min-width: 992px) {
+			.pwa-install-mobile {
+				display: none !important;
+			}
+		}
+		@media (max-width: 991px) {
+			.pwa-install-footer {
+				display: none !important;
+			}
+		}
 	</style>
 
 	<script>
@@ -79,50 +104,67 @@
 	<script>
 		(function () {
 			var deferredPrompt = null;
-			var installButton = null;
+			var installButtons = [];
 
 			function isStandalone() {
 				return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 			}
 
-			function hideInstallButton() {
-				if (installButton) {
-					installButton.hidden = true;
+			function getInstallButtons() {
+				installButtons = Array.prototype.slice.call(document.querySelectorAll(".js-pwa-install"));
+				return installButtons;
+			}
+
+			function setInstallButtonsVisible(isVisible) {
+				getInstallButtons().forEach(function (button) {
+					button.hidden = !isVisible;
+				});
+			}
+
+			function setInstallButtonsDisabled(isDisabled) {
+				getInstallButtons().forEach(function (button) {
+					button.disabled = isDisabled;
+				});
+			}
+
+			function promptInstall() {
+				if (!deferredPrompt) {
+					return;
 				}
+
+				setInstallButtonsDisabled(true);
+				deferredPrompt.prompt();
+				deferredPrompt.userChoice.finally(function () {
+					deferredPrompt = null;
+					setInstallButtonsDisabled(false);
+					setInstallButtonsVisible(false);
+				});
 			}
 
 			window.addEventListener("beforeinstallprompt", function (event) {
 				event.preventDefault();
 				deferredPrompt = event;
-				installButton = document.getElementById("pwa-install-btn");
-				if (installButton && !isStandalone()) {
-					installButton.hidden = false;
+				if (!isStandalone()) {
+					setInstallButtonsVisible(true);
 				}
 			});
 
 			window.addEventListener("appinstalled", function () {
 				deferredPrompt = null;
-				hideInstallButton();
+				setInstallButtonsVisible(false);
 			});
 
 			document.addEventListener("DOMContentLoaded", function () {
-				installButton = document.getElementById("pwa-install-btn");
-				if (installButton) {
-					installButton.addEventListener("click", function () {
-						if (!deferredPrompt) {
-							return;
-						}
-						installButton.disabled = true;
-						deferredPrompt.prompt();
-						deferredPrompt.userChoice.finally(function () {
-							deferredPrompt = null;
-							installButton.disabled = false;
-							hideInstallButton();
-						});
-					});
-					if (isStandalone()) {
-						hideInstallButton();
-					}
+				getInstallButtons().forEach(function (button) {
+					button.addEventListener("click", promptInstall);
+				});
+
+				if (deferredPrompt && !isStandalone()) {
+					setInstallButtonsVisible(true);
+				}
+
+				if (isStandalone()) {
+					setInstallButtonsVisible(false);
 				}
 			});
 		})();
@@ -133,7 +175,7 @@
 	<div th:replace="fragments/header :: header"></div>
 	<main th:replace="${content}"></main>
 	<div th:replace="fragments/footer :: footer"></div>
-	<button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>
+	<button class="pwa-install-btn pwa-install-mobile js-pwa-install" type="button" hidden>
 		<i class="zmdi zmdi-download"></i>
 		<span>Install app</span>
 	</button>
